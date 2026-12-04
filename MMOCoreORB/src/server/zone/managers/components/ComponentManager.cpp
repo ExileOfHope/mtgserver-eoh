@@ -74,6 +74,7 @@
 #include "server/zone/objects/tangible/components/JediRobeAttributeListComponent.h"
 #include "server/zone/objects/tangible/components/SkillBuffObjectAttributeListComponent.h"
 #include "server/zone/objects/tangible/components/SkillBuffObjectMenuComponent.h"
+#include "server/zone/objects/tangible/components/SynapticStimulationCollarMenuComponent.h"
 #include "server/zone/objects/tangible/deed/components/PlaceStructureComponent.h"
 #include "server/zone/objects/tangible/deed/components/PlaceCityHallComponent.h"
 #include "server/zone/objects/tangible/deed/components/PlaceGCWBaseComponent.h"
@@ -225,6 +226,7 @@ ComponentManager::ComponentManager() {
 
 	components.put("SkillBuffObjectAttributeListComponent", new SkillBuffObjectAttributeListComponent());
 	components.put("SkillBuffObjectMenuComponent", new SkillBuffObjectMenuComponent());
+	components.put("SynapticStimulationCollarMenuComponent", new SynapticStimulationCollarMenuComponent());
 
 	components.put("PlaceStructureComponent", new PlaceStructureComponent());
 	components.put("PlaceCityHallComponent", new PlaceCityHallComponent());

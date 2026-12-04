@@ -20,6 +20,8 @@
 #include "server/zone/managers/reaction/ReactionManager.h"
 #include "server/zone/objects/intangible/PetControlDevice.h"
 #include "server/zone/objects/creature/ai/AiAgent.h"
+#include "server/zone/objects/creature/buffs/Buff.h"
+#include "server/zone/objects/creature/buffs/BuffType.h"
 #include "server/zone/objects/intangible/tasks/PetControlDeviceStoreTask.h"
 #include "server/zone/objects/area/ActiveArea.h"
 #include "server/zone/managers/creature/PetManager.h"
@@ -30,6 +32,7 @@ Luna<LuaAiAgent>::RegType LuaAiAgent::Register[] = {
 		{ "_setObject", &LuaAiAgent::_setObject },
 		{ "_getObject", &LuaSceneObject::_getObject },
 		{ "setAITemplate", &LuaAiAgent::setAITemplate },
+		{ "setCustomAiMap", &LuaAiAgent::setCustomAiMap },
 		{ "setFollowObject", &LuaAiAgent::setFollowObject },
 		{ "setOblivious", &LuaAiAgent::setOblivious },
 		{ "setWatchObject", &LuaAiAgent::setWatchObject },
@@ -134,6 +137,10 @@ Luna<LuaAiAgent>::RegType LuaAiAgent::Register[] = {
 		{ "storePet", &LuaAiAgent::storePet },
 		{ "setEventArea", &LuaAiAgent::setEventArea },
 		{ "setHamRegenDisabled", &LuaAiAgent::setHamRegenDisabled },
+		{ "setScriptDamageImmune", &LuaAiAgent::setScriptDamageImmune },
+		{ "setScriptNonlethalDamage", &LuaAiAgent::setScriptNonlethalDamage },
+		{ "addTimedSkillModBuff", &LuaAiAgent::addTimedSkillModBuff },
+		{ "healPrimaryHAMIfOutOfCombat", &LuaAiAgent::healPrimaryHAMIfOutOfCombat },
 		{ 0, 0 }
 };
 
@@ -173,6 +180,17 @@ int LuaAiAgent::_setObject(lua_State* L) {
 
 int LuaAiAgent::setAITemplate(lua_State* L) {
 	Locker locker(realObject);
+	realObject->setAITemplate();
+
+	return 0;
+}
+
+// Selects a customMap entry from scripts/ai/templates.lua by name; "" restores the creature template's map
+int LuaAiAgent::setCustomAiMap(lua_State* L) {
+	String mapName = lua_tostring(L, -1);
+
+	Locker locker(realObject);
+	realObject->setCustomAiMap(mapName.isEmpty() ? 0 : mapName.hashCode());
 	realObject->setAITemplate();
 
 	return 0;
@@ -1069,5 +1087,47 @@ int LuaAiAgent::setHamRegenDisabled(lua_State* L) {
 
 	realObject->setHamRegenDisabled(regenDisabled);
 
+	return 0;
+}
+
+int LuaAiAgent::setScriptDamageImmune(lua_State* L) {
+	bool immune = lua_toboolean(L, -1);
+	Locker lock(realObject);
+	realObject->setScriptDamageImmune(immune);
+	return 0;
+}
+
+int LuaAiAgent::setScriptNonlethalDamage(lua_State* L) {
+	bool nonlethal = lua_toboolean(L, -1);
+	Locker lock(realObject);
+	realObject->setScriptNonlethalDamage(nonlethal);
+	return 0;
+}
+
+int LuaAiAgent::addTimedSkillModBuff(lua_State* L) {
+	String name = luaL_checkstring(L, -4);
+	String skillMod = luaL_checkstring(L, -3);
+	int value = luaL_checkinteger(L, -2);
+	int duration = luaL_checkinteger(L, -1);
+	if (name.isEmpty() || skillMod.isEmpty() || value <= 0 || duration <= 0)
+		return luaL_error(L, "invalid timed skill-mod buff");
+
+	Locker lock(realObject);
+	uint32 crc = name.hashCode();
+	if (!realObject->hasBuff(crc)) {
+		Reference<Buff*> buff = new Buff(realObject, crc, duration, BuffType::OTHER);
+		Locker buffLock(buff);
+		buff->setSkillModifier(skillMod, value);
+		realObject->addBuff(buff);
+	}
+	return 0;
+}
+
+int LuaAiAgent::healPrimaryHAMIfOutOfCombat(lua_State* L) {
+	Locker lock(realObject);
+	if (realObject->isDead() || realObject->isIncapacitated() || realObject->isInCombat())
+		return 0;
+	for (int pool = 0; pool < 9; pool += 3)
+		realObject->healDamage(realObject, pool, realObject->getMaxHAM(pool), true, true);
 	return 0;
 }

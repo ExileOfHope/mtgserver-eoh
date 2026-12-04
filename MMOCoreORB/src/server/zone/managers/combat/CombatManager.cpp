@@ -268,11 +268,14 @@ void CombatManager::forcePeace(CreatureObject* attacker) const {
 
 */
 
-int CombatManager::doCombatAction(CreatureObject* attacker, WeaponObject* weapon, TangibleObject* defenderObject, const CreatureAttackData& data) const {
+int CombatManager::doCombatAction(CreatureObject* attacker, WeaponObject* weapon, TangibleObject* defenderObject, const CreatureAttackData& attackData) const {
 	debug("entering doCombat action with data");
 
-	if (data.getCommand() == nullptr)
+	if (attackData.getCommand() == nullptr)
 		return -3;
+
+	CreatureAttackData data(attackData);
+	const bool weaponSplash = data.applyWeaponSplash(weapon);
 
 	if (!startCombat(attacker, defenderObject, true, data.getHitIncapTarget()))
 		return -1;
@@ -292,7 +295,7 @@ int CombatManager::doCombatAction(CreatureObject* attacker, WeaponObject* weapon
 
 	damage = doTargetCombatAction(attacker, weapon, defenderObject, &targetDefenders, data, &shouldGcwCrackdownTef, &shouldGcwTef, &shouldBhTef);
 
-	if (data.getCommand()->isAreaAction() || data.getCommand()->isConeAction()) {
+	if (data.getCommand()->isAreaAction() || data.getCommand()->isConeAction() || weaponSplash) {
 		Reference<SortedVector<ManagedReference<TangibleObject*>>*> areaDefenders = getAreaTargets(attacker, weapon, defenderObject, data);
 
 		while (areaDefenders->size() > 0) {
@@ -875,6 +878,7 @@ void CombatManager::finalCombatSpam(TangibleObject* attacker, WeaponObject* weap
 					if (!defenderCreo->isIncapacitated() && !defenderCreo->isDead()) {
 						if (attacker->isCreatureObject() && hit == HIT) {
 							applyStates(attacker->asCreatureObject(), defenderCreo, hitList, data);
+							data.getCommand()->onSuccessfulHit(attacker->asCreatureObject(), defenderCreo);
 						}
 
 						woundCreatureTarget(defenderCreo, weapon, hitList->getPoolsToWound());
@@ -1410,6 +1414,13 @@ float CombatManager::applyDamageModifiers(CreatureObject* attacker, WeaponObject
 	if (damageDivisor != 0)
 		damage /= damageDivisor;
 
+	if (attacker->hasBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff")))
+		damage *= 4.5f;
+
+	// Lair Crystal: NGE +10% damage plus its +5% crit chance folded in as about +2.5%.
+	if (attacker->hasBuff(STRING_HASHCODE("mustafar_finale_lair_crystal_buff")))
+		damage *= 1.125f;
+
 	// States Damage Reduction
 	float intimidateMod = attacker->getSkillMod("private_damage_divisor_intimidate");
 	float preDamage = damage;
@@ -1669,6 +1680,8 @@ int CombatManager::applyDamage(TangibleObject* attacker, WeaponObject* weapon, C
 	defender->notifyObservers(ObserverEventType::DAMAGERECEIVED, attacker, totalDamage);
 
 	if (attacker->isPlayerCreature()) {
+		attacker->notifyObservers(ObserverEventType::DAMAGEDEALT, defender, totalDamage);
+
 		showHitLocationFlyText(attacker->asCreatureObject(), defender, hitLocation);
 	}
 
@@ -3253,7 +3266,7 @@ void CombatManager::applyStates(CreatureObject* creature, CreatureObject* target
 		if (failed) {
 			switch (effectType) {
 			case CommandEffect::KNOCKDOWN:
-				if (!targetCreature->checkKnockdownRecovery() && targetCreature->getPosture() != CreaturePosture::UPRIGHT)
+				if (!targetCreature->hasEffectImmunity(effectType) && !targetCreature->checkKnockdownRecovery() && targetCreature->getPosture() != CreaturePosture::UPRIGHT)
 					targetCreature->setPosture(CreaturePosture::UPRIGHT);
 				creature->sendSystemMessage("@cbt_spam:knockdown_fail");
 				break;

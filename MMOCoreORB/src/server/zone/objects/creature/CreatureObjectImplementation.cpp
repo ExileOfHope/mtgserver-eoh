@@ -60,6 +60,7 @@
 #include "server/zone/objects/creature/events/KnockdownRecoveryEvent.h"
 #include "server/zone/packets/ui/ExecuteConsoleCommand.h"
 #include "server/zone/objects/creature/buffs/StateBuff.h"
+#include "server/zone/objects/creature/buffs/CreatureSnareBuff.h"
 #include "server/zone/objects/creature/buffs/PrivateSkillMultiplierBuff.h"
 #include "server/zone/objects/creature/buffs/SingleUseBuff.h"
 #include "server/zone/objects/creature/buffs/PlayerVehicleBuff.h"
@@ -845,6 +846,9 @@ bool CreatureObjectImplementation::setState(uint64 state, bool notifyClient) {
 	if (!(stateBitmask & state)) {
 		stateBitmask |= state;
 
+		if (state == CreatureState::IMMOBILIZED && isPlayerCreature())
+			updateSpeedAndAccelerationMods();
+
 		if (notifyClient) {
 			if (state == CreatureState::SITTINGONCHAIR) {
 				//this is fucking wrong
@@ -991,7 +995,25 @@ bool CreatureObjectImplementation::clearState(uint64 state, bool notifyClient) {
 		return false;
 	}
 
+	bool snareCleared = (stateBitmask & state & CreatureState::IMMOBILIZED) != 0;
+	Reference<Buff*> snareBuff = nullptr;
+
+	if (snareCleared) {
+		Reference<Buff*> buff = getBuff(Long::hashCode(CreatureState::IMMOBILIZED));
+
+		if (dynamic_cast<CreatureSnareBuff*>(buff.get()) != nullptr)
+			snareBuff = buff;
+	}
+
 	stateBitmask &= ~state;
+
+	if (snareBuff != nullptr) {
+		updateCooldownTimer("creatureSnareAttackRecovery", 20000);
+		removeBuff(Long::hashCode(CreatureState::IMMOBILIZED));
+	}
+
+	if (snareCleared && isPlayerCreature())
+		updateSpeedAndAccelerationMods();
 
 	if (notifyClient) {
 		CreatureObjectDeltaMessage3* dcreo3 = new CreatureObjectDeltaMessage3(asCreatureObject());
@@ -1443,7 +1465,7 @@ void CreatureObjectImplementation::addSkill(Skill* skill, bool notifyClient) {
 	}
 
 	if (isPlayerCreature()) {
-		String baseSkill[6] = {"combat_brawler_novice", "combat_marksman_novice", "outdoors_scout_novice", "science_medic_novice", "crafting_artisan_novice", "social_entertainer_novice"};
+		String baseSkill[6] = {"combat_brawler_novice", "combat_marksman_novice", "outdoors_scout_novice", "science_medic_novice", "crafting_trader_novice", "social_entertainer_novice"};
 		bool shouldSpawnHelper = false;
 
 		for (int i = 0; i < 6; i++) {
@@ -1703,6 +1725,10 @@ void CreatureObjectImplementation::setPosture(int newPosture, bool immediate, bo
 	if (posture == newPosture)
 		return;
 
+	// Also covers knockdowns caused by dizzy posture changes.
+	if (newPosture == CreaturePosture::KNOCKEDDOWN && getSkillMod("private_knockdown_immunity") > 0)
+		return;
+
 	removeBuff(STRING_HASHCODE("forced_posture_accuracy"));
 
 	if (posture == CreaturePosture::PRONE && isInCover()) {
@@ -1743,6 +1769,10 @@ float CreatureObjectImplementation::getSpeedModifier() const {
 
 	if (isDizzied() && !isRidingMount() && posture != CreaturePosture::DRIVINGVEHICLE)
 		modifier *= 0.80f;
+
+	if (_this.getReferenceUnsafeStaticCast()->isPlayerCreature() && isSnared()
+			&& dynamic_cast<CreatureSnareBuff*>(getBuff(Long::hashCode(CreatureState::IMMOBILIZED))) != nullptr)
+		modifier *= 0.5f;
 
 	return modifier;
 }
@@ -4254,6 +4284,9 @@ bool CreatureObjectImplementation::hasEffectImmunity(uint8 effectType) const {
 				return true;
 			break;
 		case CommandEffect::KNOCKDOWN:
+			if (getSkillMod("private_knockdown_immunity") > 0)
+				return true;
+			// Fall through to the existing vehicle immunity.
 		case CommandEffect::POSTUREUP:
 		case CommandEffect::POSTUREDOWN:
 			if (const_cast<CreatureObjectImplementation*>(this)->isVehicleObject())

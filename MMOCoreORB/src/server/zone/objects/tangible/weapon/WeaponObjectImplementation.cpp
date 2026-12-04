@@ -646,7 +646,10 @@ void WeaponObjectImplementation::updateCraftingValues(CraftingValues* values, bo
 	setMindAttackCost((int)values->getCurrentValue("attackmindcost"));
 
 	if (isJediWeapon()) {
-		setForceCost(Math::getPrecision(values->getCurrentValue("forcecost"), 1));
+		armorPiercing = SharedWeaponObjectTemplate::HEAVY;
+		value = values->getCurrentValue("forcecost");
+		if (value != AttributesMap::VALUENOTFOUND)
+			setForceCost(Math::getPrecision(value, 1));
 		setBladeColor(31);
 	}
 

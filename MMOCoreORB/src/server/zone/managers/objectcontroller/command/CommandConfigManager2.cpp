@@ -127,6 +127,18 @@
 #include "server/zone/objects/creature/commands/CreatureAreaDiseaseCommand.h"
 #include "server/zone/objects/creature/commands/CreatureAreaKnockdownCommand.h"
 #include "server/zone/objects/creature/commands/CreatureAreaPoisonCommand.h"
+#include "server/zone/objects/creature/commands/BmTrampleCommand.h"
+#include "server/zone/objects/creature/commands/CreatureBlindAttackCommand.h"
+#include "server/zone/objects/creature/commands/CreatureDizzyAttackCommand.h"
+#include "server/zone/objects/creature/commands/CreatureFireAttackCommand.h"
+#include "server/zone/objects/creature/commands/CreatureIntimidationAttackCommand.h"
+#include "server/zone/objects/creature/commands/CreatureKnockdownAttackCommand.h"
+#include "server/zone/objects/creature/commands/CreatureMeleeAttackCommand.h"
+#include "server/zone/objects/creature/commands/CreaturePoisonAttackCommand.h"
+#include "server/zone/objects/creature/commands/CreaturePostureDownAttackCommand.h"
+#include "server/zone/objects/creature/commands/CreaturePostureUpAttackCommand.h"
+#include "server/zone/objects/creature/commands/CreatureSnareAttackCommand.h"
+#include "server/zone/objects/creature/commands/CreatureStunAttackCommand.h"
 #include "server/zone/objects/creature/commands/CreatureRangedAttackCommand.h"
 #include "server/zone/objects/creature/commands/CreditsCommand.h"
 #include "server/zone/objects/creature/commands/CripplingShotCommand.h"
@@ -529,6 +541,20 @@ void CommandConfigManager::registerCommands2() {
 	commandFactory.registerCommand<CreatureAreaKnockdownCommand>(String("creatureAreaKnockdown").toLowerCase());
 	commandFactory.registerCommand<CreatureRangedAttackCommand>(String("creatureRangedAttack").toLowerCase());
 	commandFactory.registerCommand<CreatureAreaPoisonCommand>(String("creatureAreaPoison").toLowerCase());
+	commandFactory.registerCommand<BmTrampleCommand>(String("bm_trample").toLowerCase());
+	commandFactory.registerCommand<CreatureAreaBleedingCommand>(String("creatureBleeding").toLowerCase());
+	commandFactory.registerCommand<CreatureBlindAttackCommand>(String("creatureBlindAttack").toLowerCase());
+	commandFactory.registerCommand<CreatureAreaAttackCommand>(String("creatureConeAttack").toLowerCase());
+	commandFactory.registerCommand<CreatureDizzyAttackCommand>(String("creatureDizzyAttack").toLowerCase());
+	commandFactory.registerCommand<CreatureFireAttackCommand>(String("creatureFireAttack").toLowerCase());
+	commandFactory.registerCommand<CreatureIntimidationAttackCommand>(String("creatureIntimidationAttack").toLowerCase());
+	commandFactory.registerCommand<CreatureKnockdownAttackCommand>(String("creatureKnockdownAttack").toLowerCase());
+	commandFactory.registerCommand<CreatureMeleeAttackCommand>(String("creatureMeleeAttack").toLowerCase());
+	commandFactory.registerCommand<CreaturePoisonAttackCommand>(String("creaturePoisonAttack").toLowerCase());
+	commandFactory.registerCommand<CreaturePostureDownAttackCommand>(String("creaturePostureDownAttack").toLowerCase());
+	commandFactory.registerCommand<CreaturePostureUpAttackCommand>(String("creaturePostureUpAttack").toLowerCase());
+	commandFactory.registerCommand<CreatureSnareAttackCommand>(String("creatureSnareAttack").toLowerCase());
+	commandFactory.registerCommand<CreatureStunAttackCommand>(String("creatureStunAttack").toLowerCase());
 	commandFactory.registerCommand<CreditsCommand>(String("credits").toLowerCase());
 	commandFactory.registerCommand<CripplingShotCommand>(String("cripplingShot").toLowerCase());
 	commandFactory.registerCommand<CsAppendCommentCommand>(String("csAppendComment").toLowerCase());

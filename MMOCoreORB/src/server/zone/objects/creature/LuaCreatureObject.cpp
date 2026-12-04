@@ -7,6 +7,9 @@
 
 #include "LuaCreatureObject.h"
 #include "server/zone/objects/creature/CreatureObject.h"
+#include "server/zone/objects/creature/buffs/Buff.h"
+#include "server/zone/objects/creature/buffs/BuffType.h"
+#include "templates/params/creature/CreatureAttribute.h"
 #include "server/zone/objects/creature/ai/DroidObject.h"
 #include "server/zone/objects/cell/CellObject.h"
 #include "server/zone/objects/player/sessions/ConversationSession.h"
@@ -141,6 +144,9 @@ Luna<LuaCreatureObject>::RegType LuaCreatureObject::Register[] = {
 		{ "getCurrentSpeed", &LuaCreatureObject::getCurrentSpeed },
 		{ "isInvisible", &LuaTangibleObject::isInvisible },
 		{ "isInCombat", &LuaCreatureObject::isInCombat },
+		{ "applyObiwanCrystalBuff", &LuaCreatureObject::applyObiwanCrystalBuff },
+		{ "removeObiwanCrystalBuff", &LuaCreatureObject::removeObiwanCrystalBuff },
+		{ "applyMustafarFinaleClickBuff", &LuaCreatureObject::applyMustafarFinaleClickBuff },
 		{ "healDamage", &LuaCreatureObject::healDamage },
 		{ "getGroupID", &LuaCreatureObject::getGroupID },
 		{ "enhanceCharacter", &LuaCreatureObject::enhanceCharacter },
@@ -162,6 +168,7 @@ Luna<LuaCreatureObject>::RegType LuaCreatureObject::Register[] = {
 		{ "dismount", &LuaCreatureObject::dismount },
 		{ "setAppearance", &LuaCreatureObject::setAppearance },
 		{ "getMainDefender", &LuaTangibleObject::getMainDefender },
+		{ "hasDefender", &LuaTangibleObject::hasDefender },
 		{ "getWeaponType", &LuaCreatureObject::getWeaponType },
 		{ "attemptPeace", &LuaCreatureObject::attemptPeace },
 		{ "forcePeace", &LuaCreatureObject::forcePeace },
@@ -1057,6 +1064,77 @@ int LuaCreatureObject::isInCombat(lua_State* L) {
 
 	lua_pushboolean(L, retVal);
 
+	return 1;
+}
+
+int LuaCreatureObject::applyObiwanCrystalBuff(lua_State* L) {
+	const uint32 buffCRC = STRING_HASHCODE("mustafar_obiwan_crystal_buff");
+	Locker locker(realObject);
+
+	if (realObject->hasBuff(buffCRC)) {
+		realObject->renewBuff(buffCRC, 500, true);
+		return 0;
+	}
+
+	Reference<Buff*> buff = new Buff(realObject, buffCRC, 500, BuffType::OTHER);
+	Locker buffLocker(buff);
+	// Outgoing damage is scaled independently in CombatManager, not snapshotted skill mods.
+	buff->setAttributeModifier(CreatureAttribute::HEALTH, 9000);
+	realObject->addBuff(buff);
+	return 0;
+}
+
+int LuaCreatureObject::removeObiwanCrystalBuff(lua_State* L) {
+	Locker locker(realObject);
+	realObject->removeBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff"));
+	return 0;
+}
+
+int LuaCreatureObject::applyMustafarFinaleClickBuff(lua_State* L) {
+	String name = lua_tostring(L, -1);
+	Locker locker(realObject);
+
+	// NGE crystal_buff_drained / towCrystalUberDs mapped to Pre-CU: HAM is 1:1, glancing/luck/agility become secondary defense.
+	// The lair crystal's damage bonus is applied in CombatManager.
+	uint32 buffCRC;
+	int duration, health, action, center, saberBlock;
+
+	if (name == "lair_crystal") {
+		buffCRC = STRING_HASHCODE("mustafar_finale_lair_crystal_buff");
+		duration = 120;
+		health = 600;
+		action = 150;
+		center = 6;
+		saberBlock = 1;
+	} else if (name == "retaliation_shard") {
+		buffCRC = STRING_HASHCODE("mustafar_finale_retaliation_shard_buff");
+		duration = 180;
+		health = 1600;
+		action = 400;
+		center = 19;
+		saberBlock = 3;
+	} else {
+		lua_pushboolean(L, false);
+		return 1;
+	}
+
+	realObject->removeBuff(buffCRC);
+
+	Reference<Buff*> buff = new Buff(realObject, buffCRC, duration, BuffType::OTHER);
+	Locker buffLocker(buff);
+	buff->setAttributeModifier(CreatureAttribute::HEALTH, health);
+	buff->setAttributeModifier(CreatureAttribute::ACTION, action);
+	buff->setSkillModifier("private_center_of_being", center);
+
+	// Lightsaber defenders ricochet instead of rolling secondary defense, so Jedi and FRS members get the equivalent saber_block percentage.
+	PlayerObject* ghost = realObject->getPlayerObject();
+
+	if (ghost != nullptr && ghost->isJedi())
+		buff->setSkillModifier("saber_block", saberBlock);
+
+	realObject->addBuff(buff);
+
+	lua_pushboolean(L, true);
 	return 1;
 }
 

@@ -543,6 +543,63 @@ void CityRegionImplementation::createNavMesh(const String& queue, bool forceRebu
 		navMesh = planetManager->getNavArea(name);
 	}
 
+	// Client regions are square extents over their sub-regions (always square)
+	auto getClientMeshExtents = [this](Vector3& position, float& radius) {
+		float minx = 30000;
+		float miny = 30000;
+		float minz = 30000;
+
+		float maxx = -30000;
+		float maxy = -30000;
+		float maxz = -30000;
+
+		for (Reference<Region*>& region : regions) {
+			if (region == nullptr)
+				continue;
+
+			Vector3 centerLoc = region->getWorldPosition();
+
+			if (region->getAreaShape() != nullptr) {
+				centerLoc = region->getAreaShape()->getAreaCenter();
+			}
+
+			const float& x = centerLoc.getX();
+			const float& y = centerLoc.getY();
+			const float& z = centerLoc.getZ();
+			const float& r = region->getRadius();
+
+			maxx = Math::max(maxx, x + r);
+			maxy = Math::max(maxy, y + r);
+			maxz = Math::max(maxz, z + r);
+
+			minx = Math::min(minx, x - r);
+			miny = Math::min(miny, y - r);
+			minz = Math::min(minz, z - r);
+		}
+
+		AABB box(Vector3(minx, miny, minz), Vector3(maxx, maxy, maxz));
+		position = Vector3(box.center()[0], 0, box.center()[1]);
+		radius = box.extents()[box.longestAxis()];
+	};
+
+	// A persisted client-region mesh built for an older region position/size is stale
+	if (!forceRebuild && isClientRegion() && navMesh != nullptr) {
+		ManagedReference<NavArea*> existingMesh = navMesh.get();
+
+		if (existingMesh != nullptr) {
+			Vector3 expectedPosition;
+			float expectedRadius = 0;
+			getClientMeshExtents(expectedPosition, expectedRadius);
+
+			if (fabs(existingMesh->getPositionX() - expectedPosition.getX()) > 1.0f
+					|| fabs(existingMesh->getPositionY() - expectedPosition.getZ()) > 1.0f
+					|| fabs(existingMesh->getRadius() - expectedRadius) > 1.0f) {
+				info() << "Rebuilding stale navmesh for " << name;
+				forceRebuild = true;
+			}
+		}
+	}
+
 	if (forceRebuild)
 		destroyNavMesh();
 

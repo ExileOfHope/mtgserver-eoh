@@ -238,4 +238,10 @@ void SharedWeaponObjectTemplate::readObject(LuaObject* templateData) {
 
 	combatSpam = templateData->getStringField("combatSpam");
 	animationType = templateData->getStringField("animationType");
+
+	const String combatTemplate = templateData->getStringField("combatTemplate");
+	if (!combatTemplate.isEmpty()) {
+		// Command eligibility uses template ancestry, not Lua metatable inheritance.
+		addDerivedFile(combatTemplate);
+	}
 }

@@ -5,11 +5,14 @@
 #ifndef GENERATECRAFTEDITEMCOMMAND_H_
 #define GENERATECRAFTEDITEMCOMMAND_H_
 
+#include <cstdlib>
+
 #include "server/zone/objects/scene/SceneObject.h"
 #include "server/zone/objects/manufactureschematic/ManufactureSchematic.h"
 #include "server/zone/objects/draftschematic/DraftSchematic.h"
 #include "server/zone/objects/factorycrate/FactoryCrate.h"
 #include "server/zone/managers/crafting/CraftingManager.h"
+#include "templates/manager/TemplateManager.h"
 
 class GenerateCraftedItemCommand : public QueueCommand {
 public:
@@ -90,20 +93,50 @@ public:
 			quality = Math::max(0, quality);
 
 			unsigned int targetTemplate = draftSchematic->getTanoCRC();
+			uint32 appearanceClientCRC = 0;
 
-			if (draftSchematic->getTemplateListSize() > 0) {
-				if (tokenizer.hasMoreTokens()) {
-					int index = tokenizer.getIntToken();
+			if ((draftSchematic->getTemplateListSize() > 0 || draftSchematic->isAppearanceOnlyAlternates()) &&
+					tokenizer.hasMoreTokens()) {
+				int index;
 
-					if (index >= draftSchematic->getTemplateListSize() || index < 0) {
+				if (draftSchematic->isAppearanceOnlyAlternates()) {
+					String token;
+					tokenizer.getStringToken(token);
+					const char* start = token.toCharArray();
+					char* end = nullptr;
+					long parsedIndex = std::strtol(start, &end, 10);
+
+					if (end == start || *end != '\0' || parsedIndex < 0 ||
+							parsedIndex >= draftSchematic->getTemplateListSize()) {
 						creature->sendSystemMessage("Invalid template requested.");
 						return GENERALERROR;
 					}
 
-					String requestedTemplate = draftSchematic->getTemplate(index);
+					index = static_cast<int>(parsedIndex);
+				} else {
+					index = tokenizer.getIntToken();
+				}
 
-					String templateName = requestedTemplate.subString(0, requestedTemplate.lastIndexOf('/') + 1) + requestedTemplate.subString(requestedTemplate.lastIndexOf('/') + 8);
+				if (index >= draftSchematic->getTemplateListSize() || index < 0) {
+					creature->sendSystemMessage("Invalid template requested.");
+					return GENERALERROR;
+				}
 
+				String requestedTemplate = draftSchematic->getTemplate(index);
+				String serverTemplate = requestedTemplate.replaceAll("shared_", "");
+
+				if (draftSchematic->isAppearanceOnlyAlternates()) {
+					SharedObjectTemplate* appearanceTemplate =
+							TemplateManager::instance()->getTemplate(serverTemplate.hashCode());
+					if (appearanceTemplate == nullptr ||
+							appearanceTemplate->getClientObjectCRC() != requestedTemplate.hashCode()) {
+						creature->sendSystemMessage("Selected alternate appearance template is not registered.");
+						return GENERALERROR;
+					}
+					appearanceClientCRC = appearanceTemplate->getClientObjectCRC();
+				} else {
+					String templateName = requestedTemplate.subString(0, requestedTemplate.lastIndexOf('/') + 1) +
+							requestedTemplate.subString(requestedTemplate.lastIndexOf('/') + 8);
 					targetTemplate = templateName.hashCode();
 				}
 			}
@@ -115,6 +148,9 @@ public:
 				creature->sendSystemMessage("Unable to create target item, is it implemented yet?");
 				return GENERALERROR;
 			}
+
+			if (appearanceClientCRC != 0)
+				prototype->setClientObjectCRC(appearanceClientCRC);
 
 			Locker locker(prototype);
 			Locker mlock(manuSchematic, prototype);

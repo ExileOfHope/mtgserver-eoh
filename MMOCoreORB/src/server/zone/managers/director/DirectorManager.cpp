@@ -452,6 +452,7 @@ void DirectorManager::initializeLuaEngine(Lua* luaEngine) {
 	luaEngine->registerFunction("writeSharedMemory", writeSharedMemory);
 	luaEngine->registerFunction("deleteSharedMemory", deleteSharedMemory);
 	luaEngine->registerFunction("readStringSharedMemory", readStringSharedMemory);
+	luaEngine->registerFunction("readStringPairWithObjectLocks", readStringPairWithObjectLocks);
 	luaEngine->registerFunction("writeStringSharedMemory", writeStringSharedMemory);
 	luaEngine->registerFunction("deleteStringSharedMemory", deleteStringSharedMemory);
 	luaEngine->registerFunction("readVector3SharedMemory", readVector3SharedMemory);
@@ -630,6 +631,7 @@ void DirectorManager::initializeLuaEngine(Lua* luaEngine) {
 	luaEngine->setGlobalInt("SQUADRON", ObserverEventType::SQUADRON);
 	luaEngine->setGlobalInt("ENTEREDPOBSHIP", ObserverEventType::ENTEREDPOBSHIP);
 	luaEngine->setGlobalInt("DESTROYEDSHIP", ObserverEventType::DESTROYEDSHIP);
+	luaEngine->setGlobalInt("DAMAGEDEALT", ObserverEventType::DAMAGEDEALT);
 
 	luaEngine->setGlobalInt("UPRIGHT", CreaturePosture::UPRIGHT);
 	luaEngine->setGlobalInt("PRONE", CreaturePosture::PRONE);
@@ -1444,6 +1446,50 @@ int DirectorManager::readStringSharedMemory(lua_State* L) {
 	lua_pushstring(L, data.toCharArray());
 
 	return 1;
+}
+
+int DirectorManager::readStringPairWithObjectLocks(lua_State* L) {
+	if (checkArgumentCount(L, 4) == 1
+		|| (!lua_isnil(L, 1) && !lua_islightuserdata(L, 1))
+		|| (!lua_isnil(L, 2) && !lua_islightuserdata(L, 2))
+		|| !lua_isstring(L, 3) || !lua_isstring(L, 4)) {
+		printTraceError(L, "invalid arguments to DirectorManager::readStringPairWithObjectLocks");
+		ERROR_CODE = INCORRECT_ARGUMENTS;
+		return 0;
+	}
+
+	ManagedReference<SceneObject*> first = static_cast<SceneObject*>(lua_touserdata(L, 1));
+	ManagedReference<SceneObject*> second = static_cast<SceneObject*>(lua_touserdata(L, 2));
+	String firstKey = lua_tostring(L, 3);
+	String secondKey = lua_tostring(L, 4);
+	String firstValue;
+	String secondValue;
+	uint64 snapshotTime = 0;
+	auto readValues = [&]() {
+		firstValue = instance()->readStringSharedMemory(firstKey);
+		secondValue = instance()->readStringSharedMemory(secondKey);
+		snapshotTime = Time().getMiliTime();
+	};
+
+	if (first != nullptr) {
+		Locker firstLock(first);
+		if (second != nullptr && first != second) {
+			Locker secondLock(second, first);
+			readValues();
+		} else {
+			readValues();
+		}
+	} else if (second != nullptr) {
+		Locker secondLock(second);
+		readValues();
+	} else {
+		readValues();
+	}
+
+	lua_pushstring(L, firstValue.toCharArray());
+	lua_pushstring(L, secondValue.toCharArray());
+	lua_pushinteger(L, snapshotTime);
+	return 3;
 }
 
 int DirectorManager::deleteStringSharedMemory(lua_State* L) {
@@ -4927,16 +4973,22 @@ int DirectorManager::getWorldFloor(lua_State* L) {
 	if (zoneServer == nullptr)
 		return 0;
 
-	float x = lua_tonumber(L, -3);
-	float y = lua_tonumber(L, -2);
-	String zoneName = lua_tostring(L, -1);
+	float x = lua_tonumber(L, 1);
+	float y = lua_tonumber(L, 2);
+	String zoneName = lua_tostring(L, 3);
 
 	Zone* zone = zoneServer->getZone(zoneName);
 
 	if (zone == nullptr)
 		return 0;
 
-	float z = CollisionManager::getWorldFloorCollision(x, y, zone, false);
+	float z = 0.f;
+
+	// Optional reference height: returns the first floor at or below it (or the terrain if higher) instead of the highest floor
+	if (lua_gettop(L) >= 4 && !lua_isnil(L, 4))
+		z = CollisionManager::getWorldFloorCollision(x, y, lua_tonumber(L, 4), zone, false);
+	else
+		z = CollisionManager::getWorldFloorCollision(x, y, zone, false);
 
 	lua_pushnumber(L, z);
 

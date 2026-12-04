@@ -40,6 +40,7 @@ DraftSchematicObjectTemplate::DraftSchematicObjectTemplate() {
 	skillMods.setNullValue(0);
 	labratory = 0;
 	factoryCrateSize = 25;
+	appearanceOnlyAlternates = false;
 }
 
 DraftSchematicObjectTemplate::~DraftSchematicObjectTemplate() {
@@ -79,6 +80,8 @@ void DraftSchematicObjectTemplate::parseVariableData(const String& varName, LuaO
 		factoryCrateSize = Lua::getIntParameter(state);
 	} else if (varName == "isMagic") {
 		isMagic = Lua::getBooleanParameter(state);
+	} else if (varName == "appearanceOnlyAlternates") {
+		appearanceOnlyAlternates = Lua::getBooleanParameter(state);
 	} else if (varName == "assemblySkill") {
 		assemblySkill = Lua::getStringParameter(state);
 	} else if (varName == "experimentingSkill") {

@@ -69,6 +69,7 @@ protected:
 	Reference<const PlanetMapCategory*> planetMapCategory;
 	Reference<const PlanetMapSubCategory*> planetMapSubCategory;
 	bool autoRegisterWithPlanetMap;
+	bool hideOnPlanetMap;
 
 	String fullTemplateString;
 	String templateFileName;
@@ -427,6 +428,11 @@ public:
 
 	inline bool isAutoRegistering() const {
 		return autoRegisterWithPlanetMap;
+	}
+
+	// Registered with the planetary object lists (e.g. cloning) but never sent to clients as a map location
+	inline bool isHiddenOnPlanetMap() const {
+		return hideOnPlanetMap;
 	}
 
 	inline int getChildObjectsSize() const {

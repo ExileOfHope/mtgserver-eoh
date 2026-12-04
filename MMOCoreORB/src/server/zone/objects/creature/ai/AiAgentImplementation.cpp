@@ -2605,6 +2605,9 @@ bool AiAgentImplementation::findNextPosition(float maxDistance, bool walk) {
 	if (hasState(CreatureState::IMMOBILIZED))
 		newSpeed = newSpeed / 2.f;
 
+	if (hasBuff(STRING_HASHCODE("bm_trample_speed_boost")))
+		newSpeed *= 1.5f;
+
 	if (hasState(CreatureState::FROZEN))
 		newSpeed = 0.01f;
 
@@ -2825,6 +2828,8 @@ bool AiAgentImplementation::findNextPosition(float maxDistance, bool walk) {
 
 	// Handle next Z coordinate
 	if (!isInNavMesh() && currentParent == nullptr) {
+		// Pick the floor nearest the agent's current height, not z = 0, so agents on raised structures stay on them
+		newPosition.setZ(getPositionZ());
 		newPosition.setZ(getWorldZ(newPosition));
 	} else {
 		newPosition.setZ(nextMovementPosition.getZ());
@@ -3867,6 +3872,13 @@ int AiAgentImplementation::inflictDamage(TangibleObject* attacker, int damageTyp
 
 	activateRecovery();
 
+	if (scriptDamageImmune) {
+		if (attacker != nullptr && damage > 0)
+			getThreatMap()->addAggro(attacker, 1);
+		notifyObservers(ObserverEventType::DAMAGERECEIVED, attacker);
+		return 0;
+	}
+
 	if (damage > 0) {
 		// This damage is DOT or other types of non direct combat damage, it should not count towards loot and thus not be added to the threat map damage.
 		// Adding aggro should still be done.
@@ -3874,7 +3886,8 @@ int AiAgentImplementation::inflictDamage(TangibleObject* attacker, int damageTyp
 	}
 
 	notifyObservers(ObserverEventType::DAMAGERECEIVED, attacker);
-	return CreatureObjectImplementation::inflictDamage(attacker, damageType, damage, destroy, notifyClient, isCombatAction);
+	return CreatureObjectImplementation::inflictDamage(attacker, damageType, damage,
+			destroy && !(scriptNonlethalDamage && damageType % 3 == 0), notifyClient, isCombatAction);
 }
 
 int AiAgentImplementation::inflictDamage(TangibleObject* attacker, int damageType, float damage, bool destroy, const String& xp, bool notifyClient, bool isCombatAction) {
@@ -3882,13 +3895,21 @@ int AiAgentImplementation::inflictDamage(TangibleObject* attacker, int damageTyp
 
 	activateRecovery();
 
+	if (scriptDamageImmune) {
+		if (attacker != nullptr && damage > 0)
+			getThreatMap()->addAggro(attacker, 1);
+		notifyObservers(ObserverEventType::DAMAGERECEIVED, attacker);
+		return 0;
+	}
+
 	if (damage > 0) {
 		getThreatMap()->addDamage(attacker, damage, xp);
 	}
 
 	notifyObservers(ObserverEventType::DAMAGERECEIVED, attacker);
 
-	return CreatureObjectImplementation::inflictDamage(attacker, damageType, damage, destroy, notifyClient, isCombatAction);
+	return CreatureObjectImplementation::inflictDamage(attacker, damageType, damage,
+			destroy && !(scriptNonlethalDamage && damageType % 3 == 0), notifyClient, isCombatAction);
 }
 
 void AiAgentImplementation::notifyPackMobs(SceneObject* attacker) {

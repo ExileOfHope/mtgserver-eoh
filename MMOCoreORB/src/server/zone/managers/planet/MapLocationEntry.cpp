@@ -126,6 +126,11 @@ bool MapLocationEntry::insertToMessage(BaseMessage* message, CreatureObject* pla
 	if (category == nullptr)
 		return false;
 
+	const SharedObjectTemplate* objectTemplate = object->getObjectTemplate();
+
+	if (objectTemplate != nullptr && objectTemplate->isHiddenOnPlanetMap())
+		return false;
+
 	if (category->isFactionVisibleOnly()) {
 		unsigned int entryFaction = category->getFaction().hashCode();
 

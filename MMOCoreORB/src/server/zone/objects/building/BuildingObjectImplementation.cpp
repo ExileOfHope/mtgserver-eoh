@@ -1345,7 +1345,7 @@ void BuildingObjectImplementation::payAccessFee(CreatureObject* player) {
 		if (ghost != nullptr) {
 			TransactionLog trxExperience(TrxCode::EXPERIENCE, owner);
 			trxExperience.groupWith(trx);
-			ghost->addExperience(trxExperience, "merchant", 50, true);
+			ghost->addExperience(trxExperience, "civic", 50, true);
 		}
 	}
 

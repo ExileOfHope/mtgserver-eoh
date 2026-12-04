@@ -362,7 +362,7 @@ bool PlayerCreationManager::createCharacter(ClientCreateCharacterCallback* callb
 	callback->getSkill(profession);
 
 	if (profession.contains("jedi"))
-		profession = "crafting_artisan";
+		profession = "crafting_trader";
 
 	callback->getCustomizationString(customization);
 	callback->getHairObject(hairTemplate);
@@ -687,7 +687,7 @@ void PlayerCreationManager::addProfessionStartingItems(CreatureObject* creature,
 		professionData = professionDefaultsInfo.get(0);
 
 	auto startingSkill = professionData->getSkill();
-	//Reference<Skill*> startingSkill = SkillManager::instance()->getSkill("crafting_artisan_novice");
+	//Reference<Skill*> startingSkill = SkillManager::instance()->getSkill("crafting_trader_novice");
 
 	//Starting skill.
 	SkillManager::instance()->awardSkill(startingSkill->getSkillName(),

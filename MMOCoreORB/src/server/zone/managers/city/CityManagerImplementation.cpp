@@ -773,7 +773,7 @@ void CityManagerImplementation::processCityUpdate(CityRegion* city) {
 
 			if (ghost != nullptr) {
 				TransactionLog trx(TrxCode::EXPERIENCE, mayor);
-				ghost->addExperience(trx, "political", 750, true);
+				ghost->addExperience(trx, "civic", 750, true);
 			}
 		}
 		updateCityVoting(city);
@@ -1153,7 +1153,7 @@ void CityManagerImplementation::updateCityVoting(CityRegion* city, bool override
 			CreatureObject* mayor = cast<CreatureObject*> (mayorObject.get());
 
 			//Make sure the candidate is still a politician.
-			if (!mayor->hasSkill("social_politician_novice")) {
+			if (!mayor->hasSkill("social_civic_novice")) {
 				continue;
 			}
 
@@ -1161,7 +1161,7 @@ void CityManagerImplementation::updateCityVoting(CityRegion* city, bool override
 
 			if (ghost != nullptr) {
 				TransactionLog trx(TrxCode::EXPERIENCE, mayor);
-				ghost->addExperience(trx, "political", votes * 300, true);
+				ghost->addExperience(trx, "civic", votes * 300, true);
 			}
 
 			if (votes > topVotes || (votes == topVotes && candidateID == incumbentID)) {
@@ -2242,7 +2242,7 @@ void CityManagerImplementation::registerForMayoralRace(CityRegion* city, Creatur
 	}
 
 	//Check to see if they are a Novice Politician
-	if (!creature->hasSkill("social_politician_novice")) {
+	if (!creature->hasSkill("social_civic_novice")) {
 		creature->sendSystemMessage("@city/city:register_nonpolitician"); //You must be at least a Novice Politician in order to run for mayor.
 		return;
 	}
@@ -2411,7 +2411,7 @@ void CityManagerImplementation::promptToggleZoningEnabled(CityRegion* city, Crea
 		return;
 	}
 
-	if (!mayor->hasSkill("social_politician_novice") && !ghost->isAdmin()) {
+	if (!mayor->hasSkill("social_civic_novice") && !ghost->isAdmin()) {
 		mayor->sendSystemMessage("@city/city:zoning_skill"); // You must be a Politician to enable city zoning.
 		return;
 	}

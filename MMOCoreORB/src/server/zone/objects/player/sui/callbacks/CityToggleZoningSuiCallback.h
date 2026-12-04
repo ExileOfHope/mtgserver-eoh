@@ -46,7 +46,7 @@ public:
 			return;
 		}
 
-		if (!player->hasSkill("social_politician_novice") && !ghost->isAdmin()) {
+		if (!player->hasSkill("social_civic_novice") && !ghost->isAdmin()) {
 			player->sendSystemMessage("@city/city:zoning_skill"); // You must be a Politician to enable city zoning.
 			return;
 		}

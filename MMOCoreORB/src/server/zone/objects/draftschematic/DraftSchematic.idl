@@ -189,6 +189,10 @@ class DraftSchematic extends IntangibleObject {
 		return schematicTemplate.getTemplate(i);
 	}
 
+	public boolean isAppearanceOnlyAlternates() {
+		return schematicTemplate.isAppearanceOnlyAlternates();
+	}
+
 	@dirty
 	public string getAppearance(int i) {
 		return schematicTemplate.getIngredientAppearance(i);

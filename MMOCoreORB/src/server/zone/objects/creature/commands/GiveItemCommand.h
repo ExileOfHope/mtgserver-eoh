@@ -229,7 +229,7 @@ public:
 
 		// info(true) << "giveItemToVendor -- Player: " << player->getDisplayedName() << " giving item: " << giveItem->getDisplayedName() << " to " << vendor->getDisplayedName();
 
-		if (player->getSkillMod("hiring") < 90) {
+		if (player->getSkillMod("hiring") < 90 && !player->hasSkill("social_civic_commerce_04")) {
 			UnicodeString message("@player_structure:wear_noway");
 
 			auto chatManager = server->getChatManager();

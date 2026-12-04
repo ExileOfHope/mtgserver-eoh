@@ -149,7 +149,7 @@ void HelperDroidObjectImplementation::fillObjectMenuResponse(ObjectMenuResponse*
 			menuResponse->addRadialMenuItemToRadialID(110, 112, 3, "@new_player:submenu_marksman");
 		if (player->hasSkill("outdoors_scout_novice"))
 			menuResponse->addRadialMenuItemToRadialID(110, 113, 3, "@new_player:submenu_scout");
-		if (player->hasSkill("crafting_artisan_novice"))
+		if (player->hasSkill("crafting_trader_novice"))
 			menuResponse->addRadialMenuItemToRadialID(110, 114, 3, "@new_player:submenu_artisan");
 		if (player->hasSkill("science_medic_novice"))
 			menuResponse->addRadialMenuItemToRadialID(110, 115, 3, "@new_player:submenu_medic");

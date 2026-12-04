@@ -109,6 +109,7 @@ public:
 		SQUADRON,					// ManagedObject arg1 = ShipAiAgent, long arg2 = 0
 		ENTEREDPOBSHIP,				// ManagedObject arg1 = player who entered the ship, long arg2 = 0
 		DESTROYEDSHIP,				// ManagedObject arg1 = destructedShip long arg2 = 0 used when a player destroys any ship
+		DAMAGEDEALT,				// ManagedObject arg1 = defender that was hit, long arg2 = damage done; notified on a player attacker only
 	};
 };
 

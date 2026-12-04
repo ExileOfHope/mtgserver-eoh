@@ -147,6 +147,7 @@ namespace server {
 		static int writeSharedMemory(lua_State* L);
 		static int deleteSharedMemory(lua_State* L);
 		static int readStringSharedMemory(lua_State* L);
+		static int readStringPairWithObjectLocks(lua_State* L);
 		static int writeStringSharedMemory(lua_State* L);
 		static int deleteStringSharedMemory(lua_State* L);
 		static int readVector3SharedMemory(lua_State* L);

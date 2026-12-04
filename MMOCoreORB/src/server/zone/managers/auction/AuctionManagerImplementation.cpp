@@ -741,11 +741,11 @@ void AuctionManagerImplementation::addSaleItem(CreatureObject* player, uint64 ob
 
 		float costReduction = 1;
 
-		if (player->hasSkill("crafting_merchant_sales_01")) {
+		if (player->hasSkill("social_civic_commerce_01")) {
 			costReduction = .80f;
 		}
 
-		if (player->hasSkill("crafting_merchant_sales_03")) {
+		if (player->hasSkill("social_civic_commerce_03")) {
 			costReduction = .60f;
 		}
 

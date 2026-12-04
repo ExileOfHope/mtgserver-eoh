@@ -2559,7 +2559,7 @@ void PlayerManagerImplementation::setExperienceMultiplier(float globalMultiplier
  * Award experience to a player.
  * Ex.
 	PlayerManager* playerManager = server->getPlayerManager();
-	playerManager->awardExperience(playerCreature, "resource_harvesting_inorganic", 500);
+	playerManager->awardExperience(playerCreature, "civic", 500);
  *
  */
 int PlayerManagerImplementation::awardExperience(CreatureObject* player, const String& xpType, int amount, bool sendSystemMessage, float localMultiplier, bool applyModifiers, bool spaceBonus) {

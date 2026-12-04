@@ -7,6 +7,7 @@
 
 #include "CreatureAttackData.h"
 #include "server/zone/objects/creature/commands/CombatQueueCommand.h"
+#include "server/zone/objects/tangible/weapon/WeaponObject.h"
 
 CreatureAttackData::CreatureAttackData(const UnicodeString& dataString, const CombatQueueCommand* base, uint64 target) {
 	targetID = target;
@@ -109,6 +110,24 @@ void CreatureAttackData::fillFromBase() {
 	mindDamageMultiplier = 1.f;
 
 	hitIncapTarget = false;
+}
+
+bool CreatureAttackData::applyWeaponSplash(const WeaponObject* weapon) {
+	if (weapon == nullptr || !weapon->isSpecialHeavyWeapon() || baseCommand->isAreaAction() ||
+			baseCommand->isConeAction() || isSplashDamage() || isForceAttack() ||
+			isStateOnlyAttack() || damageMultiplier <= 0) {
+		return false;
+	}
+
+	int radius = weapon->getDamageRadius(false);
+	if (radius <= 0)
+		return false;
+
+	splashDamage = true;
+	areaRange = radius;
+	if (range < 0)
+		range = weapon->getMaxRange();
+	return true;
 }
 
 void CreatureAttackData::setVariable(const String& var, const String& val) {

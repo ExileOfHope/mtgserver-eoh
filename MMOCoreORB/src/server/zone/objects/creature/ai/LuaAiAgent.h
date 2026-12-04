@@ -32,6 +32,7 @@ namespace ai {
 
 		int _setObject(lua_State* L);
 		int setAITemplate(lua_State* L);
+		int setCustomAiMap(lua_State* L);
 		int setFollowObject(lua_State* L);
 		int setOblivious(lua_State* L);
 		int setWatchObject(lua_State* L);
@@ -130,6 +131,10 @@ namespace ai {
 		int storePet(lua_State* L);
 		int setEventArea(lua_State* L);
 		int setHamRegenDisabled(lua_State* L);
+		int setScriptDamageImmune(lua_State* L);
+		int setScriptNonlethalDamage(lua_State* L);
+		int addTimedSkillModBuff(lua_State* L);
+		int healPrimaryHAMIfOutOfCombat(lua_State* L);
 	private:
 		AiAgent* realObject;
 	};

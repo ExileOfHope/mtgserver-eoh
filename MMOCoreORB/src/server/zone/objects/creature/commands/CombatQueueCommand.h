@@ -614,6 +614,9 @@ public:
 		return false;
 	}
 
+	virtual void onSuccessfulHit(CreatureObject* attacker, CreatureObject* defender) const {
+	}
+
 	// this goes in command in order to allow for overriding for special commands
 	virtual void applyEffect(CreatureObject* attacker, CreatureObject* defender, uint8 effectType, uint32 mod) const {
 		StateEffect effect = getStateEffect(effectType);
@@ -645,6 +648,9 @@ public:
 				defender->setStunnedState(duration);
 				break;
 			case CommandEffect::KNOCKDOWN:
+				if (defender->hasEffectImmunity(CommandEffect::KNOCKDOWN))
+					break;
+
 				if (!defender->checkKnockdownRecovery()) {
 					if (defender->getPosture() != CreaturePosture::UPRIGHT) {
 						defender->setPosture(CreaturePosture::UPRIGHT, false, false);

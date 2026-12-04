@@ -1052,7 +1052,7 @@ void ResourceSpawner::sendSampleResults(TransactionLog& trx, CreatureObject* pla
 	ManagedReference<PlayerManager*> playerManager = server->getPlayerManager();
 
 	if (playerManager != nullptr)
-		playerManager->awardExperience(player, "resource_harvesting_inorganic", xp, true);
+		playerManager->awardExperience(player, "civic", xp, true);
 
 	addResourceToPlayerInventory(trx, player, resourceSpawn, unitsExtracted);
 

@@ -203,9 +203,9 @@ void VendorDataComponent::runVendorUpdate() {
 		E3_ASSERT(vendor->isLockedByCurrentThread());
 
 		Locker locker(owner, vendor);
-		playerManager->awardExperience(owner, "merchant", 150 * hoursSinceLastUpdate, false);
+		playerManager->awardExperience(owner, "civic", 150 * hoursSinceLastUpdate, false);
 
-		playerManager->awardExperience(owner, "merchant", awardUsageXP * 50, false);
+		playerManager->awardExperience(owner, "civic", awardUsageXP * 50, false);
 
 	}
 
@@ -224,15 +224,15 @@ float VendorDataComponent::getMaintenanceRate() {
 	// Apply reduction for merchant skills
 	ManagedReference<CreatureObject*> owner = strongParent->getZoneServer()->getObject(getOwnerId()).castTo<CreatureObject*>();
 	if (owner != nullptr && owner->isPlayerCreature() ) {
-		if(owner->hasSkill("crafting_merchant_master"))
+		if(owner->hasSkill("social_civic_master"))
 			maintRate *= .60f;
-		else if(owner->hasSkill("crafting_merchant_sales_02"))
+		else if(owner->hasSkill("social_civic_commerce_02"))
 			maintRate *= .80f;
 	}
 
 	// Additional 6 credits per hour to be registered on the map
 	if (registered)
-		maintRate += 6.f;
+		maintRate += owner != nullptr && owner->hasSkill("social_civic_commerce_04") ? 3.f : 6.f;
 
 	return maintRate;
 }

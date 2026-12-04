@@ -55,6 +55,7 @@ Luna<LuaTangibleObject>::RegType LuaTangibleObject::Register[] = {
 		{ "isSliced", &LuaTangibleObject::isSliced},
 		{ "isNoTrade", &LuaTangibleObject::isNoTrade},
 		{ "getMainDefender", &LuaTangibleObject::getMainDefender},
+		{ "hasDefender", &LuaTangibleObject::hasDefender},
 		{ "getConditionDamage", &LuaTangibleObject::getConditionDamage},
 		{ "isActivated", &LuaTangibleObject::isActivated},
 		{ 0, 0 }
@@ -415,6 +416,21 @@ int LuaTangibleObject::isNoTrade(lua_State* L){
 	bool noTrade = realObject->isNoTrade();
 
 	lua_pushboolean(L, noTrade);
+
+	return 1;
+}
+
+int LuaTangibleObject::hasDefender(lua_State* L) {
+	SceneObject* defender = (SceneObject*) lua_touserdata(L, -1);
+
+	if (defender == nullptr) {
+		lua_pushboolean(L, false);
+		return 1;
+	}
+
+	Locker lock(realObject);
+
+	lua_pushboolean(L, realObject->hasDefender(defender));
 
 	return 1;
 }

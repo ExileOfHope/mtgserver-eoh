@@ -21,7 +21,7 @@ public:
 		insertAscii(""); // Starting Location
 		insertAscii(""); // Hair Object
 		insertAscii(""); // Hair Customization
-		insertAscii("crafting_artisan"); // profession
+		insertAscii("crafting_trader"); // profession
 		insertByte(0x00); // unknown byte
 		insertFloat(1.f); // Height
 		insertUnicode(""); // Biography

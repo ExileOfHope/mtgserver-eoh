@@ -113,6 +113,9 @@ namespace creature {
 		int getCurrentSpeed(lua_State* L);
 		int isInvisible(lua_State* L);
 		int isInCombat(lua_State* L);
+		int applyObiwanCrystalBuff(lua_State* L);
+		int removeObiwanCrystalBuff(lua_State* L);
+		int applyMustafarFinaleClickBuff(lua_State* L);
 		int healDamage(lua_State* L);
 		int getGroupID(lua_State* L);
 		int enhanceCharacter(lua_State* L);

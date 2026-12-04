@@ -79,6 +79,7 @@ protected:
 	int labratory;
 
 	int factoryCrateSize;
+	bool appearanceOnlyAlternates;
 
 	String factoryCrateType;
 
@@ -213,6 +214,10 @@ public:
 
 	const String& getFactoryCrateType() const {
 		return factoryCrateType;
+	}
+
+	bool isAppearanceOnlyAlternates() const {
+		return appearanceOnlyAlternates;
 	}
 
 };

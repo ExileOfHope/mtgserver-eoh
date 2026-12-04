@@ -12,6 +12,9 @@
 #include "server/zone/objects/creature/commands/effect/DotEffect.h"
 
 class CombatQueueCommand;
+namespace server { namespace zone { namespace objects { namespace tangible { namespace weapon {
+class WeaponObject;
+}}}}}
 
 class CreatureAttackData {
 protected:
@@ -64,6 +67,7 @@ public:
 
 	void fillFromBase();
 	void setVariable(const String& var, const String& val);
+	bool applyWeaponSplash(const server::zone::objects::tangible::weapon::WeaponObject* weapon);
 
 	const String& getCommandName() const;
 	uint32 getCommandCRC() const;

@@ -204,6 +204,25 @@ void SchematicMap::removeSchematics(PlayerObject* playerObject,
 		const Vector<String>& schematicgroups, bool updateClient) {
 
 	Vector<ManagedReference<DraftSchematic* > > schematics;
+	SortedVector<uint32> retainedSchematics;
+
+	ManagedReference<CreatureObject*> creature =
+			playerObject->getParentRecursively(SceneObjectType::PLAYERCREATURE).castTo<CreatureObject*>();
+
+	if (creature != nullptr) {
+		const SkillList* remainingSkills = creature->getSkillList();
+		for (int i = 0; i < remainingSkills->size(); ++i) {
+			Skill* remainingSkill = remainingSkills->get(i);
+			auto remainingGroups = remainingSkill->getSchematicsGranted();
+			for (int j = 0; j < remainingGroups->size(); ++j) {
+				DraftSchematicGroup* group = groupMap.get(remainingGroups->get(j));
+				if (group == nullptr)
+					continue;
+				for (int k = 0; k < group->size(); ++k)
+					retainedSchematics.put(group->get(k)->getClientObjectCRC());
+			}
+		}
+	}
 
 	for (int i = 0; i < schematicgroups.size(); ++i) {
 		const String& groupName = schematicgroups.get(i);
@@ -212,8 +231,11 @@ void SchematicMap::removeSchematics(PlayerObject* playerObject,
 
 			DraftSchematicGroup* dsg = groupMap.get(groupName);
 
-			for (int j = 0; j < dsg->size(); ++j)
-				schematics.add(dsg->get(j));
+			for (int j = 0; j < dsg->size(); ++j) {
+				DraftSchematic* schematic = dsg->get(j);
+				if (!retainedSchematics.contains(schematic->getClientObjectCRC()))
+					schematics.add(schematic);
+			}
 		}
 	}
 

@@ -155,6 +155,8 @@ class AiAgent extends CreatureObject {
 	protected boolean randomRespawn;
 
 	protected transient boolean hamRegenDisabled;
+	protected transient boolean scriptDamageImmune;
+	protected transient boolean scriptNonlethalDamage;
 
 	protected float coordinateMin;
 	protected float coordinateMax;
@@ -265,6 +267,8 @@ class AiAgent extends CreatureObject {
 
 		tauntable = true;
 		hamRegenDisabled = false;
+		scriptDamageImmune = false;
+		scriptNonlethalDamage = false;
 
 		loadedOutfit = false;
 
@@ -1750,6 +1754,16 @@ class AiAgent extends CreatureObject {
 	@preLocked
 	public void setHamRegenDisabled(boolean val) {
 		hamRegenDisabled = val;
+	}
+
+	@preLocked
+	public void setScriptDamageImmune(boolean val) {
+		scriptDamageImmune = val;
+	}
+
+	@preLocked
+	public void setScriptNonlethalDamage(boolean val) {
+		scriptNonlethalDamage = val;
 	}
 
 	@read

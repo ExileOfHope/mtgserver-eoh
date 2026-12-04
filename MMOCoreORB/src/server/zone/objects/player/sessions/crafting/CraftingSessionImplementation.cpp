@@ -1237,23 +1237,40 @@ void CraftingSessionImplementation::customization(const String& name, byte templ
 	if (templateChoice != 0xFF) {
 		Reference<DraftSchematic*> draftSchematic = manufactureSchematic->getDraftSchematic();
 
-		if (draftSchematic != nullptr && draftSchematic->getTemplateListSize() >= (int)templateChoice) {
-			String clientTemplate = draftSchematic->getTemplate((int)templateChoice);
-			String serverTemplate = clientTemplate.replaceAll("shared_", "");
+		if (draftSchematic == nullptr) {
+			crafter->sendSystemMessage("Cannot select an appearance without a draft schematic.");
+			return;
+		} else {
+			int templateIndex = (int)templateChoice;
+			if (templateIndex < 0 || templateIndex >= draftSchematic->getTemplateListSize()) {
+				crafter->sendSystemMessage("Invalid alternate appearance selected.");
+				return;
+			}
+
+			String alternateTemplate = draftSchematic->getTemplate(templateIndex);
+			String serverTemplate = alternateTemplate.replaceAll("shared_", "");
 
 			SharedObjectTemplate* shot = TemplateManager::instance()->getTemplate(serverTemplate.hashCode());
 
-			if (shot != nullptr) {
-				prototype->loadTemplateData(shot);
-				prototype->setObjectName(protoNameID, false);
-				prototype->updateCraftingValues(manufactureSchematic->getCraftingValues(), false);
+			if (shot != nullptr && (!draftSchematic->isAppearanceOnlyAlternates() ||
+					shot->getClientObjectCRC() == alternateTemplate.hashCode())) {
+				if (draftSchematic->isAppearanceOnlyAlternates()) {
+					prototype->setClientObjectCRC(shot->getClientObjectCRC());
+				} else {
+					prototype->loadTemplateData(shot);
+					prototype->setObjectName(protoNameID, false);
+					prototype->updateCraftingValues(manufactureSchematic->getCraftingValues(), false);
 
-				if (!prototype->getSerialNumber().isEmpty()) {
-					prototype->setOptionBit(OptionBitmask::HASSERIAL, false);
+					if (!prototype->getSerialNumber().isEmpty()) {
+						prototype->setOptionBit(OptionBitmask::HASSERIAL, false);
+					}
 				}
 
 				prototype->sendDestroyTo(crafter);
 				prototype->sendTo(crafter, true);
+			} else {
+				crafter->sendSystemMessage("Selected alternate appearance template is not registered.");
+				return;
 			}
 		}
 	}

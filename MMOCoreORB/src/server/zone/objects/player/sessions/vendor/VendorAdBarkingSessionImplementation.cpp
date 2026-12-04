@@ -57,7 +57,7 @@ void VendorAdBarkingSessionImplementation::sendPhraseOptions() {
 	phrases->setCancelButton(true, "@cancel");
 	phrases->setCallback(new AdBarkingPhraseSuiCallback(player->getZoneServer()));
 
-	if (player->hasSkill("crafting_merchant_advertising_02"))
+	if (player->hasSkill("social_civic_commerce_02"))
 		phrases->addMenuItem("Customize", 0);
 
 	phrases->addMenuItem("@map_loc_cat_n:vendor_armor", 1);

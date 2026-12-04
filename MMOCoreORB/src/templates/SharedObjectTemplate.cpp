@@ -41,6 +41,7 @@ SharedObjectTemplate::SharedObjectTemplate() : Logger("SharedObjectTemplate") {
 	templateType = 0;
 
 	autoRegisterWithPlanetMap = false;
+	hideOnPlanetMap = false;
 
 	inheritPermissionsFromParent = false;
 
@@ -142,6 +143,8 @@ void SharedObjectTemplate::parseVariableData(const String& varName, LuaObject* t
 		planetMapSubCategory = templateManager->getPlanetMapSubCategoryByName(Lua::getStringParameter(state));
 	} else if (varName == "autoRegisterWithPlanetMap") {
 		autoRegisterWithPlanetMap = (bool) Lua::getByteParameter(state);
+	} else if (varName == "hideOnPlanetMap") {
+		hideOnPlanetMap = (bool) Lua::getByteParameter(state);
 	} else if (varName == "childObjects") {
 		LuaObject luaItemList(state);// = templateData->getObjectField("childObjects");
 

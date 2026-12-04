@@ -1,0 +1,35 @@
+/*
+				Copyright <SWGEmu>
+		See file COPYING for copying conditions.
+*/
+
+package server.zone.objects.creature.buffs;
+
+import server.zone.objects.creature.buffs.Buff;
+import server.zone.objects.creature.CreatureObject;
+import system.lang.Long;
+include server.zone.objects.creature.buffs.BuffType;
+include templates.params.creature.CreatureState;
+
+@json
+class CreatureSnareBuff extends Buff {
+	public CreatureSnareBuff(CreatureObject creo) {
+		super(creo, Long.hashCode(CreatureState.IMMOBILIZED), 5, BuffType.STATE, 0);
+	}
+
+	@preLocked
+	public void activate(boolean applyModifiers) {
+		super.activate(applyModifiers);
+		super.creature.setState(CreatureState.IMMOBILIZED);
+	}
+
+	@preLocked
+	public void deactivate(boolean removeModifiers) {
+		super.deactivate(removeModifiers);
+
+		if (super.creature.isSnared()) {
+			super.creature.clearState(CreatureState.IMMOBILIZED);
+			super.creature.updateCooldownTimer("creatureSnareAttackRecovery", 20000);
+		}
+	}
+}

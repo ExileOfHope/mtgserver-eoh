@@ -47,6 +47,7 @@ Luna<LuaSceneObject>::RegType LuaSceneObject::Register[] = {
 		{ "getContainerObject", &LuaSceneObject::getContainerObject },
 		{ "getContainerObjectById", &LuaSceneObject::getContainerObjectById },
 		{ "getContainerObjectsSize", &LuaSceneObject::getContainerObjectsSize },
+		{ "getContainerObjectIds", &LuaSceneObject::getContainerObjectIds },
 		{ "getCountableObjectsRecursive", &LuaSceneObject::getCountableObjectsRecursive },
 		{ "getContainerVolumeLimit", &LuaSceneObject::getContainerVolumeLimit },
 		{ "isContainerFull", &LuaSceneObject::isContainerFull },
@@ -496,6 +497,17 @@ int LuaSceneObject::getContainerObjectsSize(lua_State* L) {
 
 	lua_pushnumber(L, num);
 
+	return 1;
+}
+
+int LuaSceneObject::getContainerObjectIds(lua_State* L) {
+	VectorMap<uint64, ManagedReference<SceneObject*>> objects;
+	realObject->getContainerObjects(objects);
+	lua_createtable(L, objects.size(), 0);
+	for (int i = 0; i < objects.size(); ++i) {
+		lua_pushinteger(L, objects.elementAt(i).getKey());
+		lua_rawseti(L, -2, i + 1);
+	}
 	return 1;
 }
 
