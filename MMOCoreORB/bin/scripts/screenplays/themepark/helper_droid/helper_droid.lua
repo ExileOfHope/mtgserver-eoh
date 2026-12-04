@@ -4,7 +4,7 @@ HelperDroid = ScreenPlay:new {
 	questsEnable = false,
 
 	professions = {"brawler", "marksman", "scout", "artisan", "medic", "entertainer"},
-	skillStrings = {"combat_brawler_novice", "combat_marksman_novice", "outdoors_scout_novice", "crafting_artisan_novice", "science_medic_novice", "social_entertainer_novice"},
+	skillStrings = {"combat_brawler_novice", "combat_marksman_novice", "outdoors_scout_novice", "crafting_trader_novice", "science_medic_novice", "social_entertainer_novice"},
 
 	droidGreetings = {
 		"@new_player:droid_greeting_begin_01",

@@ -127,6 +127,12 @@ includeFile("dungeon/geonosian_lab/conversations/biogenicRandomConvoHandler.lua"
 includeFile("dungeon/geonosian_lab/conversations/biogenicScientistGeneric02ConvoHandler.lua")
 includeFile("dungeon/geonosian_lab/conversations/biogenicScientistHumanConvoHandler.lua")
 includeFile("dungeon/geonosian_lab/conversations/biogenicSecurityTechConvoHandler.lua")
+includeFile("dungeon/mustafar_trials/mustafarInstances.lua")
+includeFile("dungeon/mustafar_trials/mustafarFinaleClickItems.lua")
+includeFile("dungeon/mustafar_trials/mustafarInteriorSpawnData.lua")
+includeFile("dungeon/mustafar_trials/mustafarInteriorSpawns.lua")
+includeFile("dungeon/mustafar_trials/mustafarSherKar.lua")
+includeFile("dungeon/mustafar_trials/mustafarWorkingDroidFactory.lua")
 includeFile("dungeon/warren/warren.lua")
 includeFile("dungeon/warren/warrenComponents.lua")
 includeFile("dungeon/warren/convos/mirla_convo_handler.lua")
@@ -730,6 +736,9 @@ includeFile("tests/ai_test.lua")
 
 -- Server Event Automation
 includeFile("events/ServerEventAutomation.lua")
+
+-- Equipment procs
+includeFile("equipment/towBandolierProc.lua")
 
 -- Custom content - Loads last to allow for overrides
 includeFile("../custom_scripts/screenplays/screenplays.lua")

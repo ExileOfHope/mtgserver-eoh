@@ -27,6 +27,9 @@ InterestAreaSpawner = ScreenPlay:new {
 		inactiveMin = Minimum amount of time in minutes for spawner to be inactive
 		inactiveMax = Maximum amount of time in minutes for spawner to be inactive
 		{{"spawnsTable1", numToSpawn}, "spawnsTable2"} = Table of possible spawns from spawnGroups and amount to spawn
+		radius = Optional named field: scatter radius in meters (default about 10). 0 spawns at the exact x, z, y (e.g. on structures)
+		stationary = Optional named field: true keeps spawned mobiles in place, facing direction, instead of wandering
+		loiter = Optional named field: true limits idle wandering to short patrols within about 8m of the spawn point
 	]]
 
 	spawnerData = {
@@ -206,7 +209,6 @@ function InterestAreaSpawner:activateSpawner(pSpawner)
 	end
 
 	local spawnMobiles = self.spawnGroups[tableName]
-	local zoneName = self.zoneName
 	local x = SceneObject(pSpawner):getPositionX()
 	local y = SceneObject(pSpawner):getPositionY()
 
@@ -216,10 +218,7 @@ function InterestAreaSpawner:activateSpawner(pSpawner)
 	-- Spawn Agents
 	for i = 1, spawnCount, 1 do
 		local randomMob = spawnMobiles[getRandomNumber(#spawnMobiles)]
-		local randomX = x + (getRandomNumber(5, 15) - getRandomNumber(5, 15))
-		local randomY = y + (getRandomNumber(5, 15) - getRandomNumber(5, 15))
-
-		local pMobile = spawnMobile(zoneName, randomMob, -1, randomX, getWorldFloor(randomX, randomY, zoneName), randomY, 0, 0)
+		local pMobile = self:spawnAgent(spawnerNumber, randomMob, x, y)
 
 		if (pMobile ~= nil) then
 			-- Set the agents spawnerID
@@ -235,6 +234,46 @@ function InterestAreaSpawner:activateSpawner(pSpawner)
 			writeData(mobileID .. ":" .. spawnerName .. ":", i)
 		end
 	end
+end
+
+function InterestAreaSpawner:spawnAgent(spawnerNumber, mobile, x, y)
+	local spawn = self.spawnerData[spawnerNumber]
+	local stationary = spawn ~= nil and spawn.stationary
+	local spawnX, spawnZ, spawnY = self:getSpawnLocation(spawnerNumber, x, y)
+
+	local pMobile = spawnMobile(self.zoneName, mobile, -1, spawnX, spawnZ, spawnY, stationary and spawn[4] or 0, 0)
+
+	if (pMobile ~= nil and stationary) then
+		AiAgent(pMobile):addObjectFlag(AI_STATIONARY)
+	end
+
+	if (pMobile ~= nil and not stationary and spawn ~= nil and spawn.loiter) then
+		AiAgent(pMobile):setCustomAiMap("loiter")
+	end
+
+	return pMobile
+end
+
+function InterestAreaSpawner:getSpawnLocation(spawnerNumber, x, y)
+	local spawn = self.spawnerData[spawnerNumber]
+	local radius = spawn ~= nil and spawn.radius or nil
+
+	if (radius == 0) then
+		-- Floor at or below the source height keeps mobiles on decks instead of roofs above them
+		return spawn[1], getWorldFloor(spawn[1], spawn[3], self.zoneName, spawn[2]), spawn[3]
+	end
+
+	local randomX, randomY
+
+	if (radius == nil) then
+		randomX = x + (getRandomNumber(5, 15) - getRandomNumber(5, 15))
+		randomY = y + (getRandomNumber(5, 15) - getRandomNumber(5, 15))
+	else
+		randomX = x + (getRandomNumber(0, radius * 2) - radius)
+		randomY = y + (getRandomNumber(0, radius * 2) - radius)
+	end
+
+	return randomX, getWorldFloor(randomX, randomY, self.zoneName), randomY
 end
 
 function InterestAreaSpawner:deactivateSpawner(pSpawner)
@@ -331,17 +370,14 @@ function InterestAreaSpawner:respawnMobile(pSpawner, spawnString)
 	end
 
 	local spawnMobiles = self.spawnGroups[tableName]
-	local zoneName = self.zoneName
 	local x = SceneObject(pSpawner):getPositionX()
 	local y = SceneObject(pSpawner):getPositionY()
 
 	-- Spawn Agent
 	local randomMob = spawnMobiles[getRandomNumber(#spawnMobiles)]
-	local randomX = x + (getRandomNumber(5, 15) - getRandomNumber(5, 15))
-	local randomY = y + (getRandomNumber(5, 15) - getRandomNumber(5, 15))
 
 	-- Spawn a new mobile
-	local pMobile = spawnMobile(zoneName, randomMob, -1, randomX, getWorldFloor(randomX, randomY, zoneName), randomY, 0, 0)
+	local pMobile = self:spawnAgent(readData(spawnerID .. ":" .. name .. ":"), randomMob, x, y)
 
 	if (pMobile ~= nil) then
 		-- Set the agents spawnerID

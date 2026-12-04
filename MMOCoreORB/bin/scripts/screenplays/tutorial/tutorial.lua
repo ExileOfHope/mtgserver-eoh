@@ -1996,7 +1996,7 @@ function TutorialScreenPlay:getPlayerProfession(pPlayer)
 		return "science_medic"
 	elseif (CreatureObject(pPlayer):hasSkill("social_entertainer_novice")) then
 		return "social_entertainer"
-	elseif (CreatureObject(pPlayer):hasSkill("crafting_artisan_novice")) then
+	elseif (CreatureObject(pPlayer):hasSkill("crafting_trader_novice")) then
 		return "crafting_artisan"
 	else
 		return ""

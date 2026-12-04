@@ -926,7 +926,7 @@ function CraftingContractor:isArmorsmith(pPlayer)
 end
 
 function CraftingContractor:isArtisan(pPlayer)
-	return pPlayer ~= nil and CreatureObject(pPlayer):hasSkill("crafting_artisan_novice")
+	return pPlayer ~= nil and CreatureObject(pPlayer):hasSkill("crafting_trader_novice")
 end
 
 function CraftingContractor:isChef(pPlayer)
