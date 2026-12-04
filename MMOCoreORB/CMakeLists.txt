@@ -261,6 +261,7 @@ if (CMAKE_CXX_COMPILER_ID MATCHES "Clang" OR CMAKE_CXX_COMPILER_ID STREQUAL "GNU
 	-Wno-return-std-move
 	-Wno-implicit-fallthrough
 	-Wno-class-memaccess
+	-Wno-error=stringop-overflow
 	-fcolor-diagnostics)
 
     foreach(flag_comp ${GCCEXTRAFLAGS})

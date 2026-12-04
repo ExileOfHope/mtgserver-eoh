@@ -95,16 +95,16 @@ Core3 = {
 	ZonesEnabled = {
 		-------- PRE-CU ZONES -------
 		"corellia",
-		"dantooine",
-		"dathomir",
-		"dungeon1",
-		"endor",
-		"lok",
-		"naboo",
-		"rori",
+		--"dantooine",
+		--"dathomir",
+		--"dungeon1",
+		--"endor",
+		--"lok",
+		--"naboo",
+		--"rori",
 		"talus",
-		"tatooine",
-		"tutorial",
+		--"tatooine",
+		--"tutorial",
 		"yavin4",
 		-------- NEW CONTENT ZONES -------
 		--"chandrila",
@@ -122,7 +122,7 @@ Core3 = {
 		--"kashyyyk_dead_forest",
 		--"mandalore",
 		--"moraband",
-		--"mustafar",
+		"mustafar",
 		--"taanab",
 		-------- TEST ZONES -------
 		--"09",
@@ -169,6 +169,7 @@ Core3 = {
 
 	TreFiles = {
 		"mtg_precu_balance.tre",
+        "mtg_precu_upscale.tre",
 		"mtg_patch_023.tre",
 		"mtg_patch_022.tre",
 		"mtg_planets.tre",

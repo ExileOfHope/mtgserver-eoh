@@ -82,6 +82,31 @@ There is an automated setup available for Windows 10+ with WSL.
 
 See [wsl2/README.md](wsl2/README.md) for instructions.
 
+## Recovering legacy world coordinates
+
+Older databases use `QuadTreeEntry.*` member names, while the current server uses
+`TreeEntry.*`. Object loading migrates the legacy coordinates, parent, radius,
+and bounding fields without replacing existing current-format values.
+
+If an earlier startup already saved zero positions over the legacy data, stop
+the server and back up the complete `MMOCoreORB/bin/databases` directory first.
+For one recovery startup, add this table inside `Core3` in
+`MMOCoreORB/bin/conf/config-local.lua`:
+
+```lua
+PlanetManager = {
+    RecoverSnapshotPositions = true,
+},
+```
+
+Recovery restores zeroed snapshot positions from the configured TRE snapshots
+across all enabled planets and recreates snapshot buildings' template children
+using their current definitions. Existing nonzero positions are preserved;
+template-child object IDs are replaced. Player structures and account/character
+records are not part of snapshot recovery. Disable/remove the property after
+the recovery startup has completed and the restored objects have been saved.
+Normal startup does not reposition existing snapshot objects or recreate their children.
+
 ## Linux Automated Setup
 
 You can use the automated linux setup if you plan to run the server in a vm or dedicated cloud or metal server.
@@ -144,12 +169,25 @@ This will install the latest and symlink all the files to /usr/bin so CMake find
         cd Core3/MMOCoreORB
         make -j$(nproc)
 
+  * Build Core3 with GCC 14 and optimization while retaining debug symbols
+
+        cd Core3/MMOCoreORB
+        make build-ninja-debugoptimized CMAKE_ARGS="-DCMAKE_C_COMPILER=/usr/bin/gcc-14 -DCMAKE_CXX_COMPILER=/usr/bin/g++-14"
+
+    On VMs with the **Build Core3** desktop launcher, choose **Debug** or
+    **Optimized** from the terminal menu. The launcher builds but does not
+    restart Core3.
+
   * Import sql database into mariadb
 
         sudo apt-get install mariadb-server
         Setup MariaDB User, database and import sql/swgemu.sql
 
 ### How to Run
+
+The mesh parser supports legacy `MESH 0003` assets with `SPS 0000`,
+`VTXA 0002`, and 32-bit indices, as well as the existing APPR-based layout.
+Stock legacy appearance assets do not need to be replaced or repacked.
 
     * Navigate to the Directory
 
