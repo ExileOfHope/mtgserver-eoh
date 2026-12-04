@@ -1500,36 +1500,36 @@ object_tangible_terminal_terminal_character_builder = object_tangible_terminal_s
 				},
 				"Artisan",
 				{
-					"Novice", "crafting_artisan_novice",
+					"Novice", "crafting_trader_novice",
 					"Engineering",
 					{
-						"Engineering I", "crafting_artisan_engineering_01",
-						"Engineering II", "crafting_artisan_engineering_02",
-						"Engineering III", "crafting_artisan_engineering_03",
-						"Engineering IV", "crafting_artisan_engineering_04"
+						"Engineering I", "crafting_trader_engineering_01",
+						"Engineering II", "crafting_trader_engineering_02",
+						"Engineering III", "crafting_trader_engineering_03",
+						"Engineering IV", "crafting_trader_engineering_04"
 					},
 					"Domestic Arts",
 					{
-						"Domestic Arts I", "crafting_artisan_domestic_01",
-						"Domestic Arts II", "crafting_artisan_domestic_02",
-						"Domestic Arts III", "crafting_artisan_domestic_03",
-						"Domestic Arts IV", "crafting_artisan_domestic_04"
+						"Domestic Arts I", "crafting_trader_domestic_01",
+						"Domestic Arts II", "crafting_trader_domestic_02",
+						"Domestic Arts III", "crafting_trader_domestic_03",
+						"Domestic Arts IV", "crafting_trader_domestic_04"
 					},
 					"Business",
 					{
-						"Business I", "crafting_artisan_business_01",
-						"Business II", "crafting_artisan_business_02",
-						"Business III", "crafting_artisan_business_03",
-						"Business IV", "crafting_artisan_business_04"
+						"Business I", "social_civic_commerce_01",
+						"Business II", "social_civic_commerce_02",
+						"Business III", "social_civic_commerce_03",
+						"Business IV", "social_civic_commerce_04"
 					},
 					"Surveying",
 					{
-						"Surveying I", "crafting_artisan_survey_01",
-						"Surveying II", "crafting_artisan_survey_02",
-						"Surveying III", "crafting_artisan_survey_03",
-						"Surveying IV", "crafting_artisan_survey_04"
+						"Surveying I", "social_civic_survey_01",
+						"Surveying II", "social_civic_survey_02",
+						"Surveying III", "social_civic_survey_03",
+						"Surveying IV", "social_civic_survey_04"
 					},
-					"Master", "crafting_artisan_master"
+					"Master", "crafting_trader_master"
 				},
 				"Bio-Engineer",
 				{
@@ -2412,36 +2412,36 @@ object_tangible_terminal_terminal_character_builder = object_tangible_terminal_s
 				},
 				"Merchant",
 				{
-					"Novice", "crafting_merchant_novice",
+					"Novice", "social_civic_novice",
 					"Advertising",
 					{
-						"Advertising I", "crafting_merchant_advertising_01",
-						"Advertising II", "crafting_merchant_advertising_02",
-						"Advertising III", "crafting_merchant_advertising_03",
-						"Advertising IV", "crafting_merchant_advertising_04"
+						"Advertising I", "social_civic_commerce_01",
+						"Advertising II", "social_civic_commerce_02",
+						"Advertising III", "social_civic_commerce_03",
+						"Advertising IV", "social_civic_commerce_04"
 					},
 					"Efficiency",
 					{
-						"Efficiency I", "crafting_merchant_sales_01",
-						"Efficiency II", "crafting_merchant_sales_02",
-						"Efficiency III", "crafting_merchant_sales_03",
-						"Efficiency IV", "crafting_merchant_sales_04"
+						"Efficiency I", "social_civic_commerce_01",
+						"Efficiency II", "social_civic_commerce_02",
+						"Efficiency III", "social_civic_commerce_03",
+						"Efficiency IV", "social_civic_commerce_04"
 					},
 					"Hiring",
 					{
-						"Hiring I", "crafting_merchant_hiring_01",
-						"Hiring II", "crafting_merchant_hiring_02",
-						"Hiring III", "crafting_merchant_hiring_03",
-						"Hiring IV", "crafting_merchant_hiring_04"
+						"Hiring I", "social_civic_governance_01",
+						"Hiring II", "social_civic_governance_02",
+						"Hiring III", "social_civic_governance_03",
+						"Hiring IV", "social_civic_governance_04"
 					},
 					"Management",
 					{
-						"Management I", "crafting_merchant_management_01",
-						"Management II", "crafting_merchant_management_02",
-						"Management III", "crafting_merchant_management_03",
-						"Management IV", "crafting_merchant_management_04"
+						"Management I", "social_civic_commerce_01",
+						"Management II", "social_civic_commerce_02",
+						"Management III", "social_civic_commerce_03",
+						"Management IV", "social_civic_commerce_04"
 					},
-					"Master", "crafting_merchant_master"
+					"Master", "social_civic_master"
 				},
 				"Musician",
 				{
@@ -2643,36 +2643,36 @@ object_tangible_terminal_terminal_character_builder = object_tangible_terminal_s
 				},
 				"Politician",
 				{
-					"Novice", "social_politician_novice",
+					"Novice", "social_civic_novice",
 					"Fiscal Policy",
 					{
-						"Fiscal Policy I", "social_politician_fiscal_01",
-						"Fiscal Policy II", "social_politician_fiscal_02",
-						"Fiscal Policy III", "social_politician_fiscal_03",
-						"Fiscal Policy IV", "social_politician_fiscal_04"
+						"Fiscal Policy I", "social_civic_governance_01",
+						"Fiscal Policy II", "social_civic_governance_02",
+						"Fiscal Policy III", "social_civic_governance_03",
+						"Fiscal Policy IV", "social_civic_governance_04"
 					},
 					"Martial Policy",
 					{
-						"Martial Policy I", "social_politician_martial_01",
-						"Martial Policy II", "social_politician_martial_02",
-						"Martial Policy III", "social_politician_martial_03",
-						"Martial Policy IV", "social_politician_martial_04"
+						"Martial Policy I", "social_civic_governance_01",
+						"Martial Policy II", "social_civic_governance_02",
+						"Martial Policy III", "social_civic_governance_03",
+						"Martial Policy IV", "social_civic_governance_04"
 					},
 					"Civic Policy",
 					{
-						"Civic Policy I", "social_politician_civic_01",
-						"Civic Policy II", "social_politician_civic_02",
-						"Civic Policy III", "social_politician_civic_03",
-						"Civic Policy IV", "social_politician_civic_04"
+						"Civic Policy I", "social_civic_governance_01",
+						"Civic Policy II", "social_civic_governance_02",
+						"Civic Policy III", "social_civic_governance_03",
+						"Civic Policy IV", "social_civic_governance_04"
 					},
 					"City Customization",
 					{
-						"City Customization I", "social_politician_urban_01",
-						"City Customization II", "social_politician_urban_02",
-						"City Customization III", "social_politician_urban_03",
-						"City Customization IV", "social_politician_urban_04"
+						"City Customization I", "social_civic_survey_01",
+						"City Customization II", "social_civic_survey_02",
+						"City Customization III", "social_civic_survey_03",
+						"City Customization IV", "social_civic_survey_04"
 					},
-					"Master", "social_politician_master"
+					"Master", "social_civic_master"
 				},
 				"Ranger",
 				{

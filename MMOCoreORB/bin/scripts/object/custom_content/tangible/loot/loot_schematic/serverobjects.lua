@@ -4,6 +4,8 @@ includeFile("custom_content/tangible/loot/loot_schematic/deconstructed_vehicle_s
 includeFile("custom_content/tangible/loot/loot_schematic/deconstructed_weapon_schematic.lua")
 includeFile("custom_content/tangible/loot/loot_schematic/duel_recording_terminal_schematic.lua")
 includeFile("custom_content/tangible/loot/loot_schematic/generic_limited_use_flashy.lua")
+includeFile("custom_content/tangible/loot/loot_schematic/mustafar_old_republic_psg_schematic.lua")
+includeFile("custom_content/tangible/loot/loot_schematic/mustafar_old_republic_saber_schematic.lua")
 includeFile("custom_content/tangible/loot/loot_schematic/generic_vehicle.lua")
 includeFile("custom_content/tangible/loot/loot_schematic/imperial_gunner_helmet_schematic.lua")
 includeFile("custom_content/tangible/loot/loot_schematic/kashyyyk_treehouse_scem.lua")

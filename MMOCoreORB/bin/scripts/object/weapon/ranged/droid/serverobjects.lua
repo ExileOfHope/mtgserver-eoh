@@ -48,3 +48,4 @@
 includeFile("weapon/ranged/droid/droid_astromech_ranged.lua")
 includeFile("weapon/ranged/droid/droid_droideka_ranged.lua")
 includeFile("weapon/ranged/droid/droid_probot_ranged.lua")
+includeFile("weapon/ranged/droid/mustafar_droid_weapons.lua")

@@ -215,5 +215,6 @@ includeFile("custom_content/weapon/ranged/som_rifle_mustafar_disruptor_generic.l
 
 
 -- Post 14 Heavy
+includeFile("custom_content/weapon/ranged/heavy/mustafar_loot_weapons.lua")
 --includeFile("custom_content/weapon/ranged/ep3_loot_corellian.lua")
 --includeFile("custom_content/weapon/ranged/ep3_loot_void.lua")

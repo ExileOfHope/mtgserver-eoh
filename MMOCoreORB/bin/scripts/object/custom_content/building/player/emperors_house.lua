@@ -20,10 +20,10 @@ object_building_player_emperors_house = object_building_player_shared_emperors_h
 	},
 	shopSigns = {
 			{templateFile = "object/tangible/sign/player/house_address.iff", x = 1.92, z = 4.62, y = 5.88, ox = 0, oy =0.9999, oz = -0.01396, ow = 0, cellid = -1, containmentType = -1, requiredSkill = "", suiItem = "@player_structure:house_address"},
-			{templateFile = "object/tangible/sign/player/shop_sign_s01.iff", x = 1.38, z = 0.77, y = 7.76, ow = 1, ox = 0, oz = 0, oy = 0, cellid = -1, containmentType = -1, requiredSkill = "crafting_merchant_management_01", suiItem = "@player_structure:shop_sign1"},
-			{templateFile = "object/tangible/sign/player/shop_sign_s02.iff", x = 1.38, z = 0.77, y = 7.76, ow = 1, ox = 0, oz = 0, oy = 0, cellid = -1, containmentType = -1, requiredSkill = "crafting_merchant_management_02", suiItem = "@player_structure:shop_sign2"},
-			{templateFile = "object/tangible/sign/player/shop_sign_s03.iff", x = 1.38, z = 0.77, y = 7.76, ow = 1, ox = 0, oz = 0, oy = 0, cellid = -1, containmentType = -1, requiredSkill = "crafting_merchant_management_03", suiItem = "@player_structure:shop_sign3"},
-			{templateFile = "object/tangible/sign/player/shop_sign_s04.iff", x = 1.38, z = 0.77, y = 7.76, ow = 1, ox = 0, oz = 0, oy = 0, cellid = -1, containmentType = -1, requiredSkill = "crafting_merchant_management_04", suiItem = "@player_structure:shop_sign4"},
+			{templateFile = "object/tangible/sign/player/shop_sign_s01.iff", x = 1.38, z = 0.77, y = 7.76, ow = 1, ox = 0, oz = 0, oy = 0, cellid = -1, containmentType = -1, requiredSkill = "social_civic_commerce_01", suiItem = "@player_structure:shop_sign1"},
+			{templateFile = "object/tangible/sign/player/shop_sign_s02.iff", x = 1.38, z = 0.77, y = 7.76, ow = 1, ox = 0, oz = 0, oy = 0, cellid = -1, containmentType = -1, requiredSkill = "social_civic_commerce_02", suiItem = "@player_structure:shop_sign2"},
+			{templateFile = "object/tangible/sign/player/shop_sign_s03.iff", x = 1.38, z = 0.77, y = 7.76, ow = 1, ox = 0, oz = 0, oy = 0, cellid = -1, containmentType = -1, requiredSkill = "social_civic_commerce_03", suiItem = "@player_structure:shop_sign3"},
+			{templateFile = "object/tangible/sign/player/shop_sign_s04.iff", x = 1.38, z = 0.77, y = 7.76, ow = 1, ox = 0, oz = 0, oy = 0, cellid = -1, containmentType = -1, requiredSkill = "social_civic_commerce_04", suiItem = "@player_structure:shop_sign4"},
 --Custom Signs
 --Standing
 		{templateFile = "object/tangible/tcg/series5/house_sign_tcg_standing.iff", x = 1.38, z = 0.77, y = 7.76, ow = 1, ox = 0, oz = 0, oy = 0, cellid = -1, containmentType = -1, requiredSkill = "", suiItem = "TCG - Diner Sign Standing"},

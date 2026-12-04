@@ -8,3 +8,5 @@ includeFile("custom_content/tangible/dungeon/mustafar/volcano_battlefield/server
 includeFile("custom_content/tangible/dungeon/mustafar/working_droid_factory/serverobjects.lua")
 
 -- Server Objects
+includeFile("custom_content/tangible/dungeon/mustafar/droid_factory_hall_door.lua")
+includeFile("custom_content/tangible/dungeon/mustafar/sherkar_exit_rock.lua")

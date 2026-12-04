@@ -28,19 +28,31 @@ object_draft_schematic_weapon_lightsaber_two_handed_gen5 = object_draft_schemati
    contribution = {100, 100, 100, 100, 100, 100, 100, 100, 100, 100},
 
 
-   targetTemplate = "object/weapon/melee/2h_sword/crafted_saber/sword_lightsaber_two_handed_gen6_must.iff",
+   targetTemplate = "object/weapon/melee/2h_sword/crafted_saber/sword_lightsaber_two_handed_gen5_crafted.iff",
+
+   appearanceOnlyAlternates = true,
 
    additionalTemplates = {
-          --"object/weapon/melee/2h_sword/crafted_saber/sword_lightsaber_two_handed_gen4_must.iff",
-          --"object/weapon/melee/2h_sword/crafted_saber/sword_lightsaber_two_handed_gen5_eow.iff",
-          --"object/weapon/melee/2h_sword/crafted_saber/sword_lightsaber_two_handed_gcw_s01_gen4.iff",
-          --"object/weapon/melee/2h_sword/crafted_saber/sword_lightsaber_two_handed_gen5_sith.iff",
-          --"object/weapon/melee/2h_sword/crafted_saber/sword_lightsaber_two_handed_gen6_must.iff",
-          --"object/weapon/melee/2h_sword/crafted_saber/sword_lightsaber_two_handed_pvp_bf_gen5.iff",
-          --"object/weapon/melee/2h_sword/crafted_saber/sword_lightsaber_two_handed_pvp_bf.iff",
-          --"object/weapon/melee/2h_sword/crafted_saber/sword_lightsaber_two_handed_gcw_s01_gen5.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_gen6_must.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_gen5_sith.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_gen5_eow.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_gcw_s01_gen5.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_pvp_bf_gen5.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s1_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s2_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s3_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s4_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s5_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s6_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s7_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s8_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s9_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s10_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s11_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s12_gen4.iff",
+          "object/weapon/melee/2h_sword/crafted_saber/shared_sword_lightsaber_two_handed_s13_gen4.iff"
         }
 
 }
 
-ObjectTemplates:addTemplate(object_draft_schematic_weapon_lightsaber_two_handed_gen5, "object/draft_schematic/weapon/lightsaber_two_handed_gen5.iff")
+ObjectTemplates:addTemplate(object_draft_schematic_weapon_lightsaber_two_handed_gen5, "object/draft_schematic/weapon/lightsaber/lightsaber_two_hand_gen5.iff")

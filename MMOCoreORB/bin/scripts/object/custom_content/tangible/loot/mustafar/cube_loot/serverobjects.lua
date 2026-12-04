@@ -70,3 +70,4 @@ includeFile("custom_content/tangible/loot/mustafar/cube_loot/cube_loot_imp3.lua"
 includeFile("custom_content/tangible/loot/mustafar/cube_loot/cube_loot_reb1.lua")
 includeFile("custom_content/tangible/loot/mustafar/cube_loot/cube_loot_reb2.lua")
 includeFile("custom_content/tangible/loot/mustafar/cube_loot/cube_loot_reb3.lua")
+includeFile("custom_content/tangible/loot/mustafar/cube_loot/canonical_objects.lua")

@@ -14,3 +14,5 @@ includeFile("custom_content/tangible/loot/undead/serverobjects.lua")
 
 
 -- Server Objects
+includeFile("custom_content/tangible/loot/creature_loot/generic/mustafar_canonical_objects.lua")
+includeFile("custom_content/tangible/loot/npc_loot/mustafar_canonical_objects.lua")
