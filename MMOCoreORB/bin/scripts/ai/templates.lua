@@ -5,6 +5,7 @@ includeFile("deathWatch.lua")
 includeFile("enclaveSentinel.lua")
 includeFile("escort.lua")
 includeFile("eventControl.lua")
+includeFile("loiter.lua")
 includeFile("pet.lua")
 includeFile("static.lua")
 includeFile("villageRaider.lua")
@@ -32,6 +33,10 @@ customMap = {
 	{ "cityPatrol", {
 		{ROOT, "rootCitypatrol"},
 		{IDLE, "idleCitypatrol"}
+	}},
+
+	{ "loiter", {
+		{IDLE, "idleLoiter"}
 	}},
 }
 

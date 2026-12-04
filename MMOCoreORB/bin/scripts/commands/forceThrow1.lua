@@ -65,6 +65,7 @@ ForceThrow1Command = {
 
 	animation = "force_throw_1_particle_level_1",
 	animType = GENERATE_INTENSITY,
+	effectString = "clienteffect/mustafar/dark_jedi_rock_attack_1.cef",
 
 	combatSpam = "forcethrow1",
 
