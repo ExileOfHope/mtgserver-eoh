@@ -344,7 +344,12 @@ mustafar = {
 	gcwEnabled = 0,
 
 	planetTravelPoints = {
-		{name = "Mensix Mining Facility", x = 308, z = 0, y = -1130, interplanetaryTravelAllowed = 1, incomingTravelAllowed = 1, landingRange = 3}
+		{name = "Mensix Mining Facility", x = -2470.5, z = 230.403, y = 1622.08, interplanetaryTravelAllowed = 1, incomingTravelAllowed = 1, landingRange = 3}
+	},
+
+	-- exp_must_mustafar_found: NGE grants it on entering the Mensix Mining Facility (mining_facility/obi_wan_prelude_quest_grant.java).
+	badgeAreas = {
+		{"badge_mensix_mining_facility", -2470.5, 1622.08, 0, 30, 150},
 	},
 
 	--[[

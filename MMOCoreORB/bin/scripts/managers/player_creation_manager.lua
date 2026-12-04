@@ -12,7 +12,7 @@ skillPoints = 250
 professions = {
 	"combat_brawler",
 	"combat_marksman",
-	"crafting_artisan",
+	"crafting_trader",
 	"jedi",
 	"outdoors_scout",
 	"science_medic",
@@ -50,7 +50,7 @@ x31Speeder = "object/tangible/deed/vehicle_deed/landspeeder_x31_deed.iff"
 professionSpecificItems = {
 	combat_brawler = { brawlerOneHander, brawlerTwoHander, brawlerPolearm },
 	combat_marksman = { marksmanCarbine, marksmanRifle },
-	crafting_artisan = { genericTool, mineralTool, chemicalTool },
+	crafting_trader = { genericTool },
 	jedi = { genericTool },
 	outdoors_scout = { genericTool },
 	science_medic = { foodTool },
