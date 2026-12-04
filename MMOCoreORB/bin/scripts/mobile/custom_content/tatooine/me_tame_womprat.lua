@@ -1,7 +1,7 @@
 me_tame_womp_rat = Creature:new {
 	objectName = "@mob/creature_names:me_tame_womprat",
 	customName = "",
-	socialGroup = "rat",
+	socialGroup = "womprat",
 	faction = "",
 	mobType = MOB_CARNIVORE,
 	level = 10,

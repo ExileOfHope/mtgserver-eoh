@@ -1,8 +1,8 @@
 fa_2po = Creature:new {
 	customName = "FA-2PO",
-	socialGroup = "townsperson",
-	faction = "townsperson",
-	mobType = MOB_NPC,
+	socialGroup = "droid",
+	faction = "",
+	mobType = MOB_DROID,
 	level = 100,
 	chanceHit = 0.64,
 	damageMin = 80,

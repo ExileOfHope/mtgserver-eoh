@@ -1,7 +1,7 @@
 me_sickly_womp_rat = Creature:new {
 	objectName = "@mob/creature_names:me_sickly_womprat",
 	customName = "",
-	socialGroup = "rat",
+	socialGroup = "womprat",
 	faction = "",
 	mobType = MOB_CARNIVORE,
 	level = 10,
@@ -45,7 +45,8 @@ me_sickly_womp_rat = Creature:new {
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets
 	primaryAttacks = {
-		{"intimidationattack", ""}
+		{"intimidationattack", ""},
+		{"milddisease", ""},
 	},
 	secondaryAttacks = {},
 	conversationTemplate = ""

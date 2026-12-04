@@ -1,8 +1,8 @@
 zef_ando = Creature:new {
 	customName = "Zef Ando",
 	socialGroup = "townsperson",
-	faction = "townsperson",
-	mobType = MOB_NPC,
+	faction = "",
+	mobType = MOB_DROID,
 	level = 100,
 	chanceHit = 0.64,
 	damageMin = 80,

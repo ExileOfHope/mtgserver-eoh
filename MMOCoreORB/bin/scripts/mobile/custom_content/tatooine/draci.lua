@@ -1,7 +1,7 @@
 draci = Creature:new {
 	customName = "Draci",
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "thug",
+	faction = "thug",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 0.64,
