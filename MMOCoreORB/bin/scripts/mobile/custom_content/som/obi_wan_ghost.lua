@@ -1,6 +1,6 @@
 obi_wan_ghost = Creature:new {
 	customName = "Obi Wan",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

@@ -1,6 +1,6 @@
 master_kah = Creature:new {
 	customName = "Master Kah",
-	socialGroup = "townsperson",
+	socialGroup = "master_kah",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

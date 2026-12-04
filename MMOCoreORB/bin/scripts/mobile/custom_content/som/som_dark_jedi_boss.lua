@@ -1,17 +1,17 @@
 som_dark_jedi_boss = Creature:new {
-	customName = "som_dark_jedi_boss",
-	socialGroup = "townsperson",
+	customName = "Lord Vartonis",
+	socialGroup = "dark_jedi",
 	faction = "",
 	mobType = MOB_NPC,
-	level = 70,
-	chanceHit = 0.27,
-	damageMin = 550,
-	damageMax = 800,
-	baseXp = 235,
-	baseHAM = 16000,
-	baseHAMmax = 19000,
-	armor = 0,
-	resists = {0, 0, 0, 0, 0, 0, 0, -1, -1},
+	level = 140,
+	chanceHit = 4.75,
+	damageMin = 945,
+	damageMax = 1600,
+	baseXp = 13178,
+	baseHAM = 50000,
+	baseHAMmax = 61000,
+	armor = 2,
+	resists = {45,45,45,45,45,45,45,45,-1},
 	meatType = "",
 	meatAmount = 0,
 	hideType = "",
@@ -21,11 +21,11 @@ som_dark_jedi_boss = Creature:new {
 	milk = 0,
 	tamingChance = 0,
 	ferocity = 0,
-	pvpBitmask = ATTACKABLE,
-	creatureBitmask = PACK + STALKER,
+	pvpBitmask = AGGRESSIVE + ATTACKABLE + ENEMY,
+	creatureBitmask = PACK,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.2,
 	customAiMap = "",
 
 	templates = {
@@ -33,12 +33,18 @@ som_dark_jedi_boss = Creature:new {
 	},
 
 	lootGroups = {
+		{
+			groups = {
+				{group = "mustafar_sinistros_reward", chance = 10000000}
+			},
+			lootChance = 10000000
+		}
 	},
 
 	-- Primary and secondary weapon should be different types (rifle/carbine, carbine/pistol, rifle/unarmed, etc)
 	-- Unarmed should be put on secondary unless the mobile doesn't use weapons, in which case "unarmed" should be put primary and "none" as secondary
-	primaryWeapon = "pirate_weapons_light",
-	secondaryWeapon = "none",
+	primaryWeapon = "jedi_dark",
+	secondaryWeapon = "jedi_dark",
 
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets

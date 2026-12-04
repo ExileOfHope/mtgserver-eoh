@@ -1,5 +1,5 @@
 som_kenobi_menth_paul = Creature:new {
-	customName = "som_kenobi_menth_paul",
+	customName = "Menth Paul",
 	socialGroup = "townsperson",
 	faction = "",
 	mobType = MOB_NPC,

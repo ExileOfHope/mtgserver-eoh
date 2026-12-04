@@ -1,6 +1,6 @@
 djedi_twk_f_01 = Creature:new {
 	customName = "Dark Jedi",
-	socialGroup = "townsperson",
+	socialGroup = "dark_jedi",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

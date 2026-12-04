@@ -1,6 +1,6 @@
 doc_lu = Creature:new {
-	customName = "doc_lu",
-	socialGroup = "townsperson",
+	customName = "Doctor Lu",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

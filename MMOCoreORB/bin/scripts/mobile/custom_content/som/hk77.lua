@@ -1,8 +1,8 @@
 hk77 = Creature:new {
 	customName = "HK-77",
-	socialGroup = "townsperson",
-	faction = "",
-	mobType = MOB_NPC,
+	socialGroup = "droid_army",
+	faction = "droid_army",
+	mobType = MOB_ANDROID,
 	level = 70,
 	chanceHit = 0.27,
 	damageMin = 550,

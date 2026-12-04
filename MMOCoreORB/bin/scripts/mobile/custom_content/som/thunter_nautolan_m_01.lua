@@ -1,6 +1,6 @@
 thunter_nautolan_m_01 = Creature:new {
-	customName = "thunter_nautolan_m_01",
-	socialGroup = "townsperson",
+	customName = "a treasure hunter",
+	socialGroup = "treasure_hunter",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

@@ -1,6 +1,6 @@
 som_mustafarian_ikt = Creature:new {
-	customName = "som_mustafarian_ikt",
-	socialGroup = "townsperson",
+	customName = "Ikt",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

@@ -1,6 +1,6 @@
 battlefield_foreman = Creature:new {
 	customName = "Battlefield Foreman",
-	socialGroup = "townsperson",
+	socialGroup = "mustafar_miner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

@@ -1,17 +1,17 @@
 tremor_foot = Creature:new {
-	customName = "tremor_foot",
+	customName = "Tremorfoot",
 	socialGroup = "townsperson",
 	faction = "",
 	mobType = MOB_NPC,
-	level = 70,
-	chanceHit = 0.27,
-	damageMin = 550,
-	damageMax = 800,
-	baseXp = 235,
-	baseHAM = 16000,
-	baseHAMmax = 19000,
-	armor = 0,
-	resists = {0, 0, 0, 0, 0, 0, 0, -1, -1},
+	level = 98,
+	chanceHit = 0.95,
+	damageMin = 620,
+	damageMax = 950,
+	baseXp = 9336,
+	baseHAM = 20000,
+	baseHAMmax = 25000,
+	armor = 2,
+	resists = {129,137,0,157,157,157,0,0,-1},
 	meatType = "meat_wild",
 	meatAmount = 28,
 	hideType = "hide_leathery",
@@ -33,16 +33,26 @@ tremor_foot = Creature:new {
 	},
 
 	lootGroups = {
+		{
+			groups = {
+				{group = "mustafar_creature_cube_1g", chance = 5000000},
+				{group = "mustafar_creature_junk", chance = 5000000}
+			},
+			lootChance = 10000000
+		}
 	},
 
 	-- Primary and secondary weapon should be different types (rifle/carbine, carbine/pistol, rifle/unarmed, etc)
 	-- Unarmed should be put on secondary unless the mobile doesn't use weapons, in which case "unarmed" should be put primary and "none" as secondary
-	primaryWeapon = "pirate_weapons_light",
+	primaryWeapon = "unarmed",
 	secondaryWeapon = "none",
 
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets
-	primaryAttacks = merge(marksmannovice,brawlernovice),
+	primaryAttacks = {
+		{"creatureareaattack", ""},
+		{"bm_trample", ""},
+	},
 	secondaryAttacks = {},
 	conversationTemplate = ""
 }

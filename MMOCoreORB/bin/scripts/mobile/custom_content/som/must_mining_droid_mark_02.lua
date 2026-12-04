@@ -1,17 +1,17 @@
 must_mining_droid_mark_02 = Creature:new {
 	customName = "Mark II Mining Droid",
-	socialGroup = "townsperson",
+	socialGroup = "mustafar_miner",
 	faction = "",
 	mobType = MOB_NPC,
-	level = 70,
-	chanceHit = 0.27,
-	damageMin = 550,
-	damageMax = 800,
-	baseXp = 235,
-	baseHAM = 16000,
-	baseHAMmax = 19000,
+	level = 4,
+	chanceHit = 0.24,
+	damageMin = 40,
+	damageMax = 45,
+	baseXp = 62,
+	baseHAM = 113,
+	baseHAMmax = 138,
 	armor = 0,
-	resists = {0, 0, 0, 0, 0, 0, 0, -1, -1},
+	resists = {15,15,15,15,15,15,15,-1,-1},
 	meatType = "",
 	meatAmount = 0,
 	hideType = "",
@@ -37,12 +37,12 @@ must_mining_droid_mark_02 = Creature:new {
 
 	-- Primary and secondary weapon should be different types (rifle/carbine, carbine/pistol, rifle/unarmed, etc)
 	-- Unarmed should be put on secondary unless the mobile doesn't use weapons, in which case "unarmed" should be put primary and "none" as secondary
-	primaryWeapon = "pirate_weapons_light",
-	secondaryWeapon = "none",
+	primaryWeapon = "pirate_pistol_low_level",
+	secondaryWeapon = "pirate_carbine_low_level",
 
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets
-	primaryAttacks = merge(marksmannovice,brawlernovice),
+	primaryAttacks = merge(marksmannovice),
 	secondaryAttacks = {},
 	conversationTemplate = ""
 }

@@ -1,8 +1,8 @@
 volcano_cyborg_lt = Creature:new {
-	customName = "volcano_cyborg_lt",
-	socialGroup = "townsperson",
-	faction = "",
-	mobType = MOB_NPC,
+	customName = "CY-M Prototype",
+	socialGroup = "droid_army",
+	faction = "droid_army",
+	mobType = MOB_ANDROID,
 	level = 70,
 	chanceHit = 0.27,
 	damageMin = 550,

@@ -3,15 +3,15 @@ coyn_commando = Creature:new {
 	socialGroup = "townsperson",
 	faction = "",
 	mobType = MOB_NPC,
-	level = 70,
-	chanceHit = 0.27,
-	damageMin = 550,
-	damageMax = 800,
-	baseXp = 235,
-	baseHAM = 16000,
-	baseHAMmax = 19000,
-	armor = 0,
-	resists = {0, 0, 0, 0, 0, 0, 0, -1, -1},
+	level = 76,
+	chanceHit = 0.75,
+	damageMin = 520,
+	damageMax = 750,
+	baseXp = 7207,
+	baseHAM = 12000,
+	baseHAMmax = 15000,
+	armor = 1,
+	resists = {19,19,27,13,24,32,13,16,-1},
 	meatType = "",
 	meatAmount = 0,
 	hideType = "",
@@ -33,12 +33,19 @@ coyn_commando = Creature:new {
 	},
 
 	lootGroups = {
+		{
+			groups = {
+				{group = "mustafar_coyn_cubes", chance = 5000000},
+				{group = "mustafar_npc_junk", chance = 5000000}
+			},
+			lootChance = 10000000
+		}
 	},
 
 	-- Primary and secondary weapon should be different types (rifle/carbine, carbine/pistol, rifle/unarmed, etc)
 	-- Unarmed should be put on secondary unless the mobile doesn't use weapons, in which case "unarmed" should be put primary and "none" as secondary
-	primaryWeapon = "pirate_weapons_light",
-	secondaryWeapon = "none",
+	primaryWeapon = "commando_ranged",
+	secondaryWeapon = "imperial_sword",
 
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets

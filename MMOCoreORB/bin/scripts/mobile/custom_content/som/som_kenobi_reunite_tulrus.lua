@@ -1,17 +1,17 @@
 som_kenobi_reunite_tulrus = Creature:new {
-	customName = "som_kenobi_reunite_tulrus",
-	socialGroup = "townsperson",
+	customName = "Magma Horn",
+	socialGroup = "tulrus",
 	faction = "",
-	mobType = MOB_NPC,
-	level = 70,
-	chanceHit = 0.27,
-	damageMin = 550,
-	damageMax = 800,
-	baseXp = 235,
+	mobType = MOB_CARNIVORE,
+	level = 81,
+	chanceHit = 0.65,
+	damageMin = 570,
+	damageMax = 850,
+	baseXp = 7761,
 	baseHAM = 16000,
 	baseHAMmax = 19000,
-	armor = 0,
-	resists = {0, 0, 0, 0, 0, 0, 0, -1, -1},
+	armor = 1,
+	resists = {138,119,8,-1,-1,8,8,138,-1},
 	meatType = "meat_wild",
 	meatAmount = 42,
 	hideType = "hide_leathery",
@@ -33,16 +33,27 @@ som_kenobi_reunite_tulrus = Creature:new {
 	},
 
 	lootGroups = {
+		{
+			groups = {
+				{group = "mustafar_tulrus_horn_group", chance = 5000000},
+				{group = "mustafar_creature_junk", chance = 5000000}
+			},
+			lootChance = 10000000
+		}
 	},
 
 	-- Primary and secondary weapon should be different types (rifle/carbine, carbine/pistol, rifle/unarmed, etc)
 	-- Unarmed should be put on secondary unless the mobile doesn't use weapons, in which case "unarmed" should be put primary and "none" as secondary
-	primaryWeapon = "pirate_weapons_light",
+	primaryWeapon = "unarmed",
 	secondaryWeapon = "none",
 
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets
-	primaryAttacks = merge(marksmannovice,brawlernovice),
+	primaryAttacks = {
+		{"creatureknockdownattack", ""},
+		{"creatureareaattack", ""},
+		{"bm_trample", ""},
+	},
 	secondaryAttacks = {},
 	conversationTemplate = ""
 }

@@ -3,15 +3,15 @@ cww8a_eradicator = Creature:new {
 	socialGroup = "townsperson",
 	faction = "",
 	mobType = MOB_NPC,
-	level = 70,
-	chanceHit = 0.27,
-	damageMin = 550,
-	damageMax = 800,
-	baseXp = 235,
-	baseHAM = 16000,
-	baseHAMmax = 19000,
-	armor = 0,
-	resists = {0, 0, 0, 0, 0, 0, 0, -1, -1},
+	level = 134,
+	chanceHit = 5.5,
+	damageMin = 795,
+	damageMax = 1300,
+	baseXp = 12612,
+	baseHAM = 56000,
+	baseHAMmax = 68000,
+	armor = 2,
+	resists = {42,42,57,34,57,14,23,48,-1},
 	meatType = "",
 	meatAmount = 0,
 	hideType = "",
@@ -33,11 +33,23 @@ cww8a_eradicator = Creature:new {
 	},
 
 	lootGroups = {
+		{
+			groups = {
+				{group = "mustafar_eradicator_cube_group", chance = 10000000}
+			},
+			lootChance = 10000000
+		},
+		{
+			groups = {
+				{group = "mustafar_droid_junk", chance = 10000000}
+			},
+			lootChance = 10000000
+		}
 	},
 
 	-- Primary and secondary weapon should be different types (rifle/carbine, carbine/pistol, rifle/unarmed, etc)
 	-- Unarmed should be put on secondary unless the mobile doesn't use weapons, in which case "unarmed" should be put primary and "none" as secondary
-	primaryWeapon = "pirate_weapons_light",
+	primaryWeapon = "unarmed",
 	secondaryWeapon = "none",
 
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon

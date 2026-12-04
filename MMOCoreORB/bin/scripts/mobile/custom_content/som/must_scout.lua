@@ -1,6 +1,6 @@
 must_scout = Creature:new {
-	customName = "must_scout",
-	socialGroup = "townsperson",
+	customName = "a Mustafarian scout",
+	socialGroup = "mustafar_miner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

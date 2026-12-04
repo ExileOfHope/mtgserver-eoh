@@ -1,0 +1,56 @@
+striking_camp_miner_chief = Creature:new {
+	customName = "a Miner crew chief on strike",
+	socialGroup = "mustafar_miner",
+	faction = "",
+	mobType = MOB_NPC,
+	level = 76,
+	chanceHit = 0.75,
+	damageMin = 520,
+	damageMax = 750,
+	baseXp = 7207,
+	baseHAM = 12000,
+	baseHAMmax = 15000,
+	armor = 1,
+	resists = {19,19,27,13,24,32,13,16,-1},
+	meatType = "",
+	meatAmount = 0,
+	hideType = "",
+	hideAmount = 0,
+	boneType = "",
+	boneAmount = 0,
+	milk = 0,
+	tamingChance = 0,
+	ferocity = 0,
+	pvpBitmask = ATTACKABLE,
+	creatureBitmask = PACK + STALKER,
+	optionsBitmask = AIENABLED,
+	diet = HERBIVORE,
+	scale = 1.05,
+	customAiMap = "",
+
+	templates = {
+		"object/mobile/som/mustafarian_m_02.iff"
+	},
+
+	lootGroups = {
+		{
+			groups = {
+				{group = "mustafar_npc_junk", chance = 10000000}
+			},
+			lootChance = 10000000
+		}
+	},
+
+	-- Primary and secondary weapon should be different types (rifle/carbine, carbine/pistol, rifle/unarmed, etc)
+	-- Unarmed should be put on secondary unless the mobile doesn't use weapons, in which case "unarmed" should be put primary and "none" as secondary
+	primaryWeapon = "commando_ranged",
+	secondaryWeapon = "rebel_unarmed",
+
+	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon
+	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets
+	primaryAttacks = merge(marksmannovice),
+	secondaryAttacks = {},
+	conversationTemplate = ""
+}
+
+CreatureTemplates:addCreatureTemplate(striking_camp_miner_chief, "striking_camp_miner_chief")

@@ -1,6 +1,6 @@
 droid_8t88 = Creature:new {
 	customName = "8T-88",
-	socialGroup = "townsperson",
+	socialGroup = "mustafar_miner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

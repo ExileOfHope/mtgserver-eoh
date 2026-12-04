@@ -1,5 +1,5 @@
 som_mustafarian_computer_technician = Creature:new {
-	customName = "som_mustafarian_computer_technician",
+	customName = "a Computer Technician",
 	socialGroup = "townsperson",
 	faction = "",
 	mobType = MOB_NPC,

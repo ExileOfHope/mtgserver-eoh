@@ -1,6 +1,6 @@
 som_kenobi_serpent_dark_jedi = Creature:new {
-	customName = "som_kenobi_serpent_dark_jedi",
-	socialGroup = "townsperson",
+	customName = "Illiv Orfa",
+	socialGroup = "dark_jedi",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

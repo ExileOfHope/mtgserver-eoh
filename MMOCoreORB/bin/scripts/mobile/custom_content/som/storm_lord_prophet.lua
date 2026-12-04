@@ -1,17 +1,17 @@
 storm_lord_prophet = Creature:new {
-	customName = "storm_lord_prophet",
+	customName = "Prophet of the Storm Lord",
 	socialGroup = "townsperson",
 	faction = "",
 	mobType = MOB_NPC,
-	level = 70,
-	chanceHit = 0.27,
-	damageMin = 550,
-	damageMax = 800,
-	baseXp = 235,
-	baseHAM = 16000,
-	baseHAMmax = 19000,
-	armor = 0,
-	resists = {0, 0, 0, 0, 0, 0, 0, -1, -1},
+	level = 107,
+	chanceHit = 1,
+	damageMin = 645,
+	damageMax = 1000,
+	baseXp = 10174,
+	baseHAM = 24000,
+	baseHAMmax = 30000,
+	armor = 2,
+	resists = {3,57,3,57,57,57,57,57,-1},
 	meatType = "",
 	meatAmount = 0,
 	hideType = "",
@@ -33,12 +33,19 @@ storm_lord_prophet = Creature:new {
 	},
 
 	lootGroups = {
+		{
+			groups = {
+				{group = "mustafar_storm_lord_prophet_reward", chance = 5000000},
+				{group = "mustafar_storm_lord_prophet_cubes", chance = 5000000}
+			},
+			lootChance = 10000000
+		}
 	},
 
 	-- Primary and secondary weapon should be different types (rifle/carbine, carbine/pistol, rifle/unarmed, etc)
 	-- Unarmed should be put on secondary unless the mobile doesn't use weapons, in which case "unarmed" should be put primary and "none" as secondary
-	primaryWeapon = "pirate_weapons_light",
-	secondaryWeapon = "none",
+	primaryWeapon = "jedi_dark",
+	secondaryWeapon = "jedi_dark_ranged",
 
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets

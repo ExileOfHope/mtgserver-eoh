@@ -1,6 +1,6 @@
 som_dark_jedi_minion_6 = Creature:new {
-	customName = "som_dark_jedi_minion_6",
-	socialGroup = "townsperson",
+	customName = "Brotherhood Mortalis Mercenary",
+	socialGroup = "dark_jedi",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,
