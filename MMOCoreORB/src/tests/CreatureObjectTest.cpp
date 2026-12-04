@@ -1,18 +1,605 @@
 #include "gtest/gtest.h"
+#include <future>
 
 #include "server/db/MySqlDatabase.h"
 #include "server/db/ServerDatabase.h"
 #include "server/zone/GroundZone.h"
 #include "server/zone/ZoneProcessServer.h"
 #include "server/zone/managers/object/ObjectManager.h"
+#include "server/zone/managers/director/DirectorManager.h"
 #include "server/zone/managers/skill/SkillManager.h"
+#include "server/zone/managers/combat/CombatManager.h"
+#include "server/zone/objects/creature/commands/DefaultAttackCommand.h"
+#include "server/zone/objects/tangible/weapon/WeaponObject.h"
 #include "server/zone/objects/creature/CreatureObject.h"
+#include "server/zone/objects/creature/LuaCreatureObject.h"
+#include "server/zone/objects/creature/ai/AiAgent.h"
+#include "server/zone/objects/creature/ai/LuaAiAgent.h"
+#include "server/zone/objects/creature/buffs/BuffDurationEvent.h"
+#include "server/zone/objects/creature/buffs/PrivateSkillMultiplierBuff.h"
+#include "server/zone/objects/creature/buffs/SingleUseBuff.h"
+#include "server/zone/objects/creature/buffs/StateBuff.h"
+#include "server/zone/objects/creature/commands/CreatureSnareAttackCommand.h"
+#include "server/zone/objects/creature/commands/CreatureKnockdownAttackCommand.h"
+#include "templates/creature/SharedCreatureObjectTemplate.h"
 
 namespace server {
 namespace zone {
 namespace objects {
 namespace creature {
 namespace test {
+
+TEST(SynapticStimulationCollarTest, PreventsKnockdownWithoutClearingOtherControlsAndExpires) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<CreatureObject*> target = new CreatureObject();
+	Locker locker(target);
+	target->setPosture(CreaturePosture::UPRIGHT, false, false);
+	target->setState(CreatureState::STUNNED | CreatureState::DIZZY | CreatureState::FROZEN | CreatureState::IMMOBILIZED, false);
+	const uint64 controls = target->getStateBitmask();
+	Reference<Buff*> buff = new Buff(target, STRING_HASHCODE("towMafosaMezImmune"), 20, BuffType::OTHER);
+	{
+		Locker buffLocker(buff);
+		buff->setSkillModifier("private_knockdown_immunity", 1);
+		target->addBuff(buff);
+	}
+	ASSERT_EQ(target->getSkillMod("private_knockdown_immunity"), 1);
+	EXPECT_TRUE(target->hasEffectImmunity(CommandEffect::KNOCKDOWN));
+	EXPECT_FALSE(target->hasEffectImmunity(CommandEffect::STUN));
+	EXPECT_FALSE(target->hasEffectImmunity(CommandEffect::POSTUREDOWN));
+	target->setPosture(CreaturePosture::KNOCKEDDOWN, false, false);
+	EXPECT_FALSE(target->isKnockedDown());
+	CreatureKnockdownAttackCommand command("creatureknockdownattack", nullptr);
+	command.applyEffect(nullptr, target, CommandEffect::KNOCKDOWN, 0);
+	EXPECT_FALSE(target->isKnockedDown());
+	EXPECT_TRUE(target->checkKnockdownRecovery());
+	EXPECT_EQ(target->getStateBitmask(), controls);
+	target->setPosture(CreaturePosture::CROUCHED, false, false);
+	EXPECT_EQ(target->getPosture(), CreaturePosture::CROUCHED);
+	target->setPosture(CreaturePosture::INCAPACITATED, false, false);
+	EXPECT_TRUE(target->isIncapacitated());
+	target->setPosture(CreaturePosture::DEAD, false, false);
+	EXPECT_TRUE(target->isDead());
+	target->setPosture(CreaturePosture::UPRIGHT, false, false);
+
+	Reference<BuffDurationEvent*> expiry = new BuffDurationEvent(target, buff);
+	expiry->run();
+	EXPECT_EQ(target->getSkillMod("private_knockdown_immunity"), 0);
+	EXPECT_FALSE(target->hasEffectImmunity(CommandEffect::KNOCKDOWN));
+	EXPECT_FALSE(target->hasBuff(STRING_HASHCODE("towMafosaMezImmune")));
+	EXPECT_EQ(target->getStateBitmask(), controls);
+	command.applyEffect(nullptr, target, CommandEffect::KNOCKDOWN, 0);
+	EXPECT_TRUE(target->isKnockedDown());
+	EXPECT_FALSE(target->checkKnockdownRecovery());
+	target->clearKnockdownRecoveryEvent();
+}
+
+TEST(AiScriptDamageImmunityTest, BlocksDamageUntilDisabled) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
+	Vector<int> baseHAM;
+	for (int i = 0; i < 9; ++i)
+		baseHAM.add(100);
+	templateData->setBaseHAM(baseHAM);
+	Reference<server::zone::objects::creature::ai::AiAgent*> target = new server::zone::objects::creature::ai::AiAgent();
+	Reference<CreatureObject*> attacker = new CreatureObject();
+	Locker locker(target);
+	Locker attackerLocker(attacker, target);
+	target->loadTemplateData(templateData);
+	target->setPvpStatusBitmask(ObjectFlag::ATTACKABLE);
+	target->setScriptDamageImmune(true);
+	EXPECT_TRUE(target->isAttackableBy(attacker.get()));
+
+	target->inflictDamage(attacker, 0, 150, true, false, true);
+	EXPECT_EQ(target->getHAM(0), 100);
+	target->inflictDamage(attacker, 0, 150, true, String("combat"), false, true);
+	EXPECT_EQ(target->getHAM(0), 100);
+
+	target->setScriptDamageImmune(false);
+	EXPECT_TRUE(target->isAttackableBy(attacker.get()));
+	target->inflictDamage(attacker, 0, 10, true, false, true);
+	EXPECT_EQ(target->getHAM(0), 90);
+	target->inflictDamage(attacker, 0, 10, true, String("combat"), false, true);
+	EXPECT_EQ(target->getHAM(0), 80);
+	target->cancelRecoveryEvent();
+}
+
+TEST(AiScriptDamageImmunityTest, LuaHealsPrimaryPoolsWithoutCallerLock) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
+	Vector<int> baseHAM;
+	for (int i = 0; i < 9; ++i)
+		baseHAM.add(100);
+	templateData->setBaseHAM(baseHAM);
+	Reference<server::zone::objects::creature::ai::AiAgent*> target = new server::zone::objects::creature::ai::AiAgent();
+	{
+		Locker locker(target);
+		target->loadTemplateData(templateData);
+		for (int pool = 0; pool < 9; ++pool)
+			target->setHAM(pool, 50, false);
+	}
+
+	Lua lua;
+	lua.init();
+	lua_State* state = lua.getLuaState();
+	lua_pushlightuserdata(state, target.get());
+	server::zone::objects::creature::ai::LuaAiAgent agent(state);
+	agent.healPrimaryHAMIfOutOfCombat(state);
+
+	for (int pool = 0; pool < 9; ++pool)
+		EXPECT_EQ(target->getHAM(pool), pool % 3 == 0 ? 100 : 50);
+	{
+		Locker locker(target);
+		target->setHAM(0, 50, false);
+		target->setState(CreatureState::COMBAT, false);
+	}
+	agent.healPrimaryHAMIfOutOfCombat(state);
+	EXPECT_EQ(target->getHAM(0), 50);
+}
+
+TEST(AiScriptDamageImmunityTest, NonlethalDamageProtectsPrimaryPoolsUntilDisabled) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
+	Vector<int> baseHAM;
+	for (int i = 0; i < 9; ++i)
+		baseHAM.add(100);
+	templateData->setBaseHAM(baseHAM);
+	Reference<server::zone::objects::creature::ai::AiAgent*> target = new server::zone::objects::creature::ai::AiAgent();
+	Reference<CreatureObject*> attacker = new CreatureObject();
+	Locker locker(target);
+	Locker attackerLocker(attacker, target);
+	target->loadTemplateData(templateData);
+	target->setScriptNonlethalDamage(true);
+	target->inflictDamage(attacker, 0, 150, true, false, false);
+	target->inflictDamage(attacker, 3, 150, true, String("combat"), false, false);
+	target->inflictDamage(attacker, 6, 150, true, false, false);
+	EXPECT_EQ(target->getHAM(0), 1);
+	EXPECT_EQ(target->getHAM(3), 1);
+	EXPECT_EQ(target->getHAM(6), 1);
+	target->setScriptNonlethalDamage(false);
+	target->inflictDamage(attacker, 0, 1, true, false, false);
+	EXPECT_EQ(target->getHAM(0), 0);
+	target->cancelRecoveryEvent();
+}
+
+TEST(AiScriptDamageImmunityTest, LuaTimedSkillModBuffDoesNotStackAndExpires) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<server::zone::objects::creature::ai::AiAgent*> target = new server::zone::objects::creature::ai::AiAgent();
+	Lua lua;
+	lua.init();
+	lua_State* state = lua.getLuaState();
+	lua_pushlightuserdata(state, target.get());
+	server::zone::objects::creature::ai::LuaAiAgent agent(state);
+	lua_pushstring(state, "mustafar_uplink_enrage");
+	lua_pushstring(state, "combat_haste");
+	lua_pushinteger(state, 50);
+	lua_pushinteger(state, 18);
+	agent.addTimedSkillModBuff(state);
+	ASSERT_EQ(target->getSkillMod("combat_haste"), 50);
+	Reference<Buff*> buff = target->getBuff(STRING_HASHCODE("mustafar_uplink_enrage"));
+	ASSERT_NE(buff, nullptr);
+	agent.addTimedSkillModBuff(state);
+	EXPECT_EQ(target->getBuff(STRING_HASHCODE("mustafar_uplink_enrage")), buff.get());
+	EXPECT_EQ(target->getSkillMod("combat_haste"), 50);
+	Reference<BuffDurationEvent*> expiry = new BuffDurationEvent(target, buff);
+	expiry->run();
+	EXPECT_EQ(target->getSkillMod("combat_haste"), 0);
+	EXPECT_FALSE(target->hasBuff(STRING_HASHCODE("mustafar_uplink_enrage")));
+}
+
+class ObiwanCombatManagerTestAccess : public CombatManager {
+public:
+	using CombatManager::applyDamageModifiers;
+};
+
+TEST(ObiwanCrystalBuffTest, HealthOnlyBonusAndNativeExpiryBeforeSecondRound) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
+	Vector<int> baseHAM;
+	for (int i = 0; i < 9; ++i)
+		baseHAM.add(100);
+	templateData->setBaseHAM(baseHAM);
+
+	Reference<CreatureObject*> target = new CreatureObject();
+	{
+		Locker locker(target);
+		target->loadTemplateData(templateData);
+		target->addSkillMod(SkillModManager::BUFF, "private_damage_divisor", 20, false);
+	}
+
+	Lua lua;
+	lua.init();
+	lua_State* state = lua.getLuaState();
+	lua_pushlightuserdata(state, target.get());
+	LuaCreatureObject player(state);
+	player.applyObiwanCrystalBuff(state);
+
+	Reference<Buff*> buff = target->getBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff"));
+	ASSERT_NE(buff, nullptr);
+	EXPECT_EQ(buff->getBuffDuration(), 500);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 9100);
+	EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), 9100);
+	for (int pool = 1; pool < 9; ++pool) {
+		EXPECT_EQ(target->getMaxHAM(pool), 100);
+		EXPECT_EQ(target->getHAM(pool), 100);
+	}
+	EXPECT_GT(buff->getTimeLeft(), 499);
+	EXPECT_LE(buff->getTimeLeft(), 500);
+	EXPECT_EQ(target->getSkillMod("private_damage_multiplier"), 0);
+	EXPECT_EQ(target->getSkillMod("private_damage_divisor"), 20);
+
+	Reference<BuffDurationEvent*> expiry = new BuffDurationEvent(target, buff);
+	expiry->run();
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 100);
+	EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), 100);
+	EXPECT_EQ(target->getSkillMod("private_damage_multiplier"), 0);
+	EXPECT_EQ(target->getSkillMod("private_damage_divisor"), 20);
+	EXPECT_FALSE(target->hasBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff")));
+
+	Luna<LuaCreatureObject>::Register(state);
+	lua_pushlightuserdata(state, target.get());
+	lua_setglobal(state, "owner");
+	ASSERT_TRUE(lua.runString(R"(
+		ScreenPlay = {}
+		function ScreenPlay:new(value) return value end
+		function registerScreenPlay() end
+		MustafarInstances = {resetHandlers = {}}
+		dofile("scripts/screenplays/dungeon/mustafar_trials/mustafarObiwanCave.lua")
+		local phase = 6
+		local boss = {}
+		function boss:setPvpStatusBitmask() end
+		function boss:setScriptNonlethalDamage() end
+		function boss:setScriptDamageImmune() end
+		function boss:addDefender() end
+		function boss:setFollowObject() end
+		function CreatureObject(p) return p == owner and LuaCreatureObject(p) or p end
+		function AiAgent(p) return p end
+		function getSceneObject() return boss end
+		function MustafarObiwanCave:ownerInside() return owner end
+		function readData(key)
+			if key == MustafarObiwanCave:key("epoch") then return 1 end
+			if key == MustafarObiwanCave:key("phase") then return phase end
+			return 0
+		end
+		function writeData(_, value) phase = value end
+		function getRandomNumber(minimum) return minimum end
+		function createEvent() end
+		MustafarObiwanCave:startFight({}, "1|2")
+		assert(phase == 7)
+	)"));
+	EXPECT_FALSE(target->hasBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff")));
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 100);
+}
+
+TEST(ObiwanCrystalBuffTest, DamageFactorSurvivesForceRunAndFeignActivationExpiryAndRemovalOrder) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
+	Vector<int> baseHAM;
+	for (int i = 0; i < 9; ++i)
+		baseHAM.add(100);
+	templateData->setBaseHAM(baseHAM);
+
+	Reference<CreatureObject*> target = new CreatureObject();
+	const uint32 unrelatedCRC = STRING_HASHCODE("obiwan_crystal_test_unrelated");
+	{
+		Locker locker(target);
+		target->loadTemplateData(templateData);
+		Reference<Buff*> unrelatedBuff = new Buff(target, unrelatedCRC, 500, BuffType::OTHER);
+		Locker buffLocker(unrelatedBuff);
+		unrelatedBuff->setSkillModifier("private_attack_accuracy", 25);
+		target->addBuff(unrelatedBuff);
+	}
+
+	Lua lua;
+	lua.init();
+	lua_State* state = lua.getLuaState();
+	lua_pushlightuserdata(state, target.get());
+	LuaCreatureObject player(state);
+	Reference<WeaponObject*> weapon = new WeaponObject();
+	Reference<SharedWeaponObjectTemplate*> weaponTemplate = new SharedWeaponObjectTemplate();
+	weaponTemplate->setAttackType(SharedWeaponObjectTemplate::MELEEATTACK);
+	{
+		Locker weaponLocker(weapon);
+		weapon->loadTemplateData(weaponTemplate);
+	}
+	DefaultAttackCommand command("defaultattack", nullptr);
+	CreatureAttackData attack("", &command, 0);
+	ObiwanCombatManagerTestAccess combat;
+	auto damage = [&](float baseDamage = 800) {
+		Locker locker(target);
+		return combat.applyDamageModifiers(target, weapon, baseDamage, attack);
+	};
+	auto addModifiers = [&](const char* name, int multiplier, int divisor) {
+		Reference<Buff*> buff;
+		Locker locker(target);
+		if (multiplier == 0) {
+			buff = new PrivateSkillMultiplierBuff(target, String(name).hashCode(), 60, BuffType::JEDI);
+		} else {
+			Reference<SingleUseBuff*> feign = new SingleUseBuff(target, String(name).hashCode(), 60, BuffType::OTHER, STRING_HASHCODE("feigndeath"));
+			Locker feignLocker(feign);
+			Vector<uint32> observerTypes;
+			observerTypes.add(ObserverEventType::COMBATCOMMANDENQUEUED);
+			feign->init(&observerTypes);
+			buff = feign;
+		}
+		Locker buffLocker(buff);
+		buff->setSkillModifier("private_damage_multiplier", multiplier);
+		buff->setSkillModifier("private_damage_divisor", divisor);
+		target->addBuff(buff);
+		return buff;
+	};
+	auto expire = [&](Buff* buff) {
+		Reference<BuffDurationEvent*> expiry = new BuffDurationEvent(target, buff);
+		expiry->run();
+	};
+
+	// Both application orders and both cleanup orders use the native buff path.
+	for (bool crystalFirst : {false, true}) {
+		for (bool crystalExpiresFirst : {false, true}) {
+			SCOPED_TRACE(crystalFirst);
+			SCOPED_TRACE(crystalExpiresFirst);
+			EXPECT_FLOAT_EQ(damage(), 800);
+			if (crystalFirst)
+				player.applyObiwanCrystalBuff(state);
+			auto run = addModifiers("private_force_run_multiplier", 0, 20);
+			addModifiers("private_feign_damage_buff", 5, 4);
+			EXPECT_FLOAT_EQ(damage(), crystalFirst ? 750 : 800.0f * 5 / 24);
+			if (!crystalFirst)
+				player.applyObiwanCrystalBuff(state);
+			EXPECT_FLOAT_EQ(damage(), 750);
+			player.applyObiwanCrystalBuff(state);
+			EXPECT_FLOAT_EQ(damage(), 750);
+			if (crystalExpiresFirst) {
+				expire(target->getBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff")));
+				EXPECT_FLOAT_EQ(damage(), 800.0f * 5 / 24);
+			}
+			expire(run);
+			EXPECT_FLOAT_EQ(damage(), crystalExpiresFirst ? 1000 : 4500);
+			{
+				Locker locker(target);
+				target->removeFeignedDeath();
+			}
+			EXPECT_FALSE(target->hasBuff(STRING_HASHCODE("private_feign_damage_buff")));
+			EXPECT_FLOAT_EQ(damage(), crystalExpiresFirst ? 800 : 3600);
+			player.removeObiwanCrystalBuff(state);
+			EXPECT_FLOAT_EQ(damage(), 800);
+			EXPECT_EQ(target->getSkillMod("private_damage_multiplier"), 0);
+			EXPECT_EQ(target->getSkillMod("private_damage_divisor"), 0);
+		}
+	}
+	player.applyObiwanCrystalBuff(state);
+	auto run = addModifiers("private_force_run_multiplier", 0, 20);
+	EXPECT_FLOAT_EQ(damage(), 180);
+	player.removeObiwanCrystalBuff(state);
+	EXPECT_FLOAT_EQ(damage(), 40);
+	expire(run);
+	EXPECT_FLOAT_EQ(damage(), 800);
+	player.applyObiwanCrystalBuff(state);
+	EXPECT_FLOAT_EQ(damage(444), 1998);
+	EXPECT_FLOAT_EQ(damage(445), 2002.5f);
+	run = addModifiers("private_force_run_multiplier", 0, 20);
+	addModifiers("private_feign_damage_buff", 5, 4);
+	{
+		Locker locker(target);
+		target->removeFeignedDeath();
+	}
+	EXPECT_FLOAT_EQ(damage(), 180);
+	expire(run);
+	EXPECT_FLOAT_EQ(damage(), 3600);
+	command.setForceAttack(true);
+	CreatureAttackData forceAttack("", &command, 0);
+	{
+		Locker locker(target);
+		EXPECT_FLOAT_EQ(combat.applyDamageModifiers(target, weapon, 800, forceAttack), 3600);
+	}
+	player.removeObiwanCrystalBuff(state);
+	{
+		Locker locker(target);
+		EXPECT_FLOAT_EQ(combat.applyDamageModifiers(target, weapon, 800, forceAttack), 800);
+	}
+	EXPECT_TRUE(target->hasBuff(unrelatedCRC));
+	EXPECT_EQ(target->getSkillMod("private_attack_accuracy"), 25);
+}
+
+TEST(MustafarFinaleClickBuffTest, MapsNgeBuffsToHamAndSecondaryDefenseAndExpires) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
+	Vector<int> baseHAM;
+	for (int i = 0; i < 9; ++i)
+		baseHAM.add(100);
+	templateData->setBaseHAM(baseHAM);
+
+	Reference<CreatureObject*> target = new CreatureObject();
+	{
+		Locker locker(target);
+		target->loadTemplateData(templateData);
+	}
+
+	Lua lua;
+	lua.init();
+	lua_State* state = lua.getLuaState();
+	lua_pushlightuserdata(state, target.get());
+	LuaCreatureObject player(state);
+
+	lua_pushstring(state, "unknown");
+	player.applyMustafarFinaleClickBuff(state);
+	EXPECT_FALSE(lua_toboolean(state, -1));
+	EXPECT_EQ(target->getSkillMod("private_center_of_being"), 0);
+
+	lua_pushstring(state, "lair_crystal");
+	player.applyMustafarFinaleClickBuff(state);
+	Reference<Buff*> lair = target->getBuff(STRING_HASHCODE("mustafar_finale_lair_crystal_buff"));
+	ASSERT_NE(lair, nullptr);
+	EXPECT_EQ(lair->getBuffDuration(), 120);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 700);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::ACTION), 250);
+	EXPECT_EQ(target->getSkillMod("private_center_of_being"), 6);
+
+	lua_pushstring(state, "retaliation_shard");
+	player.applyMustafarFinaleClickBuff(state);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 2300);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::ACTION), 650);
+	EXPECT_EQ(target->getSkillMod("private_center_of_being"), 25);
+
+	EXPECT_EQ(target->getSkillMod("saber_block"), 0);
+
+	Reference<PlayerObject*> ghost = new PlayerObject();
+	{
+		Locker locker(target);
+		ghost->initializeContainerObjectsMap();
+		target->setContainerComponent("ContainerComponent");
+		target->initializeContainerObjectsMap();
+		target->getSlottedObjects()->put("ghost", ghost.get());
+		ghost->setJediState(4, false);
+	}
+	lua_pushstring(state, "lair_crystal");
+	player.applyMustafarFinaleClickBuff(state);
+	EXPECT_EQ(target->getSkillMod("saber_block"), 1);
+	lua_pushstring(state, "retaliation_shard");
+	player.applyMustafarFinaleClickBuff(state);
+	EXPECT_EQ(target->getSkillMod("saber_block"), 4);
+	EXPECT_EQ(target->getSkillMod("private_center_of_being"), 25);
+
+	lair = target->getBuff(STRING_HASHCODE("mustafar_finale_lair_crystal_buff"));
+	ASSERT_NE(lair, nullptr);
+	Reference<BuffDurationEvent*> expiry = new BuffDurationEvent(target, lair);
+	expiry->run();
+	Reference<Buff*> shard = target->getBuff(STRING_HASHCODE("mustafar_finale_retaliation_shard_buff"));
+	ASSERT_NE(shard, nullptr);
+	EXPECT_EQ(shard->getBuffDuration(), 180);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 1700);
+	EXPECT_EQ(target->getSkillMod("private_center_of_being"), 19);
+	EXPECT_EQ(target->getSkillMod("saber_block"), 3);
+}
+
+TEST(ScreenPlaySnapshotTest, WaitsForDeathObserver) {
+	using server::zone::managers::director::DirectorManager;
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<CreatureObject*> first = new CreatureObject();
+	Reference<CreatureObject*> second = new CreatureObject();
+	class SnapshotThread : public Thread {
+	public:
+		SceneObject* first;
+		SceneObject* second;
+		std::promise<void> started;
+		std::promise<std::string> result;
+
+		SnapshotThread(SceneObject* firstObject, SceneObject* secondObject)
+			: first(firstObject), second(secondObject) {}
+
+		void run() override {
+			Lua lua;
+			lua.init();
+			lua_State* state = lua.getLuaState();
+			lua_pushlightuserdata(state, first);
+			lua_pushlightuserdata(state, second);
+			lua_pushstring(state, "twinSnapshot:first");
+			lua_pushstring(state, "twinSnapshot:second");
+			started.set_value();
+			int count = DirectorManager::readStringPairWithObjectLocks(state);
+			result.set_value(count == 3 ? std::string(lua_tostring(state, -2)) : std::string());
+		}
+	};
+	DirectorManager::instance();
+	SnapshotThread worker(first, second);
+	auto ready = worker.started.get_future();
+	auto snapshot = worker.result.get_future();
+	Locker secondLock(second);
+	worker.start();
+	ready.wait();
+	EXPECT_EQ(snapshot.wait_for(std::chrono::milliseconds(50)), std::future_status::timeout);
+	Lua lua;
+	lua.init();
+	lua_State* state = lua.getLuaState();
+	lua_pushstring(state, "twinSnapshot:second");
+	lua_pushstring(state, "recorded");
+	DirectorManager::writeStringSharedMemory(state);
+	secondLock.release();
+	EXPECT_EQ(snapshot.get(), "recorded");
+	worker.join();
+}
+
+TEST(CreatureSnareAttackTest, CombinedStateClearRemovesBuffAndStartsRecovery) {
+	Reference<CreatureObject*> target = new CreatureObject();
+	Locker locker(target);
+	CreatureSnareAttackCommand command("creaturesnareattack", nullptr);
+	uint32 snareCRC = Long::hashCode(CreatureState::IMMOBILIZED);
+
+	command.onSuccessfulHit(nullptr, target);
+	ASSERT_TRUE(target->isSnared());
+	Reference<Buff*> originalBuff = target->getBuff(snareCRC);
+	ASSERT_NE(originalBuff, nullptr);
+
+	command.onSuccessfulHit(nullptr, target);
+	EXPECT_EQ(target->getBuff(snareCRC), originalBuff.get());
+
+	target->setState(CreatureState::STUNNED, false);
+	target->clearState(CreatureState::IMMOBILIZED | CreatureState::STUNNED, false);
+	EXPECT_FALSE(target->isSnared());
+	EXPECT_FALSE(target->isStunned());
+	EXPECT_FALSE(target->hasBuff(snareCRC));
+	EXPECT_FALSE(target->checkCooldownRecovery("creatureSnareAttackRecovery"));
+
+	command.onSuccessfulHit(nullptr, target);
+	EXPECT_FALSE(target->isSnared());
+}
+
+TEST(CreatureSnareAttackTest, BuffRemovalStartsRecovery) {
+	Reference<CreatureObject*> target = new CreatureObject();
+	Locker locker(target);
+	CreatureSnareAttackCommand command("creaturesnareattack", nullptr);
+	uint32 snareCRC = Long::hashCode(CreatureState::IMMOBILIZED);
+
+	command.onSuccessfulHit(nullptr, target);
+	ASSERT_TRUE(target->isSnared());
+	ASSERT_TRUE(target->removeBuff(snareCRC));
+	EXPECT_FALSE(target->isSnared());
+	EXPECT_FALSE(target->checkCooldownRecovery("creatureSnareAttackRecovery"));
+}
+
+TEST(CreatureSnareAttackTest, ExpiryStartsTwentySecondRecovery) {
+	Reference<CreatureObject*> target = new CreatureObject();
+	Reference<Buff*> buff;
+	{
+		Locker locker(target);
+		CreatureSnareAttackCommand command("creaturesnareattack", nullptr);
+		command.onSuccessfulHit(nullptr, target);
+		buff = target->getBuff(Long::hashCode(CreatureState::IMMOBILIZED));
+		ASSERT_NE(buff, nullptr);
+		EXPECT_FLOAT_EQ(buff->getBuffDuration(), 5.f);
+	}
+
+	Reference<BuffDurationEvent*> expiry = new BuffDurationEvent(target, buff);
+	Time before;
+	expiry->run();
+	Time after;
+
+	Locker locker(target);
+	EXPECT_FALSE(target->isSnared());
+	EXPECT_FALSE(target->hasBuff(Long::hashCode(CreatureState::IMMOBILIZED)));
+	const Time* recovery = target->getCooldownTime("creatureSnareAttackRecovery");
+	ASSERT_NE(recovery, nullptr);
+	EXPECT_GE(before.miliDifference(*recovery), 20000);
+	EXPECT_LE(after.miliDifference(*recovery), 20000);
+}
+
+TEST(CreatureSnareAttackTest, ExistingSnareIsNotReplacedOrRemoved) {
+	Reference<CreatureObject*> target = new CreatureObject();
+	Locker locker(target);
+	uint32 snareCRC = Long::hashCode(CreatureState::IMMOBILIZED);
+	Reference<StateBuff*> existing = new StateBuff(target, CreatureState::IMMOBILIZED, 30);
+	{
+		Locker buffLocker(existing);
+		target->addBuff(existing);
+	}
+
+	CreatureSnareAttackCommand command("creaturesnareattack", nullptr);
+	command.onSuccessfulHit(nullptr, target);
+	EXPECT_EQ(target->getBuff(snareCRC), existing.get());
+	target->clearState(CreatureState::IMMOBILIZED, false);
+	EXPECT_EQ(target->getBuff(snareCRC), existing.get());
+	EXPECT_TRUE(target->checkCooldownRecovery("creatureSnareAttackRecovery"));
+	target->removeBuff(snareCRC);
+}
 
 class CreatureObjectTest : public ::testing::Test {
 protected:
