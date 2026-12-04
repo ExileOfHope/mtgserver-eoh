@@ -1,7 +1,7 @@
 ep3_clone_relics_kkrax = Creature:new {
 	customName = "Kkrax",
 	socialGroup = "townsperson",
-	faction = "",
+	faction = "townsperson",
 	mobType = MOB_NPC,
 	level = 30,
 	chanceHit = 0.33,

@@ -1,7 +1,7 @@
 dressed_myyydril_lost_erriya = Creature:new {
 	customName = "Erriya",
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "myyydril_urn",
+	faction = "",
 	mobType = MOB_NPC,
 	level = 4,
 	chanceHit = 0.24,

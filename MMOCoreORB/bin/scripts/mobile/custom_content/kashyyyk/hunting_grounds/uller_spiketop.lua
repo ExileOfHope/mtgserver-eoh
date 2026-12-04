@@ -45,7 +45,8 @@ ep3_etyyy_uller_spiketop = Creature:new {
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets
 	primaryAttacks = {
 		{"creatureareaknockdown", ""},
-		{"intimidationattack", ""}
+		{"intimidationattack", ""},
+		{"creaturepoisonattack", ""},
 	},
 	secondaryAttacks = {},
 	conversationTemplate = ""

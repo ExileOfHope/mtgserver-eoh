@@ -1,6 +1,6 @@
 ep3_jessokk_scarhand = Creature:new {
 	customName = "Jessokk Scarhand",
-	socialGroup = "",
+	socialGroup = "kashyyyk",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

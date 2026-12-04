@@ -1,7 +1,7 @@
 dressed_doctor_kinesworthy = Creature:new {
 	customName = "Doctor Kinesworthy",
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "myyydril",
+	faction = "",
 	mobType = MOB_NPC,
 	level = 4,
 	chanceHit = 0.24,

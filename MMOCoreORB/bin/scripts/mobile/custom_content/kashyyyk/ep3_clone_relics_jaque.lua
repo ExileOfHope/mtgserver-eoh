@@ -1,6 +1,6 @@
 ep3_clone_relics_jaque = Creature:new {
 	customName = "Jaque",
-	socialGroup = "townsperson",
+	socialGroup = "kashyyyk",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

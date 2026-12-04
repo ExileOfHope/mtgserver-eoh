@@ -1,7 +1,7 @@
 ep3_etyyy_arcona_03 = Creature:new {
 	customName = "Arcona",
 	randomNameType = NAME_GENERIC_TAG,
-	socialGroup = "townsperson",
+	socialGroup = "etyyy_arcona",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

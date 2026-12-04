@@ -1,7 +1,7 @@
 ep3_rodian_trader = Creature:new {
 	customName = "Rodian Trader",
 	randomNameType = NAME_GENERIC_TAG,
-	socialGroup = "townsperson",
+	socialGroup = "kashyyyk",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

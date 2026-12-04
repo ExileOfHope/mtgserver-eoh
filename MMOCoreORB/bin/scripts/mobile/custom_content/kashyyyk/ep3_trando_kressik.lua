@@ -1,6 +1,6 @@
 ep3_trando_kressik = Creature:new {
 	customName = "Trando Kressik",
-	socialGroup = "townsperson",
+	socialGroup = "kashyyyk",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

@@ -1,6 +1,6 @@
 ep3_kachirho_qst_radio = Creature:new {
 	customName = "kachirho_qst_radio",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

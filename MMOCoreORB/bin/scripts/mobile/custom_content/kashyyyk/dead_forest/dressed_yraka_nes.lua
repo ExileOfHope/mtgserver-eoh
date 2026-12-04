@@ -1,7 +1,7 @@
 dressed_yraka_nes = Creature:new {
 	customName = "Yraka Nes",
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "myyydril",
+	faction = "",
 	mobType = MOB_NPC,
 	level = 4,
 	chanceHit = 0.24,

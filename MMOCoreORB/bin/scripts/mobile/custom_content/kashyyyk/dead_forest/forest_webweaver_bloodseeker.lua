@@ -45,7 +45,8 @@ forest_webweaver_bloodseeker = Creature:new {
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets
 	primaryAttacks = {
 		{"intimidationattack", "stateAccuracyBonus=25"},
-		{"blindattack", "stateAccuracyBonus=25"}
+		{"blindattack", "stateAccuracyBonus=25"},
+		{"creaturebleeding", ""},
 	},
 	secondaryAttacks = {},
 	conversationTemplate = ""

@@ -1,8 +1,8 @@
 varactyl_stalker = Creature:new {
 	customName = "a Varactyl Stalker",
-	socialGroup = "townsperson",
-	faction = "townsperson",
-	mobType = MOB_NPC,
+	socialGroup = "kachirho_varactyl",
+	faction = "",
+	mobType = MOB_CARNIVORE,
 	level = 40,
 	chanceHit = 0.24,
 	damageMin = 40,
@@ -42,7 +42,7 @@ varactyl_stalker = Creature:new {
 
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets
-	primaryAttacks = {},
+	primaryAttacks = { {"creaturepoisonattack", ""} },
 	secondaryAttacks = {},
 	conversationTemplate = ""
 }

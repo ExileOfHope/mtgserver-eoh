@@ -1,6 +1,6 @@
 ep3_wke_lolo = Creature:new {
 	customName = "Lolo",
-	socialGroup = "townsperson",
+	socialGroup = "kashyyyk",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

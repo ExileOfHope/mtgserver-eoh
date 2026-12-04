@@ -1,7 +1,7 @@
 ep3_blackscale_dead_03 = Creature:new {
 	customName = "Blackscale Dead",
 	randomNameType = NAME_GENERIC_TAG,
-	socialGroup = "trandoshan",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

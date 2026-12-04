@@ -1,8 +1,8 @@
 uwari_deathswarm = Creature:new {
 	customName = "Uwari deathswarm",
-	socialGroup = "townsperson",
-	faction = "townsperson",
-	mobType = MOB_NPC,
+	socialGroup = "myyydril_beetle",
+	faction = "",
+	mobType = MOB_CARNIVORE,
 	level = 4,
 	chanceHit = 0.24,
 	damageMin = 40,

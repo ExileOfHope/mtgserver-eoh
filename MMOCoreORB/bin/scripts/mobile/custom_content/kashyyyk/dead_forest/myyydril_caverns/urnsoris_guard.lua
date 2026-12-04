@@ -1,9 +1,9 @@
 urnsoris_guard = Creature:new {
 	objectName = "@monster_name:urnsoris_guard",
 	customName = "",
-	socialGroup = "urnsoris",
+	socialGroup = "myyydril_urn",
 	faction = "",
-	mobType = MOB_HERBIVORE,
+	mobType = MOB_CARNIVORE,
 	level = 80,
 	chanceHit = 1,
 	damageMin = 625,
@@ -45,8 +45,8 @@ urnsoris_guard = Creature:new {
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets
 	primaryAttacks = {
-		{"strongpoison", ""},
-		{"creatureareaknockdown", ""}
+		{"creaturepoisonattack", ""},
+		{"creatureareaknockdown", ""},
 	},
 	secondaryAttacks = {},
 	conversationTemplate = ""

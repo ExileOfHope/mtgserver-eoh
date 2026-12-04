@@ -1,6 +1,6 @@
 ep3_lord_cyssc = Creature:new {
 	customName = "Lord Cyssc",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

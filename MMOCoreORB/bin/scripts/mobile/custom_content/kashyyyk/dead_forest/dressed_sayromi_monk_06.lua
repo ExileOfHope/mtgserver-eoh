@@ -1,7 +1,7 @@
 dressed_sayromi_monk_06 = Creature:new {
 	customName = "dressed_sayromi_monk_06",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "forest_sayormi",
+	faction = "faction_sayormi",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

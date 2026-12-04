@@ -1,6 +1,6 @@
 ep3_clone_relics_warrzz = Creature:new {
 	customName = "Warrzz",
-	socialGroup = "townsperson",
+	socialGroup = "kashyyyk",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

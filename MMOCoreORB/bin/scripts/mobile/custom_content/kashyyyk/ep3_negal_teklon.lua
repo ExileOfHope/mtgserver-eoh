@@ -1,6 +1,6 @@
 ep3_negal_teklon = Creature:new {
 	customName = "Negal Teklon",
-	socialGroup = "townsperson",
+	socialGroup = "kashyyyk",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

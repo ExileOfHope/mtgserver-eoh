@@ -1,7 +1,7 @@
 ep3_avatar_speaker = Creature:new {
 	customName = "Speaker",
 	randomNameType = NAME_GENERIC_TAG,
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

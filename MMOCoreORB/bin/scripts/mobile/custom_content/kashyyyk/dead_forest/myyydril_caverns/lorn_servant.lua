@@ -1,7 +1,7 @@
 lorn_servant = Creature:new {
 	customName = "Lorn's servant",
-	socialGroup = "thug",
-	faction = "thug",
+	socialGroup = "myyydril_grievous",
+	faction = "",
 	mobType = MOB_NPC,
 	level = 300,
 	chanceHit = 0.46,

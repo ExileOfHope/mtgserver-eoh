@@ -1,6 +1,6 @@
 ep3_rodian_master_m = Creature:new {
 	customName = "Rodian Master",
-	socialGroup = "townsperson",
+	socialGroup = "kashyyyk",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

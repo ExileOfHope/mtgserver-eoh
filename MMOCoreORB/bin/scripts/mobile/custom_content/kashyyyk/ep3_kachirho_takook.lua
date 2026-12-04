@@ -1,6 +1,6 @@
 ep3_kachirho_takook = Creature:new {
 	customName = "Takook",
-	socialGroup = "townsperson",
+	socialGroup = "kashyyyk",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

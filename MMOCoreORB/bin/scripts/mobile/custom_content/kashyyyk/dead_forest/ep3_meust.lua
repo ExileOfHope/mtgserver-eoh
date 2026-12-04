@@ -1,7 +1,7 @@
 ep3_meust = Creature:new {
 	customName = "Meust (Kerritamba Villager)",
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "kashyyyk",
+	faction = "",
 	mobType = MOB_NPC,
 	level = 4,
 	chanceHit = 0.24,

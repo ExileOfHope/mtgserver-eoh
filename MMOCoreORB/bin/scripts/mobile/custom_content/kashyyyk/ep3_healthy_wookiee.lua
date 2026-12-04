@@ -1,6 +1,6 @@
 ep3_healthy_wookiee = Creature:new {
 	customName = "Healthy Looking Wookiee",
-	socialGroup = "wookiee",
+	socialGroup = "kashyyyk",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 10,

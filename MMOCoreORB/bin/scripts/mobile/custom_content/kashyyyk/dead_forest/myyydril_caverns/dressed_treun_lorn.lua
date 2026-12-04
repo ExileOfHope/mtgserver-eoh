@@ -1,7 +1,7 @@
 dressed_treun_lorn = Creature:new {
 	customName = "Treun Lorn",
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "myyydril",
+	faction = "",
 	mobType = MOB_NPC,
 	level = 50,
 	chanceHit = 0.24,

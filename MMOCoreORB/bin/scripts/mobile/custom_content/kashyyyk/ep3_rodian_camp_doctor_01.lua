@@ -1,6 +1,6 @@
 ep3_rodian_camp_doctor_01 = Creature:new {
 	customName = "The Doctor",
-	socialGroup = "townsperson",
+	socialGroup = "kashyyyk",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

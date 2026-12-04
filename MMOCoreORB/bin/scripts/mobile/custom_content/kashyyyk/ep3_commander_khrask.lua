@@ -1,6 +1,6 @@
 ep3_commander_khrask = Creature:new {
 	customName = "Commander Khrask",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 30,

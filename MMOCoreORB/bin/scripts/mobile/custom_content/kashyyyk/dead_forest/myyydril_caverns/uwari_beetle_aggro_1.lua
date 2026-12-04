@@ -1,8 +1,8 @@
 uwari_beetle_aggro_1 = Creature:new {
 	customName = "uwari_beetle_aggro_1",
-	socialGroup = "townsperson",
+	socialGroup = "myyydril_beetle",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,
@@ -24,7 +24,7 @@ uwari_beetle_aggro_1 = Creature:new {
 	pvpBitmask = NONE,
 	creatureBitmask = NONE,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
+	diet = CARNIVORE,
 	scale = 1,
 	customAiMap = "",
 
