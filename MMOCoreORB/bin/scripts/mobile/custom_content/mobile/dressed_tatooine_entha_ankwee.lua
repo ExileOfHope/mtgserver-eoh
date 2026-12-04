@@ -1,7 +1,7 @@
 dressed_tatooine_entha_ankwee = Creature:new {
 	customName = "dressed_tatooine_entha_ankwee",
 	socialGroup = "townsperson",
-	faction = "",
+	faction = "townsperson",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

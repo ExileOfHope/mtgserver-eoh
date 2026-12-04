@@ -1,9 +1,9 @@
 npe_droid_widow = Creature:new {
 	customName = "npe_droid_widow",
 	randomNameTag = false,
-	socialGroup = "townsperson",
-	faction = "townsperson",
-	mobType = MOB_NPC,
+	socialGroup = "emergence_droid",
+	faction = "",
+	mobType = MOB_DROID,
 	level = 300,
 	chanceHit = 0.24,
 	damageMin = 40,

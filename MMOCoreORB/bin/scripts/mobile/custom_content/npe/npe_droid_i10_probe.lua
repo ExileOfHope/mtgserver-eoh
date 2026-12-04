@@ -1,9 +1,9 @@
 npe_droid_i10_probe = Creature:new {
 	customName = "npe_droid_i10_probe",
 	randomNameTag = false,
-	socialGroup = "townsperson",
-	faction = "townsperson",
-	mobType = MOB_NPC,
+	socialGroup = "emergence_droid",
+	faction = "",
+	mobType = MOB_DROID,
 	level = 300,
 	chanceHit = 0.24,
 	damageMin = 40,

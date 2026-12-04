@@ -1,7 +1,7 @@
 dressed_major_rieekan_remembrance_day = Creature:new {
 	customName = "dressed_major_rieekan_remembrance_day",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "rebel",
+	faction = "rebel",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

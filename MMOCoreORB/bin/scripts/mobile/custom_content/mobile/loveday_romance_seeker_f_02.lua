@@ -1,6 +1,6 @@
 loveday_romance_seeker_f_02 = Creature:new {
 	customName = "loveday_romance_seeker_f_02",
-	socialGroup = "townsperson",
+	socialGroup = "love_day",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

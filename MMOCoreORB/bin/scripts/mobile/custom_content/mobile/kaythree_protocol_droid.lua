@@ -1,7 +1,7 @@
 kaythree_protocol_droid = Creature:new {
 	customName = "kaythree_protocol_droid",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "imperial",
+	faction = "imperial",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

@@ -1,7 +1,7 @@
 leia_echo_base_01 = Creature:new {
 	customName = "leia_echo_base_01",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "rebel",
+	faction = "rebel",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

@@ -1,7 +1,7 @@
 dressed_meatlump_hideout_female_07 = Creature:new {
 	customName = "dressed_meatlump_hideout_female_07",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "meatlump",
+	faction = "meatlump",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

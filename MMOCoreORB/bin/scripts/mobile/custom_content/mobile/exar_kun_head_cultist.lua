@@ -1,8 +1,8 @@
 exar_kun_head_cultist = Creature:new {
 	customName = "exar_kun_head_cultist",
 	randomNameTag = true,
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "exar_kun",
+	faction = "exar_kun",
 	mobType = MOB_NPC,
 	level = 88,
 	chanceHit = 0.8,
@@ -38,7 +38,7 @@ exar_kun_head_cultist = Creature:new {
 
 	-- Primary and secondary weapon should be different types (rifle/carbine, carbine/pistol, rifle/unarmed, etc)
 	-- Unarmed should be put on secondary unless the mobile doesn't use weapons, in which case "unarmed" should be put primary and "none" as secondary
-	primaryWeapon = "mixed_force_weapons",
+	primaryWeapon = "object/weapon/melee/2h_sword/2h_sword_kun_massassi.iff",
 	secondaryWeapon = "none",
 
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon

@@ -1,6 +1,6 @@
 space_comm_ep3_cpg_veteran_03 = Creature:new {
 	customName = "space_comm_ep3_cpg_veteran_03",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

@@ -1,7 +1,7 @@
 coa_aclo_saboteur_human_m = Creature:new {
 	customName = "coa_aclo_saboteur_human_m",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "aclo",
+	faction = "aclo",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

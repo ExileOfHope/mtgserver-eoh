@@ -1,6 +1,6 @@
 dressed_bofa_treat_female_01 = Creature:new {
 	customName = "dressed_bofa_treat_female_01",
-	socialGroup = "townsperson",
+	socialGroup = "ragtag_gang",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

@@ -1,7 +1,7 @@
 dressed_happer = Creature:new {
 	customName = "dressed_happer",
 	socialGroup = "townsperson",
-	faction = "",
+	faction = "townsperson",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

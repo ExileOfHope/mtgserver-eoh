@@ -1,7 +1,7 @@
 dressed_rebel_communication_female_01 = Creature:new {
 	customName = "dressed_rebel_communication_female_01",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "rebel",
+	faction = "rebel",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

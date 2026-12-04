@@ -1,6 +1,6 @@
 selonian_female_13 = Creature:new {
 	customName = "selonian_female_13",
-	socialGroup = "townsperson",
+	socialGroup = "selonian",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

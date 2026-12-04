@@ -1,7 +1,7 @@
 coa_colonel_braedic_ekirk = Creature:new {
 	customName = "coa_colonel_braedic_ekirk",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "imperial",
+	faction = "imperial",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

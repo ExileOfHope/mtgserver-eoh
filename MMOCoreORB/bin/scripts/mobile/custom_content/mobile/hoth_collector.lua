@@ -1,6 +1,6 @@
 hoth_collector = Creature:new {
 	customName = "hoth_collector",
-	socialGroup = "townsperson",
+	socialGroup = "hoth",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

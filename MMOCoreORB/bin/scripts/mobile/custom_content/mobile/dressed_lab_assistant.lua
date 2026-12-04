@@ -1,7 +1,7 @@
 dressed_lab_assistant = Creature:new {
 	customName = "dressed_lab_assistant",
 	socialGroup = "townsperson",
-	faction = "",
+	faction = "townsperson",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

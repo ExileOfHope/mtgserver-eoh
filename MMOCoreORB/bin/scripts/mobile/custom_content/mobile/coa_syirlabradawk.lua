@@ -1,7 +1,7 @@
 coa_syirlabradawk = Creature:new {
 	customName = "coa_syirlabradawk",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "aclo",
+	faction = "aclo",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

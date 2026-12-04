@@ -1,7 +1,7 @@
 galactic_marine_hum_m = Creature:new {
 	customName = "galactic_marine_hum_m",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "imperial",
+	faction = "imperial",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

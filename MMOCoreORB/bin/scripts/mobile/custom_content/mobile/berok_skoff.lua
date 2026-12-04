@@ -1,7 +1,7 @@
 berok_skoff = Creature:new {
 	customName = "berok_skoff",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "espa",
+	faction = "espa",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

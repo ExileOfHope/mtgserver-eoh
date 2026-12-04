@@ -1,7 +1,7 @@
 naboo_porgryn = Creature:new {
 	customName = "naboo_porgryn",
 	socialGroup = "townsperson",
-	faction = "",
+	faction = "azure_cabal",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

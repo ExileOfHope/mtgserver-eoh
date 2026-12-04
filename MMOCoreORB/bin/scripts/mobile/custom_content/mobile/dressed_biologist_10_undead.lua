@@ -1,7 +1,7 @@
 dressed_biologist_10_undead = Creature:new {
 	customName = "dressed_biologist_10_undead",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "afflicted",
+	faction = "afflicted",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

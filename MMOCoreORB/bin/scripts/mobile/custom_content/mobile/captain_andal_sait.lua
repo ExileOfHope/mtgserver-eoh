@@ -1,7 +1,7 @@
 captain_andal_sait = Creature:new {
 	customName = "captain_andal_sait",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "heroic_sd",
+	faction = "heroic_sd",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

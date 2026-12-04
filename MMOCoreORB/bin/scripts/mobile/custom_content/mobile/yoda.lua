@@ -1,7 +1,7 @@
 yoda = Creature:new {
 	customName = "Yoda",
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "",
+	faction = "",
 	mobType = MOB_NPC,
 	level = 300,
 	chanceHit = 0.24,

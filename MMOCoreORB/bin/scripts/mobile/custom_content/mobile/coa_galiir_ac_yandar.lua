@@ -1,7 +1,7 @@
 coa_galiir_ac_yandar = Creature:new {
 	customName = "coa_galiir_ac_yandar",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "lag",
+	faction = "lag",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

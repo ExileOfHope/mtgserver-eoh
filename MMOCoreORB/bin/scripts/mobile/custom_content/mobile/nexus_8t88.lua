@@ -1,6 +1,6 @@
 nexus_8t88 = Creature:new {
 	customName = "nexus_8t88",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

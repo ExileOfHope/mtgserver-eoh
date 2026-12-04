@@ -1,8 +1,8 @@
 magnaguard = Creature:new {
 	customName = "magnaguard",
-	socialGroup = "townsperson",
+	socialGroup = "astromech",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_ANDROID,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

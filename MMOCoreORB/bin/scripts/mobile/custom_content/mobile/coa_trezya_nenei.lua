@@ -1,7 +1,7 @@
 coa_trezya_nenei = Creature:new {
 	customName = "coa_trezya_nenei",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "aclo",
+	faction = "aclo",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

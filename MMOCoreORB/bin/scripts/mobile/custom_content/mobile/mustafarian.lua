@@ -1,6 +1,6 @@
 mustafarian = Creature:new {
 	customName = "mustafarian",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

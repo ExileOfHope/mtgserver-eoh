@@ -1,6 +1,6 @@
 incubator_mutation_comm_01 = Creature:new {
 	customName = "incubator_mutation_comm_01",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

@@ -1,7 +1,7 @@
 coa_mark_hieks = Creature:new {
 	customName = "coa_mark_hieks",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "lag",
+	faction = "lag",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

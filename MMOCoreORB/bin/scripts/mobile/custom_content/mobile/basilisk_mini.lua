@@ -1,6 +1,6 @@
 basilisk_mini = Creature:new {
 	customName = "basilisk_mini",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

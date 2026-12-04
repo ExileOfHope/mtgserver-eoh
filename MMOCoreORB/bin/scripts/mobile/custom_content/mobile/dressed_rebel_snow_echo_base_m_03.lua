@@ -1,7 +1,7 @@
 dressed_rebel_snow_echo_base_m_03 = Creature:new {
 	customName = "dressed_rebel_snow_echo_base_m_03",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "rebel",
+	faction = "rebel",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

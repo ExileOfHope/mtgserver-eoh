@@ -1,6 +1,6 @@
 dressed_meatlump_captain_coptszt = Creature:new {
 	customName = "dressed_meatlump_captain_coptszt",
-	socialGroup = "townsperson",
+	socialGroup = "meatlump",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

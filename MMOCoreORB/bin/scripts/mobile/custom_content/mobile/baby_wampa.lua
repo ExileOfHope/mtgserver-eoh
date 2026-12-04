@@ -2,7 +2,7 @@ baby_wampa = Creature:new {
 	customName = "a baby Wampa",
 	socialGroup = "wampa",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 25,
 	chanceHit = 0.6,
 	damageMin = 400,
@@ -43,8 +43,8 @@ baby_wampa = Creature:new {
 	-- primaryAttacks and secondaryAttacks should be separate skill groups specific to the weapon type listed in primaryWeapon and secondaryWeapon
 	-- Use merge() to merge groups in creatureskills.lua together. If a weapon is set to "none", set the attacks variable to empty brackets
 	primaryAttacks = {
-		{"stunattack", "stunChance=100"},
-		{"creatureareaknockdown", "knockdownChance=100"}
+		{"stunattack", ""},
+		{"creatureareaknockdown", ""}
 	},
 	secondaryAttacks = {},
 	conversationTemplate = ""

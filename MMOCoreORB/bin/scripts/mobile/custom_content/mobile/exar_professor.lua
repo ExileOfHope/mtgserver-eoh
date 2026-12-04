@@ -1,8 +1,8 @@
 exar_professor = Creature:new {
 	customName = "exar_professor",
 	randomNameTag = true,
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "exar_kun",
+	faction = "exar_kun",
 	mobType = MOB_NPC,
 	level = 4,
 	chanceHit = 0.24,

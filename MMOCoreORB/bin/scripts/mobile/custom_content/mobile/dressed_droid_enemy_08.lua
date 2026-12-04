@@ -1,6 +1,6 @@
 dressed_droid_enemy_08 = Creature:new {
 	customName = "dressed_droid_enemy_08",
-	socialGroup = "townsperson",
+	socialGroup = "assassindroid",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

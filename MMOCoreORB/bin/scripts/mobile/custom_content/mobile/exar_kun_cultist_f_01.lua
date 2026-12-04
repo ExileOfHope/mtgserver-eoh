@@ -1,8 +1,8 @@
 exar_kun_cultist_f_01 = Creature:new {
 	customName = "exar_kun_cultist_f_01",
 	randomNameTag = true,
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "exar_kun",
+	faction = "",
 	mobType = MOB_NPC,
 	level = 4,
 	chanceHit = 0.24,

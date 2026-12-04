@@ -1,6 +1,6 @@
 dressed_corellia_ragtag_box_orox = Creature:new {
 	customName = "dressed_corellia_ragtag_box_orox",
-	socialGroup = "townsperson",
+	socialGroup = "ragtag_gang",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

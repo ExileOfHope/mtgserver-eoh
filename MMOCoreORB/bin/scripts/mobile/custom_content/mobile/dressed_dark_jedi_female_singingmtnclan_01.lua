@@ -1,6 +1,6 @@
 dressed_dark_jedi_female_singingmtnclan_01 = Creature:new {
 	customName = "dressed_dark_jedi_female_singingmtnclan_01",
-	socialGroup = "townsperson",
+	socialGroup = "dark_jedi",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

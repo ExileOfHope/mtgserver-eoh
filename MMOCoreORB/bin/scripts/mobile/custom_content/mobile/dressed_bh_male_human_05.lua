@@ -1,6 +1,6 @@
 dressed_bh_male_human_05 = Creature:new {
 	customName = "dressed_bh_male_human_05",
-	socialGroup = "townsperson",
+	socialGroup = "thug",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

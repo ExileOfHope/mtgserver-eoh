@@ -1,8 +1,8 @@
 npc_dressed_meat_chef = Creature:new {
 	customName = "npc_dressed_meat_chef",
 	randomNameTag = false,
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "",
+	faction = "",
 	mobType = MOB_NPC,
 	level = 300,
 	chanceHit = 0.24,

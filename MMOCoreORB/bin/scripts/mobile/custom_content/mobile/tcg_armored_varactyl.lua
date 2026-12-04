@@ -1,8 +1,8 @@
 tcg_armored_varactyl = Creature:new {
 	customName = "tcg_armored_varactyl",
-	socialGroup = "townsperson",
+	socialGroup = "varactyl_mount",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

@@ -1,6 +1,6 @@
 ig88_feeder_quest_02 = Creature:new {
 	customName = "ig88_feeder_quest_02",
-	socialGroup = "townsperson",
+	socialGroup = "nym",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

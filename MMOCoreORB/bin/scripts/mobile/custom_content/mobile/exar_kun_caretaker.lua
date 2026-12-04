@@ -1,8 +1,8 @@
 exar_kun_caretaker = Creature:new {
 	customName = "exar_kun_caretaker",
 	randomNameTag = true,
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "exar_kun",
+	faction = "exar_kun",
 	mobType = MOB_NPC,
 	level = 4,
 	chanceHit = 0.24,

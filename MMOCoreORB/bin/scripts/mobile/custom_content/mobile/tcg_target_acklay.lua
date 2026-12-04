@@ -1,8 +1,8 @@
 tcg_target_acklay = Creature:new {
 	customName = "tcg_target_acklay",
-	socialGroup = "townsperson",
+	socialGroup = "target_creature",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

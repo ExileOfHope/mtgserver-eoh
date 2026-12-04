@@ -1,7 +1,7 @@
 dressed_rebel_restuss_captain_klork = Creature:new {
 	customName = "dressed_rebel_restuss_captain_klork",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "rebel",
+	faction = "rebel",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

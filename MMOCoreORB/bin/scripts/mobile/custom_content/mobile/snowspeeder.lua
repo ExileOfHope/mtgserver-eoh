@@ -1,8 +1,8 @@
 snowspeeder = Creature:new {
 	customName = "snowspeeder",
-	socialGroup = "townsperson",
-	faction = "",
-	mobType = MOB_NPC,
+	socialGroup = "hoth_snowspeeder",
+	faction = "rebel",
+	mobType = MOB_VEHICLE,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

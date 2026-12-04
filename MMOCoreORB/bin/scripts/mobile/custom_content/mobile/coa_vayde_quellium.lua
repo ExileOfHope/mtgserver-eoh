@@ -1,7 +1,7 @@
 coa_vayde_quellium = Creature:new {
 	customName = "coa_vayde_quellium",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "rebel",
+	faction = "rebel",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

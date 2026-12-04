@@ -1,7 +1,7 @@
 coa_aclo_personnel_talz = Creature:new {
 	customName = "coa_aclo_personnel_talz",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "aclo",
+	faction = "aclo",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

@@ -46,8 +46,9 @@ minstyngar = Creature:new {
 		{"creatureareaknockdown", "knockdownChance=90"},
 		{"creatureareadisease", "stateAccuracyBonus=100"},
 		{"dizzyattack", "stateAccuracyBonus=100"},
-		{"strongpoison", "stateAccuracyBonus=100"},
-		{"creatureareapoison", "stateAccuracyBonus=100"}
+		{"creaturepoisonattack", "stateAccuracyBonus=100"},
+		{"creatureareapoison", "stateAccuracyBonus=100"},
+		{"creaturebleeding", ""},
 	},
 	secondaryAttacks = {},
 	conversationTemplate = ""

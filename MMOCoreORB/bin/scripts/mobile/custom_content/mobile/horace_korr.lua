@@ -1,7 +1,7 @@
 horace_korr = Creature:new {
 	customName = "horace_korr",
 	socialGroup = "townsperson",
-	faction = "",
+	faction = "townsperson",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

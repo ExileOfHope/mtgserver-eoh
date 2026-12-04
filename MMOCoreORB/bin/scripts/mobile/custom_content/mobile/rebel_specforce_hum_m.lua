@@ -1,7 +1,7 @@
 rebel_specforce_hum_m = Creature:new {
 	customName = "rebel_specforce_hum_m",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "rebel",
+	faction = "rebel",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

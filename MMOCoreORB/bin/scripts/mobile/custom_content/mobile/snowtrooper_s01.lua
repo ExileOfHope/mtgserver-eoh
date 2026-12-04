@@ -1,7 +1,7 @@
 snowtrooper_s01 = Creature:new {
 	customName = "snowtrooper_s01",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "hoth",
+	faction = "imperial",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

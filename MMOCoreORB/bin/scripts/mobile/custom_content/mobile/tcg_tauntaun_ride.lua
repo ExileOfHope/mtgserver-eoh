@@ -1,6 +1,6 @@
 tcg_tauntaun_ride = Creature:new {
 	customName = "tcg_tauntaun_ride",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

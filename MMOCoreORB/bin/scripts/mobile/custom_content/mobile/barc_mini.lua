@@ -1,6 +1,6 @@
 barc_mini = Creature:new {
 	customName = "barc_mini",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

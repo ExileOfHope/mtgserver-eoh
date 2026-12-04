@@ -1,7 +1,7 @@
 dressed_imperial_restuss_trooper_leader = Creature:new {
 	customName = "dressed_imperial_restuss_trooper_leader",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "imperial",
+	faction = "imperial",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

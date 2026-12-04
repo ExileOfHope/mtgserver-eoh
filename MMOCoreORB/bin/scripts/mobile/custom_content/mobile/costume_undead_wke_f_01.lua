@@ -1,6 +1,6 @@
 costume_undead_wke_f_01 = Creature:new {
 	customName = "costume_undead_wke_f_01",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

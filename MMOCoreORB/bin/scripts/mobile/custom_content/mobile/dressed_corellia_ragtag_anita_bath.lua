@@ -1,6 +1,6 @@
 dressed_corellia_ragtag_anita_bath = Creature:new {
 	customName = "dressed_corellia_ragtag_anita_bath",
-	socialGroup = "townsperson",
+	socialGroup = "ragtag_gang",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

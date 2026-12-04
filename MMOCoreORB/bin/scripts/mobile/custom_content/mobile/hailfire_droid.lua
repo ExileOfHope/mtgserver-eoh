@@ -1,8 +1,8 @@
 hailfire_droid = Creature:new {
 	customName = "hailfire_droid",
-	socialGroup = "townsperson",
-	faction = "",
-	mobType = MOB_NPC,
+	socialGroup = "rebel",
+	faction = "rebel",
+	mobType = MOB_VEHICLE,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

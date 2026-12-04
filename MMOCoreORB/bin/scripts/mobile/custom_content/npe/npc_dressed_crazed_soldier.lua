@@ -1,8 +1,8 @@
 npc_dressed_crazed_soldier = Creature:new {
 	customName = "npc_dressed_crazed_soldier",
 	randomNameTag = false,
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "npe_crazed_soldier",
+	faction = "",
 	mobType = MOB_NPC,
 	level = 300,
 	chanceHit = 0.24,

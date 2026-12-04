@@ -1,7 +1,7 @@
 commander_kenkirk = Creature:new {
 	customName = "commander_kenkirk",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "heroic_sd",
+	faction = "heroic_sd",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

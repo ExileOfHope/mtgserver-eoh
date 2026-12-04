@@ -1,7 +1,7 @@
 nexus_travel_max = Creature:new {
 	customName = "nexus_travel_max",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "fs_villager",
+	faction = "fs_villager",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

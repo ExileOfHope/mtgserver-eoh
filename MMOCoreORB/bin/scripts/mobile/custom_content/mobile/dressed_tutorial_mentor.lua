@@ -1,7 +1,7 @@
 dressed_tutorial_mentor = Creature:new {
 	customName = "dressed_tutorial_mentor",
 	socialGroup = "townsperson",
-	faction = "",
+	faction = "townsperson",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

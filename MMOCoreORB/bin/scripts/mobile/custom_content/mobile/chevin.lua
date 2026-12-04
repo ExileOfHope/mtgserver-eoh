@@ -1,6 +1,6 @@
 chevin = Creature:new {
 	customName = "chevin",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

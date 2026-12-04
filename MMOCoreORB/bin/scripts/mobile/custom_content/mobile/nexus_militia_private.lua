@@ -1,7 +1,7 @@
 nexus_militia_private = Creature:new {
 	customName = "nexus_militia_private",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "fs_villager",
+	faction = "fs_villager",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

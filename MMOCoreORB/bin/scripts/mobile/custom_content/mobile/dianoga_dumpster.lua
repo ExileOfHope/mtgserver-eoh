@@ -1,6 +1,6 @@
 dianoga_dumpster = Creature:new {
 	customName = "dianoga_dumpster",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

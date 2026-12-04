@@ -1,9 +1,9 @@
 isdport = Creature:new {
 	objectName = "",
 	customName = "Isd Port",
-	socialGroup = "Townsperson",
-	faction = "",
-	mobType = MOB_NPC,
+	socialGroup = "imperial",
+	faction = "imperial",
+	mobType = MOB_DROID,
 	level = 45,
 	chanceHit = 0.47,
 	damageMin = 395,

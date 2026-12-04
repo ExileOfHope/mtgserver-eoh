@@ -1,7 +1,7 @@
 meatlump_louis_bender = Creature:new {
 	customName = "meatlump_louis_bender",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "meatlump",
+	faction = "meatlump",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

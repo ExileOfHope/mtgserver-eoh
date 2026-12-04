@@ -1,7 +1,7 @@
 tusken_massif = Creature:new {
 	customName = "tusken_massif",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "heroic_tusken",
+	faction = "heroic_tusken",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

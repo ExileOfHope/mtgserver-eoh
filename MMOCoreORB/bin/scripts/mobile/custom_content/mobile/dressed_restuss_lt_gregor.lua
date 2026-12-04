@@ -1,7 +1,7 @@
 dressed_restuss_lt_gregor = Creature:new {
 	customName = "dressed_restuss_lt_gregor",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "imperial",
+	faction = "imperial",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

@@ -1,6 +1,6 @@
 axkva_whirl = Creature:new {
 	customName = "axkva_whirl",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

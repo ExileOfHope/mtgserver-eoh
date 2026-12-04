@@ -1,6 +1,6 @@
 space_comm_gotal_warlord_03 = Creature:new {
 	customName = "space_comm_gotal_warlord_03",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

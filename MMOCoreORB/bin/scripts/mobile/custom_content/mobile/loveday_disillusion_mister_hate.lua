@@ -1,6 +1,6 @@
 loveday_disillusion_mister_hate = Creature:new {
 	customName = "loveday_disillusion_mister_hate",
-	socialGroup = "townsperson",
+	socialGroup = "love_day",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

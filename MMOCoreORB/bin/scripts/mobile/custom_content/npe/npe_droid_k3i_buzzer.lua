@@ -1,8 +1,8 @@
 npe_droid_k3i_buzzer = Creature:new {
 	customName = "npe_droid_k3i_buzzer",
 	randomNameTag = false,
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "",
+	faction = "",
 	mobType = MOB_NPC,
 	level = 300,
 	chanceHit = 0.24,

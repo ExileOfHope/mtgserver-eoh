@@ -1,7 +1,7 @@
 npc_dressed_corellia_vermon_skeetz = Creature:new {
 	customName = "npc_dressed_corellia_vermon_skeetz",
 	socialGroup = "townsperson",
-	faction = "",
+	faction = "townsperson",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

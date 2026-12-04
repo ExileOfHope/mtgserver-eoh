@@ -1,7 +1,7 @@
 coa_aclo_soldier_hum_m_01 = Creature:new {
 	customName = "coa_aclo_soldier_hum_m_01",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "aclo",
+	faction = "aclo",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

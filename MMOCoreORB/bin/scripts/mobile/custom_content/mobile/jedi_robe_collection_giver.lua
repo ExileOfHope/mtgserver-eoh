@@ -1,6 +1,6 @@
 jedi_robe_collection_giver = Creature:new {
 	customName = "jedi_robe_collection_giver",
-	socialGroup = "townsperson",
+	socialGroup = "jedi robe collection",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

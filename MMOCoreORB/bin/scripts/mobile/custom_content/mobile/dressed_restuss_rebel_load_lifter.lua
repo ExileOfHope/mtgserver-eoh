@@ -1,8 +1,8 @@
 dressed_restuss_rebel_load_lifter = Creature:new {
 	customName = "dressed_restuss_rebel_load_lifter",
-	socialGroup = "townsperson",
-	faction = "",
-	mobType = MOB_NPC,
+	socialGroup = "rebel",
+	faction = "rebel",
+	mobType = MOB_DROID,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

@@ -1,6 +1,6 @@
 meatlump_father = Creature:new {
 	customName = "meatlump_father",
-	socialGroup = "townsperson",
+	socialGroup = "ragtag_gang",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

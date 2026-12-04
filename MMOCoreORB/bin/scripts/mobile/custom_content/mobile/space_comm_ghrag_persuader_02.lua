@@ -1,6 +1,6 @@
 space_comm_ghrag_persuader_02 = Creature:new {
 	customName = "space_comm_ghrag_persuader_02",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

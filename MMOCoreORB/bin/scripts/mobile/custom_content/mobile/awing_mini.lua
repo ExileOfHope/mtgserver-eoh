@@ -1,6 +1,6 @@
 awing_mini = Creature:new {
 	customName = "awing_mini",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

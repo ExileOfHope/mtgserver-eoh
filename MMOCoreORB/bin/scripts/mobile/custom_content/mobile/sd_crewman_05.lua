@@ -1,7 +1,7 @@
 sd_crewman_05 = Creature:new {
 	customName = "sd_crewman_05",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "imperial",
+	faction = "imperial",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

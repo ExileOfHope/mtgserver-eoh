@@ -1,7 +1,7 @@
 rebel_eow_sul_male_01 = Creature:new {
 	customName = "rebel_eow_sul_male_01",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "rebel",
+	faction = "rebel",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

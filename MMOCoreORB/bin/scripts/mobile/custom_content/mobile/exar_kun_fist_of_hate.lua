@@ -1,8 +1,8 @@
 exar_kun_fist_of_hate = Creature:new {
 	customName = "exar_kun_fist_of_hate",
 	randomNameTag = true,
-	socialGroup = "townsperson",
-	faction = "townsperson",
+	socialGroup = "exar_kun",
+	faction = "exar_kun",
 	mobType = MOB_NPC,
 	level = 4,
 	chanceHit = 0.24,

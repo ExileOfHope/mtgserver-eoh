@@ -1,8 +1,8 @@
 mining_droid = Creature:new {
 	customName = "mining_droid",
-	socialGroup = "townsperson",
+	socialGroup = "astromech",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_DROID,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

@@ -1,8 +1,8 @@
 n8d8 = Creature:new {
 	customName = "8D8",
-	socialGroup = "townsperson",
+	socialGroup = "droid",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_ANDROID,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

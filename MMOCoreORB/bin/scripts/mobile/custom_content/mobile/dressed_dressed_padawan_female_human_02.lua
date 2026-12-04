@@ -1,6 +1,6 @@
 dressed_dressed_padawan_female_human_02 = Creature:new {
 	customName = "dressed_dressed_padawan_female_human_02",
-	socialGroup = "townsperson",
+	socialGroup = "dark_jedi",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

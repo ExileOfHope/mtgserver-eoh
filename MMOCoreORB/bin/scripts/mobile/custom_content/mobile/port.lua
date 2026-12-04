@@ -1,7 +1,7 @@
 port = Creature:new {
 	objectName = "",
 	customName = "corellia Travel Port",
-	socialGroup = "Townsperson",
+	socialGroup = "townsperson",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 45,

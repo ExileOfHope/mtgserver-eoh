@@ -1,7 +1,7 @@
 ewok_kelbe = Creature:new {
 	customName = "ewok_kelbe",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "gondula_tribe",
+	faction = "gondula_tribe",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

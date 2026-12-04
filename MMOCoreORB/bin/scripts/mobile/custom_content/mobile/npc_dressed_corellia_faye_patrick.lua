@@ -1,6 +1,6 @@
 npc_dressed_corellia_faye_patrick = Creature:new {
 	customName = "npc_dressed_corellia_faye_patrick",
-	socialGroup = "townsperson",
+	socialGroup = "corellian_slaver",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

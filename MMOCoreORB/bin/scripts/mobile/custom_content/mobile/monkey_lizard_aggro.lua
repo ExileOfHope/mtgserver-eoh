@@ -1,8 +1,8 @@
 monkey_lizard_aggro = Creature:new {
 	customName = "monkey_lizard_aggro",
-	socialGroup = "townsperson",
+	socialGroup = "monkey_lizard",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

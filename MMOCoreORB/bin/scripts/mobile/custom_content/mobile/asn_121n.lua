@@ -1,8 +1,8 @@
 asn_121n = Creature:new {
 	customName = "ASN-121",
-	socialGroup = "townsperson",
+	socialGroup = "assassindroid",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_DROID,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

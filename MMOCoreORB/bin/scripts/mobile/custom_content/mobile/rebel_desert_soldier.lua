@@ -1,7 +1,7 @@
 rebel_desert_soldier = Creature:new {
 	customName = "rebel_desert_soldier",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "rebel",
+	faction = "rebel",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

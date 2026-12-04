@@ -1,8 +1,8 @@
 droid_ic36 = Creature:new {
 	customName = "droid_ic36",
-	socialGroup = "townsperson",
+	socialGroup = "hoth",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_DROID,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

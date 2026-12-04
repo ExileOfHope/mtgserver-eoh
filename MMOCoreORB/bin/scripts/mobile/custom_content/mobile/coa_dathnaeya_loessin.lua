@@ -1,7 +1,7 @@
 coa_dathnaeya_loessin = Creature:new {
 	customName = "coa_dathnaeya_loessin",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "corsec",
+	faction = "corsec",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

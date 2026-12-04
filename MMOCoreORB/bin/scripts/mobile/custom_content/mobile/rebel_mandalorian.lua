@@ -1,7 +1,7 @@
 rebel_mandalorian = Creature:new {
 	customName = "rebel_mandalorian",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "rebel",
+	faction = "rebel",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

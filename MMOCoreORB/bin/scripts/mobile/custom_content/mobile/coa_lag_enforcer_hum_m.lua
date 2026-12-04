@@ -1,7 +1,7 @@
 coa_lag_enforcer_hum_m = Creature:new {
 	customName = "coa_lag_enforcer_hum_m",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "lag",
+	faction = "lag",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

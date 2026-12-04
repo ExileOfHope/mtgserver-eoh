@@ -1,7 +1,7 @@
 shocktrooper_blue = Creature:new {
 	customName = "shocktrooper_blue",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "hoth",
+	faction = "imperial",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

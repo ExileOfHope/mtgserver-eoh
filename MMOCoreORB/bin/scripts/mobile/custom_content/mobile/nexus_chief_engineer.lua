@@ -1,7 +1,7 @@
 nexus_chief_engineer = Creature:new {
 	customName = "nexus_chief_engineer",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "fs_villager",
+	faction = "fs_villager",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

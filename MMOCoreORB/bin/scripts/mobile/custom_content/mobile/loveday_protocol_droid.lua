@@ -1,6 +1,6 @@
 loveday_protocol_droid = Creature:new {
 	customName = "loveday_protocol_droid",
-	socialGroup = "townsperson",
+	socialGroup = "love_day",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

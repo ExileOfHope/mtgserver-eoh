@@ -1,8 +1,8 @@
 hoth_turret_s1 = Creature:new {
 	customName = "hoth_turret_s1",
-	socialGroup = "townsperson",
-	faction = "",
-	mobType = MOB_NPC,
+	socialGroup = "rebel",
+	faction = "rebel",
+	mobType = MOB_VEHICLE,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

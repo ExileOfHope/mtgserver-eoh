@@ -1,6 +1,6 @@
 tatooine_wayfar_spies_dewall_paez = Creature:new {
 	customName = "tatooine_wayfar_spies_dewall_paez",
-	socialGroup = "townsperson",
+	socialGroup = "wayfar_spy",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

@@ -1,6 +1,6 @@
 toydarian_m = Creature:new {
 	customName = "toydarian_m",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

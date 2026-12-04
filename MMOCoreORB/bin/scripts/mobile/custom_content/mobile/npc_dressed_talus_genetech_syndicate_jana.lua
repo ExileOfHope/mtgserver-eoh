@@ -1,6 +1,6 @@
 npc_dressed_talus_genetech_syndicate_jana = Creature:new {
 	customName = "npc_dressed_talus_genetech_syndicate_jana",
-	socialGroup = "townsperson",
+	socialGroup = "genetech",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

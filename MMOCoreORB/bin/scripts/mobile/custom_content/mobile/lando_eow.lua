@@ -1,7 +1,7 @@
 lando_eow = Creature:new {
 	customName = "lando_eow",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "rebel",
+	faction = "rebel",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

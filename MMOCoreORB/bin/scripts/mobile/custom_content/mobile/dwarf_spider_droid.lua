@@ -1,8 +1,8 @@
 dwarf_spider_droid = Creature:new {
 	customName = "dwarf_spider_droid",
-	socialGroup = "townsperson",
+	socialGroup = "spider_droid",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_DROID,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,

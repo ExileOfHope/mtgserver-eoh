@@ -1,6 +1,6 @@
 costume_exar_kun_cultist = Creature:new {
 	customName = "costume_exar_kun_cultist",
-	socialGroup = "townsperson",
+	socialGroup = "",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

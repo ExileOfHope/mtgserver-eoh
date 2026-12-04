@@ -1,6 +1,6 @@
 force_storm = Creature:new {
 	customName = "force_storm",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

@@ -1,7 +1,7 @@
 javran_mu = Creature:new {
 	customName = "javran_mu",
-	socialGroup = "townsperson",
-	faction = "",
+	socialGroup = "espa",
+	faction = "espa",
 	mobType = MOB_NPC,
 	level = 100,
 	chanceHit = 1,

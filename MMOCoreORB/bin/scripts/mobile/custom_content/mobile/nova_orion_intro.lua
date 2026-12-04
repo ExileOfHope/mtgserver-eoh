@@ -1,6 +1,6 @@
 nova_orion_intro = Creature:new {
 	customName = "nova_orion_intro",
-	socialGroup = "townsperson",
+	socialGroup = "nova_orion",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 100,

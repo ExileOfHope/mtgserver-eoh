@@ -1,8 +1,8 @@
 col_forage_aggravated_worm = Creature:new {
 	customName = "col_forage_aggravated_worm",
-	socialGroup = "townsperson",
+	socialGroup = "forage_worm",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 100,
 	chanceHit = 1,
 	damageMin = 645,
