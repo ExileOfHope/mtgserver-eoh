@@ -50,6 +50,9 @@ protected:
 	int junkDealerNeeded;
 	int junkValue;
 
+	int equipHealthBonus;
+	int equipActionBonus;
+
 	VectorMap<String, int> skillMods;
 
 	Vector<short>* numberExperimentalProperties;
@@ -157,6 +160,14 @@ public:
 
 	inline bool getSliceable() const {
 		return sliceable;
+	}
+
+	inline int getEquipHealthBonus() const {
+		return equipHealthBonus;
+	}
+
+	inline int getEquipActionBonus() const {
+		return equipActionBonus;
 	}
 
 	inline bool isInsurable() const {

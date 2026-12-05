@@ -22,6 +22,8 @@
 #include "server/zone/objects/creature/commands/CreatureSnareAttackCommand.h"
 #include "server/zone/objects/creature/commands/CreatureKnockdownAttackCommand.h"
 #include "templates/creature/SharedCreatureObjectTemplate.h"
+#include "server/zone/objects/player/components/EquipHamBonus.h"
+#include "server/zone/objects/tangible/components/JediRobeAttributeListComponent.h"
 
 namespace server {
 namespace zone {
@@ -470,6 +472,153 @@ TEST(MustafarFinaleClickBuffTest, MapsNgeBuffsToHamAndSecondaryDefenseAndExpires
 	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 1700);
 	EXPECT_EQ(target->getSkillMod("private_center_of_being"), 19);
 	EXPECT_EQ(target->getSkillMod("saber_block"), 3);
+}
+
+namespace {
+Reference<CreatureObject*> createHamBonusCreature() {
+	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
+	Vector<int> baseHAM;
+	for (int i = 0; i < 9; ++i)
+		baseHAM.add(100);
+	templateData->setBaseHAM(baseHAM);
+
+	Reference<CreatureObject*> creature = new CreatureObject();
+	Locker locker(creature);
+	creature->loadTemplateData(templateData);
+	return creature;
+}
+
+Reference<TangibleObject*> createHamBonusItem(SharedTangibleObjectTemplate* templateData, uint64 objectID) {
+	Reference<TangibleObject*> item = new TangibleObject();
+	Locker locker(item);
+	item->loadTemplateData(templateData);
+	item->_setObjectID(objectID);
+	return item;
+}
+
+Reference<SharedTangibleObjectTemplate*> createHamBonusTemplate(int health, int action) {
+	Reference<SharedTangibleObjectTemplate*> templateData = new SharedTangibleObjectTemplate();
+	Lua lua;
+	lua.init();
+	lua_State* state = lua.getLuaState();
+	LuaObject value(state);
+	lua_pushinteger(state, health);
+	templateData->parseVariableData("equipHealthBonus", &value);
+	lua_pushinteger(state, action);
+	templateData->parseVariableData("equipActionBonus", &value);
+	return templateData;
+}
+}
+
+TEST(EquipHamBonusTest, AppliesWithoutHealingClampsAndCountsOnce) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<CreatureObject*> target = createHamBonusCreature();
+	auto bonusTemplate = createHamBonusTemplate(400, 100);
+	Reference<TangibleObject*> item = createHamBonusItem(bonusTemplate, 101);
+
+	{
+		Locker locker(target);
+		target->setHAM(CreatureAttribute::HEALTH, 60, false);
+
+		EquipHamBonus::apply(target, item);
+		EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 500);
+		EXPECT_EQ(target->getMaxHAM(CreatureAttribute::ACTION), 200);
+		EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), 60);
+		EXPECT_EQ(target->getHAM(CreatureAttribute::ACTION), 100);
+
+		EquipHamBonus::remove(target, item);
+		EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 100);
+		EXPECT_EQ(target->getMaxHAM(CreatureAttribute::ACTION), 100);
+		EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), 60);
+
+		EquipHamBonus::apply(target, item);
+		target->setHAM(CreatureAttribute::HEALTH, 500, false);
+		EquipHamBonus::remove(target, item);
+		EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), 100);
+
+		EquipHamBonus::apply(target, item);
+		target->setHAM(CreatureAttribute::HEALTH, 500, false);
+		target->setWounds(CreatureAttribute::HEALTH, 300, false);
+		EquipHamBonus::remove(target, item);
+		EXPECT_LT(target->getWounds(CreatureAttribute::HEALTH), target->getMaxHAM(CreatureAttribute::HEALTH));
+		EXPECT_GE(target->getHAM(CreatureAttribute::HEALTH), 1);
+		EXPECT_LE(target->getHAM(CreatureAttribute::HEALTH), target->getMaxHAM(CreatureAttribute::HEALTH));
+
+		// Removal respects the wound cap, not just the new maximum
+		target->setWounds(CreatureAttribute::HEALTH, 0, false);
+		target->setHAM(CreatureAttribute::HEALTH, 100, false);
+		EquipHamBonus::apply(target, item);
+		target->setWounds(CreatureAttribute::HEALTH, 30, false);
+		target->setHAM(CreatureAttribute::HEALTH, 470, false);
+		EquipHamBonus::remove(target, item);
+		EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), 70);
+
+		// A debuff larger than the base maximum must not leave a living wearer at zero or below
+		target->setWounds(CreatureAttribute::HEALTH, 0, false);
+		EquipHamBonus::apply(target, item);
+		target->addMaxHAM(CreatureAttribute::HEALTH, -450, false);
+		target->setHAM(CreatureAttribute::HEALTH, 50, false);
+		EquipHamBonus::remove(target, item);
+		EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), 1);
+		target->addMaxHAM(CreatureAttribute::HEALTH, 450, false);
+
+		// An already incapacitated pool is not raised
+		EquipHamBonus::apply(target, item);
+		target->setHAM(CreatureAttribute::HEALTH, -20, false);
+		EquipHamBonus::remove(target, item);
+		EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), -20);
+		target->setHAM(CreatureAttribute::HEALTH, 100, false);
+
+		target->setContainerComponent("ContainerComponent");
+		target->initializeContainerObjectsMap();
+		target->getSlottedObjects()->put("chest2", item.get());
+		target->getSlottedObjects()->put("bicep_l", item.get());
+		EXPECT_EQ(EquipHamBonus::getEquipped(target, CreatureAttribute::HEALTH), 400);
+		EXPECT_EQ(EquipHamBonus::getEquipped(target, CreatureAttribute::ACTION), 100);
+		EXPECT_EQ(EquipHamBonus::getEquipped(target, CreatureAttribute::MIND), 0);
+	}
+
+	Reference<TangibleObject*> inventory = createHamBonusItem(new SharedTangibleObjectTemplate(), 102);
+	Reference<TangibleObject*> carried = createHamBonusItem(bonusTemplate, 103);
+	{
+		Locker locker(target);
+		inventory->setContainerComponent("ContainerComponent");
+		inventory->initializeContainerObjectsMap();
+		inventory->getContainerObjects()->put(carried->getObjectID(), carried.get());
+		target->getSlottedObjects()->put("inventory", inventory.get());
+		EXPECT_EQ(EquipHamBonus::getEquipped(target, CreatureAttribute::HEALTH), 400);
+
+		Reference<CreatureObject*> plain = createHamBonusCreature();
+		Locker plainLocker(plain, target);
+		EquipHamBonus::apply(plain, inventory);
+		EXPECT_EQ(plain->getMaxHAM(CreatureAttribute::HEALTH), 100);
+		EXPECT_EQ(plain->getMaxHAM(CreatureAttribute::ACTION), 100);
+	}
+}
+
+TEST(JediRobeAttributeTest, ListsEveryPublicModifier) {
+	VectorMap<String, int> templateMods, wearableMods, none;
+	templateMods.put("jedi_force_power_max", 250);
+	templateMods.put("jedi_force_power_regen", 10);
+	templateMods.put("saber_block", 1);
+	templateMods.put("private_jedi_difficulty", 5);
+	wearableMods.put("saber_block", 3);
+	wearableMods.put("force_damage", 20);
+	wearableMods.put("force_accuracy", 15);
+	wearableMods.put("onehandlightsaber_accuracy", 2);
+	wearableMods.put("jedi_force_power_max", 50);
+	wearableMods.put("melee_defense", -5);
+
+	auto shown = JediRobeAttributeListComponent::getModAttributes(&templateMods, &wearableMods);
+	EXPECT_EQ(shown.size(), 6);
+	EXPECT_EQ(shown.get("jedi_robe_power"), 300);
+	EXPECT_EQ(shown.get("jedi_robe_regen"), 10);
+	EXPECT_EQ(shown.get("cat_skill_mod_bonus.@stat_n:saber_block"), 4);
+	EXPECT_EQ(shown.get("cat_skill_mod_bonus.@stat_n:force_damage"), 20);
+	EXPECT_EQ(shown.get("cat_skill_mod_bonus.@stat_n:force_accuracy"), 15);
+	EXPECT_EQ(shown.get("cat_skill_mod_bonus.@stat_n:onehandlightsaber_accuracy"), 2);
+
+	EXPECT_EQ(JediRobeAttributeListComponent::getModAttributes(&none, &none).size(), 0);
 }
 
 TEST(ScreenPlaySnapshotTest, WaitsForDeathObserver) {

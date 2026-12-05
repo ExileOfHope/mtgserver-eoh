@@ -1697,6 +1697,86 @@ TEST_F(LuaMobileTest, MustafarForemanRingSkillModsTest) {
 	}
 }
 
+TEST_F(LuaMobileTest, MustafarNamedRobesAndSandalsTest) {
+	struct Robe {
+		const char* alias;
+		const char* path;
+		int colour;
+		VectorMap<String, int> mods;
+	};
+	Robe robes[] = {
+		{"mustafar_item_jedi_robe_04_01", "object/tangible/wearables/robe/mustafar_cloak_of_the_kursk.iff", 4, {}},
+		{"mustafar_item_jedi_robe_04_02", "object/tangible/wearables/robe/mustafar_robes_of_the_storm_caller.iff", 3, {}}
+	};
+	for (auto& robe : robes) {
+		robe.mods.put("jedi_force_power_max", 250);
+		robe.mods.put("jedi_force_power_regen", 10);
+	}
+	robes[0].mods.put("saber_block", 1);
+	robes[1].mods.put("onehandlightsaber_accuracy", 2);
+	robes[1].mods.put("twohandlightsaber_accuracy", 2);
+	robes[1].mods.put("polearmlightsaber_accuracy", 2);
+
+	auto generic = dynamic_cast<SharedTangibleObjectTemplate*>(templateManager->getTemplate(String("object/tangible/wearables/robe/robe_s05.iff").hashCode()));
+	ASSERT_NE(generic, nullptr);
+	EXPECT_EQ(generic->getSkillMods()->size(), 0);
+	EXPECT_EQ(generic->getEquipHealthBonus(), 0);
+	EXPECT_EQ(generic->getEquipActionBonus(), 0);
+
+	for (auto& robe : robes) {
+		SCOPED_TRACE(robe.alias);
+		auto item = lootGroupMap->getLootItemTemplate(robe.alias);
+		ASSERT_NE(item, nullptr);
+		EXPECT_EQ(item->getDirectObjectTemplate(), String(robe.path));
+		ASSERT_EQ(item->getCustomizationStringNames()->size(), 1);
+		EXPECT_EQ(item->getCustomizationStringNames()->get(0), String("/private/index_color_1"));
+		ASSERT_EQ(item->getCustomizationValues()->size(), 1);
+		ASSERT_EQ(item->getCustomizationValues()->get(0).size(), 1);
+		EXPECT_EQ(item->getCustomizationValues()->get(0).get(0), robe.colour);
+
+		auto reward = dynamic_cast<SharedTangibleObjectTemplate*>(templateManager->getTemplate(String(robe.path).hashCode()));
+		ASSERT_NE(reward, nullptr);
+		EXPECT_EQ(reward->getClientTemplateFileName(), generic->getClientTemplateFileName());
+		EXPECT_EQ(reward->getGameObjectType(), static_cast<uint32>(SceneObjectType::CLOAK));
+		ASSERT_NE(reward->getPlayerRaces(), nullptr);
+		ASSERT_EQ(reward->getPlayerRaces()->size(), generic->getPlayerRaces()->size());
+		for (int i = 0; i < generic->getPlayerRaces()->size(); ++i)
+			EXPECT_EQ(reward->getPlayerRaces()->get(i), generic->getPlayerRaces()->get(i));
+		ASSERT_EQ(reward->getSkillMods()->size(), robe.mods.size());
+		for (int i = 0; i < robe.mods.size(); ++i)
+			EXPECT_EQ(reward->getSkillMods()->get(robe.mods.elementAt(i).getKey()), robe.mods.elementAt(i).getValue());
+		EXPECT_EQ(reward->getEquipHealthBonus(), 400);
+		EXPECT_EQ(reward->getEquipActionBonus(), 100);
+		ASSERT_EQ(reward->getCertificationsRequired().size(), 1);
+		EXPECT_EQ(reward->getCertificationsRequired().get(0), String("force_title_jedi_rank_02"));
+		EXPECT_TRUE(reward->isJediRobe());
+		EXPECT_EQ(reward->getAttributeListComponent(), String("JediRobeAttributeListComponent"));
+	}
+
+	auto sandals = lootGroupMap->getLootItemTemplate("mustafar_item_tow_shoes_03_01");
+	ASSERT_NE(sandals, nullptr);
+	EXPECT_EQ(sandals->getDirectObjectTemplate(), String("object/tangible/wearables/shoes/shoes_s07.iff"));
+	auto mods = sandals->getSkillMods();
+	ASSERT_EQ(mods->size(), 1);
+	EXPECT_EQ(mods->get(String("slope_move")), 15);
+	auto shoeTemplate = templateManager->getTemplate(sandals->getDirectObjectTemplate().hashCode());
+	ASSERT_NE(shoeTemplate, nullptr);
+	Reference<WearableObject*> shoes = new WearableObject();
+	Locker locker(shoes);
+	shoes->loadTemplateData(shoeTemplate);
+	shoes->_setObjectID(1);
+	shoes->addSkillMod(SkillModManager::WEARABLE, "slope_move", mods->get(String("slope_move")), false);
+	Reference<CreatureObject*> player = new CreatureObject();
+	Locker playerLocker(player, shoes);
+	player->initializeContainerObjectsMap();
+	player->getSlottedObjects()->put("shoes", shoes.get());
+	shoes->applySkillModsTo(player);
+	EXPECT_EQ(player->getSkillMod("slope_move"), 15);
+	player->getSlottedObjects()->drop("shoes");
+	shoes->removeSkillModsFrom(player);
+	EXPECT_EQ(player->getSkillMod("slope_move"), 0);
+}
+
 TEST_F(LuaMobileTest, MustafarTrialWeaponProfilesTest) {
 	struct Reward {
 		const char* alias;

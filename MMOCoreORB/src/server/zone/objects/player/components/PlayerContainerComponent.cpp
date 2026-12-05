@@ -6,6 +6,7 @@
  */
 
 #include "PlayerContainerComponent.h"
+#include "EquipHamBonus.h"
 #include "server/zone/objects/creature/CreatureObject.h"
 #include "server/zone/objects/player/PlayerObject.h"
 #include "server/zone/objects/player/FactionStatus.h"
@@ -135,6 +136,9 @@ int PlayerContainerComponent::notifyObjectInserted(SceneObject* sceneObject, Sce
 
 			tano->addTemplateSkillMods(creo);
 			tano->applySkillModsTo(creo);
+
+			if (creo->isPlayerCreature())
+				EquipHamBonus::apply(creo, tano);
 		}
 	}
 
@@ -193,6 +197,9 @@ int PlayerContainerComponent::notifyObjectRemoved(SceneObject* sceneObject, Scen
 
 			tano->removeTemplateSkillMods(creo);
 			tano->removeSkillModsFrom(creo);
+
+			if (creo->isPlayerCreature())
+				EquipHamBonus::remove(creo, tano);
 		}
 	}
 

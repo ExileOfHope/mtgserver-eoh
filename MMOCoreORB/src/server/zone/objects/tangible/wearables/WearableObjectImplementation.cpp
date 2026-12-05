@@ -14,6 +14,7 @@
 #include "server/zone/managers/skill/SkillModManager.h"
 #include "server/zone/objects/tangible/wearables/ModSortingHelper.h"
 #include "server/zone/objects/transaction/TransactionLog.h"
+#include "server/zone/objects/player/components/EquipHamBonus.h"
 
 void WearableObjectImplementation::initializeTransientMembers() {
 	TangibleObjectImplementation::initializeTransientMembers();
@@ -28,6 +29,15 @@ void WearableObjectImplementation::initializeTransientMembers() {
 
 void WearableObjectImplementation::fillAttributeList(AttributeListMessage* alm, CreatureObject* object) {
 	TangibleObjectImplementation::fillAttributeList(alm, object);
+
+	int healthBonus = EquipHamBonus::get(asSceneObject(), CreatureAttribute::HEALTH);
+	int actionBonus = EquipHamBonus::get(asSceneObject(), CreatureAttribute::ACTION);
+
+	if (healthBonus != 0)
+		alm->insertAttribute("cat_skill_mod_bonus.@att_n:health", healthBonus);
+
+	if (actionBonus != 0)
+		alm->insertAttribute("cat_skill_mod_bonus.@att_n:action", actionBonus);
 
 	for(int i = 0; i < wearableSkillMods.size(); ++i) {
 		String key = wearableSkillMods.elementAt(i).getKey();

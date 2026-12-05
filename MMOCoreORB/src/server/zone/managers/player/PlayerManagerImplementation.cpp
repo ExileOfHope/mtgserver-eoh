@@ -15,6 +15,7 @@
 #include "server/zone/ZoneProcessServer.h"
 #include "server/zone/managers/name/NameManager.h"
 #include "templates/manager/TemplateManager.h"
+#include "server/zone/objects/player/components/EquipHamBonus.h"
 #include "server/zone/managers/object/ObjectManager.h"
 #include "server/zone/managers/faction/FactionManager.h"
 #include "server/zone/managers/frs/FrsManager.h"
@@ -4902,7 +4903,7 @@ void PlayerManagerImplementation::fixHAM(CreatureObject* player) {
 			int baseHam = player->getBaseHAM(i);
 			int max = player->getMaxHAM(i);
 
-			int calculated = baseHam + maxModifier;
+			int calculated = baseHam + maxModifier + EquipHamBonus::getEquipped(player, i);
 
 			if (i % 3 == 0) {
 				++encumbranceType;

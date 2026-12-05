@@ -1,0 +1,22 @@
+-- Cloak of the Kursk: reward-only Jedi robe with the robe_s05 client appearance.
+object_tangible_wearables_robe_mustafar_cloak_of_the_kursk = object_tangible_wearables_robe_robe_s05:new {
+	-- Server fields are not inherited from the parent template, so the race list is referenced explicitly.
+	playerRaces = object_tangible_wearables_robe_robe_s05.playerRaces,
+
+	skillMods = {
+		{"jedi_force_power_max", 250},
+		{"jedi_force_power_regen", 10},
+		{"saber_block", 1}
+	},
+
+	equipHealthBonus = 400,
+	equipActionBonus = 100,
+
+	jediRobe = true,
+
+	objectMenuComponent = "RobeObjectMenuComponent",
+	certificationsRequired = {"force_title_jedi_rank_02"},
+	attributeListComponent = "JediRobeAttributeListComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_wearables_robe_mustafar_cloak_of_the_kursk, "object/tangible/wearables/robe/mustafar_cloak_of_the_kursk.iff")

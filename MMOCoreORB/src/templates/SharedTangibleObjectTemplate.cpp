@@ -40,6 +40,9 @@ SharedTangibleObjectTemplate::SharedTangibleObjectTemplate() {
 	insurable = true;
 	jediRobe = false;
 
+	equipHealthBonus = 0;
+	equipActionBonus = 0;
+
 	faction = 0;
 
 	junkDealerNeeded = 0;
@@ -125,6 +128,10 @@ void SharedTangibleObjectTemplate::parseVariableData(const String& varName, LuaO
 		insurable = Lua::getBooleanParameter(state);
 	} else if (varName == "jediRobe") {
 		jediRobe = Lua::getBooleanParameter(state);
+	} else if (varName == "equipHealthBonus") {
+		equipHealthBonus = Lua::getIntParameter(state);
+	} else if (varName == "equipActionBonus") {
+		equipActionBonus = Lua::getIntParameter(state);
 	} else if (varName == "faction") {
 		String factionString = Lua::getStringParameter(state);
 		faction = factionString.toLowerCase().hashCode();
