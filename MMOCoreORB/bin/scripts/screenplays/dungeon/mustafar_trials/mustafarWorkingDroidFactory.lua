@@ -123,11 +123,11 @@ function MustafarWorkingDroidFactory:watchHKTrigger(pBuilding)
 		printLuaError("MustafarWorkingDroidFactory: missing HK trigger cell")
 		return
 	end
-	local cell = SceneObject(pCell)
-	for _, id in ipairs(cell:getContainerObjectIds()) do
+	local cellID = SceneObject(pCell):getObjectID()
+	for _, id in ipairs(SceneObject(pCell):getContainerObjectIds()) do
 		local pPlayer = getSceneObject(id)
 		if (pPlayer ~= nil and SceneObject(pPlayer):isPlayerCreature()
-			and SceneObject(pPlayer):getParentID() == cell:getObjectID()) then
+			and SceneObject(pPlayer):getParentID() == cellID) then
 			local player = SceneObject(pPlayer)
 			local x, z, y = player:getPositionX(), player:getPositionZ(), player:getPositionY()
 			if (math.abs(z + 24) < 2) then
@@ -443,11 +443,11 @@ function MustafarWorkingDroidFactory:closeDoomFailure(pBuilding, epoch)
 	for i = 1, BuildingObject(pBuilding):getTotalCellNumber() do
 		local pCell = BuildingObject(pBuilding):getCell(i)
 		if (pCell ~= nil) then
-			local cell = SceneObject(pCell)
-			for _, id in ipairs(cell:getContainerObjectIds()) do
+			local cellID = SceneObject(pCell):getObjectID()
+			for _, id in ipairs(SceneObject(pCell):getContainerObjectIds()) do
 				local pPlayer = getSceneObject(id)
 				if (pPlayer ~= nil and SceneObject(pPlayer):isPlayerCreature()
-					and SceneObject(pPlayer):getParentID() == cell:getObjectID()) then
+					and SceneObject(pPlayer):getParentID() == cellID) then
 					players[#players + 1] = pPlayer
 				end
 			end
@@ -1080,13 +1080,13 @@ function MustafarWorkingDroidFactory:broadcast(pBuilding, message)
 		local pCell = BuildingObject(pBuilding):getCell(i)
 
 		if (pCell ~= nil) then
-			local cell = SceneObject(pCell)
+			local cellID = SceneObject(pCell):getObjectID()
 
-			for _, id in ipairs(cell:getContainerObjectIds()) do
+			for _, id in ipairs(SceneObject(pCell):getContainerObjectIds()) do
 				local pObject = getSceneObject(id)
 
 				if (pObject ~= nil and SceneObject(pObject):isPlayerCreature()
-					and SceneObject(pObject):getParentID() == cell:getObjectID()) then
+					and SceneObject(pObject):getParentID() == cellID) then
 					CreatureObject(pObject):sendSystemMessage(message)
 				end
 			end

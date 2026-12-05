@@ -105,9 +105,8 @@ function MustafarObiwanCave:watch(pBuilding)
 	elseif (phase == 1) then
 		local pCell = getSceneObject(self.cellId)
 		if (pCell ~= nil) then
-			local cell = SceneObject(pCell)
-			for i = 0, cell:getContainerObjectsSize() - 1 do
-				local pPlayer = cell:getContainerObject(i)
+			for i = 0, SceneObject(pCell):getContainerObjectsSize() - 1 do
+				local pPlayer = SceneObject(pCell):getContainerObject(i)
 				if (pPlayer ~= nil and SceneObject(pPlayer):isPlayerCreature()
 					and not CreatureObject(pPlayer):isDead() and not CreatureObject(pPlayer):isIncapacitated()) then
 					local player, pos = SceneObject(pPlayer), self.crystalPosition

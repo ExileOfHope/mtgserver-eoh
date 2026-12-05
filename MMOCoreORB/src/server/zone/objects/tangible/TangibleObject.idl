@@ -115,6 +115,7 @@ class TangibleObject extends SceneObject {
 		insurable = true;
 		jediRobe = false;
 		unionRing = false;
+		inNoCombatArea = false;
 
 		luaStringData.setAllowOverwriteInsertPlan();
 	}

@@ -87,6 +87,7 @@ TEST(AiScriptDamageImmunityTest, BlocksDamageUntilDisabled) {
 	target->loadTemplateData(templateData);
 	target->setPvpStatusBitmask(ObjectFlag::ATTACKABLE);
 	target->setScriptDamageImmune(true);
+	EXPECT_FALSE(target->isInNoCombatArea());
 	EXPECT_TRUE(target->isAttackableBy(attacker.get()));
 
 	target->inflictDamage(attacker, 0, 150, true, false, true);

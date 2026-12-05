@@ -234,10 +234,9 @@ function MustafarSherKar:getTargets(pCenter, radiusSq)
 		return targets
 	end
 
-	local cell = SceneObject(pCell)
 
-	for i = 0, cell:getContainerObjectsSize() - 1 do
-		local pTarget = cell:getContainerObject(i)
+	for i = 0, SceneObject(pCell):getContainerObjectsSize() - 1 do
+		local pTarget = SceneObject(pCell):getContainerObject(i)
 
 		if (pTarget ~= nil and (SceneObject(pTarget):isPlayerCreature()
 			or (SceneObject(pTarget):isAiAgent() and AiAgent(pTarget):isPet()))

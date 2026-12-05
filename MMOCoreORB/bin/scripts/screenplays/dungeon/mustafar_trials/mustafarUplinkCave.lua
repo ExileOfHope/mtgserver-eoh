@@ -290,9 +290,8 @@ function MustafarUplinkCave:explode(pMobile, damage)
 	SceneObject(pMobile):playEffect("clienteffect/exp_ap_landmine.cef", "")
 	local pCell = getSceneObject(self.cellId)
 	if (pCell == nil) then return end
-	local cell = SceneObject(pCell)
-	for i = 0, cell:getContainerObjectsSize() - 1 do
-		local pTarget = cell:getContainerObject(i)
+	for i = 0, SceneObject(pCell):getContainerObjectsSize() - 1 do
+		local pTarget = SceneObject(pCell):getContainerObject(i)
 		if (pTarget ~= nil and (SceneObject(pTarget):isPlayerCreature()
 			or (SceneObject(pTarget):isAiAgent() and AiAgent(pTarget):isPet()))
 			and not CreatureObject(pTarget):isDead() and self:distanceSquared(pMobile, pTarget) <= 49) then
@@ -547,9 +546,8 @@ end
 function MustafarUplinkCave:broadcast(pBuilding, message)
 	local pCell = getSceneObject(self.cellId)
 	if (pCell == nil) then return end
-	local cell = SceneObject(pCell)
-	for i = 0, cell:getContainerObjectsSize() - 1 do
-		local pPlayer = cell:getContainerObject(i)
+	for i = 0, SceneObject(pCell):getContainerObjectsSize() - 1 do
+		local pPlayer = SceneObject(pCell):getContainerObject(i)
 		if (pPlayer ~= nil and SceneObject(pPlayer):isPlayerCreature()) then
 			CreatureObject(pPlayer):sendSystemMessage(message)
 		end
