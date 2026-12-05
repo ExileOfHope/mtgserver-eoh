@@ -1599,6 +1599,17 @@ void PlayerManagerImplementation::sendActivateCloneRequest(CreatureObject* playe
 
 	SortedVector<ManagedReference<SceneObject*> > locations = zone->getPlanetaryObjectList("cloningfacility");
 
+	// A building has one map category, so a cantina that is also a cloner (Mustafar's Mensix Mining Facility)
+	// is only listed under "cantina". Add those buildings when their template is a cloning template.
+	SortedVector<ManagedReference<SceneObject*> > cantinas = zone->getPlanetaryObjectList("cantina");
+
+	for (int i = 0; i < cantinas.size(); ++i) {
+		ManagedReference<SceneObject*> cantina = cantinas.get(i);
+
+		if (cantina != nullptr && cast<CloningBuildingObjectTemplate*>(cantina->getObjectTemplate()) != nullptr)
+			locations.put(cantina);
+	}
+
 	int checkDistanceSq = 16000 * 16000;
 
 	for (int j = 0; j < locations.size(); j++) {
@@ -1695,6 +1706,10 @@ bool PlayerManagerImplementation::isValidClosestCloner(CreatureObject* player, S
 		return false;
 
 	if (cbot->isJediCloner())
+		return false;
+
+	// Map-icon-only cloning markers (e.g. Mustafar's clone marker) have no spawn points and cannot clone.
+	if (cbot->getCloneSpawnPoints()->size() == 0)
 		return false;
 
 	return true;

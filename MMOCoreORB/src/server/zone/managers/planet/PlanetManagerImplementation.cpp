@@ -545,8 +545,31 @@ Reference<SceneObject*> PlanetManagerImplementation::loadSnapshotObject(WorldSna
 		printf("\r\tLoading snapshot objects: [%d] / [?]\t", totalObjects);*/
 
 	//Object already exists, exit.
-	if (object != nullptr)
+	if (object != nullptr) {
+		// Snapshot objects persist the planet map category they were created with, so later template edits
+		// never reached them. The template is authoritative for snapshot objects; correct the category here.
+		// This runs before managers start, i.e. before database-loaded objects insert into the zone and
+		// register with the planetary map, so the corrected category is the one that gets registered.
+		SharedObjectTemplate* templateData = object->getObjectTemplate();
+
+		if (templateData != nullptr) {
+			const PlanetMapCategory* wanted = templateData->getPlanetMapCategory();
+			const PlanetMapCategory* current = object->getPlanetMapCategory();
+			int wantedCrc = wanted != nullptr ? wanted->getCrc() : 0;
+			int currentCrc = current != nullptr ? current->getCrc() : 0;
+
+			if (wantedCrc != currentCrc) {
+				Locker locker(object);
+
+				object->setPlanetMapCategory(wanted);
+
+				info(true) << "Snapshot object " << objectID << " (" << templateData->getTemplateFileName() << ") planet map category '"
+					<< (current != nullptr ? current->getName() : "") << "' -> '" << (wanted != nullptr ? wanted->getName() : "") << "' from template";
+			}
+		}
+
 		return nullptr;
+	}
 
 	Reference<SceneObject*> parentObject = zoneServer->getObject(node->getParentID());
 
