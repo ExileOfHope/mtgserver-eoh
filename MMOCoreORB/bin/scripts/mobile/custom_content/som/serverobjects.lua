@@ -1,7 +1,7 @@
 --New Content Mob Template Files
 
 --To Fix
---includeFile("som/miner_pilot.lua")	--ToDo Fix tre error
+includeFile("custom_content/som/miner_pilot.lua")
 --includeFile("som/neimoidian.lua")	--ToDo Fix tre error
 --includeFile("som/som_crazed_mustafarian_hermit.lua")	--ToDo Fix tre error
 --includeFile("som/som_trinity_assassin_ithorian_male.lua")	--ToDo Fix tre error
@@ -66,6 +66,7 @@ includeFile("custom_content/som/mustafarian_02.lua")
 includeFile("custom_content/som/mustafarian_m_01.lua")
 includeFile("custom_content/som/mustafarian_m_02.lua")
 includeFile("custom_content/som/mustafarian_miner.lua")
+includeFile("custom_content/som/mustafarian_miner_b.lua")
 includeFile("custom_content/som/mustafarian_salvage_leader.lua")
 includeFile("custom_content/som/naboo_historian.lua")
 includeFile("custom_content/som/npc_ithes_olok.lua")
