@@ -81,6 +81,18 @@ Vector<WorldCoordinates>* PathFinderManager::findPath(const WorldCoordinates& po
 	return nullptr;
 }
 
+bool PathFinderManager::isUncrossedDoorway(const WorldCoordinates& point, SceneObject* object) {
+	ManagedReference<SceneObject*> parent = object->getParent().get();
+
+	if (parent == nullptr || !parent->isCellObject() || point.getCell() == nullptr || point.getCell() == parent.get())
+		return false;
+
+	const float dx = point.getPoint().getX() - object->getPositionX();
+	const float dy = point.getPoint().getY() - object->getPositionY();
+
+	return dx * dx + dy * dy < 0.01f * 0.01f;
+}
+
 void PathFinderManager::filterPastPoints(Vector<WorldCoordinates>* path, SceneObject* object) {
 	Vector3 thisWorldPosition = object->getWorldPosition();
 	Vector3 thiswP = thisWorldPosition;
@@ -139,7 +151,7 @@ void PathFinderManager::filterPastPoints(Vector<WorldCoordinates>* path, SceneOb
 			Segment sgm(start, end);
 			Vector3 closestP = sgm.getClosestPointTo(thiswP);
 
-			if (closestP.distanceTo(thiswP) <= FLT_EPSILON) {
+			if (closestP.distanceTo(thiswP) <= FLT_EPSILON && !isUncrossedDoorway(coord1, object)) {
 				for (int j = i - 1; j > 0; --j) {
 					WorldCoordinates point3 = path->get(j);
 
@@ -1068,10 +1080,63 @@ Vector<WorldCoordinates>* PathFinderManager::findPathFromCellToDifferentCell(con
 		return nullptr;
 	}
 
+	// Junction waypoints can sit well off the direct line (towards a side door, say). Drop any that a straight
+	// walk across the same room's floor can pass.
+	auto isClearLine = [this](const Vector3& from, const Vector3& to, const FloorMesh* floor) -> bool {
+		Vector<const Triangle*>* triangles = nullptr;
+
+		if (getFloorPath(from, to, floor, triangles) == -1)
+			return true;
+
+		if (triangles == nullptr)
+			return false;
+
+		// Same coordinate order as addTriangleNodeEdges; the funnel only adds points where it has to turn
+		const Vector3 start(from.getX(), from.getZ(), from.getY());
+		const Vector3 goal(to.getX(), to.getZ(), to.getY());
+		Vector<Vector3>* funnelPath = Funnel::funnel(start, goal, triangles);
+		const Segment line(start, goal);
+		bool clear = true;
+
+		for (int i = 1; i < funnelPath->size() - 1 && clear; ++i) {
+			const Vector3 point = funnelPath->get(i);
+			clear = line.getClosestPointTo(point).distanceTo(point) <= 0.25f;
+		}
+
+		delete funnelPath;
+		delete triangles;
+
+		return clear;
+	};
+
+	for (int i = 1; i < nodes->size() - 1;) {
+		const PathNode* node = nodes->get(i);
+		const PathNode* next = nodes->get(i + 1);
+		const FloorMesh* floor = node->getPathGraph()->getFloorMesh();
+		const int cellID = floor->getCellID();
+
+		// The walk to the first node starts from where we are, not from the node nearest to it
+		const bool previousInCell = i == 1 ? cellID == ourCellIndex
+				: nodes->get(i - 1)->getPathGraph()->getFloorMesh()->getCellID() == cellID;
+		const Vector3 previous = i == 1 ? pointA.getPoint() : nodes->get(i - 1)->getPosition();
+
+		if (node->getType() == PathNode::CellWaypoint && previousInCell
+				&& next->getPathGraph()->getFloorMesh()->getCellID() == cellID
+				&& isClearLine(previous, next->getPosition(), floor)) {
+			nodes->remove(i);
+		} else {
+			++i;
+		}
+	}
+
 	// path from our position to path node
 	Vector<const Triangle*>* trianglePath = nullptr;
 
 	int res = getFloorPath(pointA.getPoint(), nodes->get(1)->getPosition(), floorMesh1, trianglePath);
+
+	// The next node is reachable across our own floor (same triangle, or a triangle path to it)
+	const bool directToNextNode = nodes->get(1)->getPathGraph()->getFloorMesh()->getCellID() == ourCellIndex
+			&& (res == -1 || trianglePath != nullptr);
 
 	if (res != -1 && trianglePath != nullptr) {
 		addTriangleNodeEdges(pointA.getPoint(), nodes->get(1)->getPosition(), trianglePath, path, ourCell);
@@ -1082,10 +1147,10 @@ Vector<WorldCoordinates>* PathFinderManager::findPathFromCellToDifferentCell(con
 		trianglePath = nullptr;
 	}
 
-	// Source Cell Node, add as starting point of path
-	WorldCoordinates sourceCellNode(source->getPosition(), ourCell);
-
-	path->add(sourceCellNode);
+	// Going through the source node after heading for the next one would double back to the start
+	if (!directToNextNode) {
+		path->add(WorldCoordinates(source->getPosition(), ourCell));
+	}
 
 	bool rootIsPob = rootParent1->isPobShip();
 
@@ -1105,7 +1170,11 @@ Vector<WorldCoordinates>* PathFinderManager::findPathFromCellToDifferentCell(con
 			info(true) << "Removing node with cellIndex = 0";
 #endif
 		} else {
-			CellObject* pathCell = rootParent1->getCell(cellIndex);
+			// BuildingObject::getCell takes an unsigned index, so it does not override TangibleObject::getCell(int),
+			// which returns nullptr. Cast first or every intermediate node in a building is dropped.
+			BuildingObject* rootBuilding = cast<BuildingObject*>(rootParent1.get());
+			CellObject* pathCell = rootBuilding != nullptr ? rootBuilding->getCell(static_cast<uint32>(cellIndex))
+					: rootParent1->getCell(cellIndex);
 
 			if (pathCell == nullptr) {
 				continue;

@@ -134,6 +134,7 @@ Luna<LuaAiAgent>::RegType LuaAiAgent::Register[] = {
 		{ "addObjectFlag", &LuaAiAgent::addObjectFlag },
 		{ "removeObjectFlag", &LuaAiAgent::removeObjectFlag },
 		{ "setAIDebug", &LuaAiAgent::setAIDebug },
+		{ "setRunning", &LuaAiAgent::setRunning },
 		{ "storePet", &LuaAiAgent::storePet },
 		{ "setEventArea", &LuaAiAgent::setEventArea },
 		{ "setHamRegenDisabled", &LuaAiAgent::setHamRegenDisabled },
@@ -1048,6 +1049,16 @@ int LuaAiAgent::setAIDebug(lua_State* L) {
 
 	Locker locker(realObject);
 	realObject->setAIDebug(true);
+
+	return 0;
+}
+
+// Chooses walk or run for scripted moves; behaviour trees that set moveMode themselves override it
+int LuaAiAgent::setRunning(lua_State* L) {
+	bool running = lua_toboolean(L, -1);
+
+	Locker locker(realObject);
+	realObject->writeBlackboard("moveMode", static_cast<uint32>(running ? bt::DataVal::RUN : bt::DataVal::WALK));
 
 	return 0;
 }

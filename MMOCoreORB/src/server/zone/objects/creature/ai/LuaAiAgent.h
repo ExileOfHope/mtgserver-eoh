@@ -128,6 +128,7 @@ namespace ai {
 		int addObjectFlag(lua_State* L);
 		int removeObjectFlag(lua_State* L);
 		int setAIDebug(lua_State* L);
+		int setRunning(lua_State* L);
 		int storePet(lua_State* L);
 		int setEventArea(lua_State* L);
 		int setHamRegenDisabled(lua_State* L);

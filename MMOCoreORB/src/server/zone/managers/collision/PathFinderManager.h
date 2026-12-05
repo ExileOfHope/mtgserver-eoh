@@ -55,6 +55,9 @@ public:
 
 	Vector<WorldCoordinates>* findPath(const WorldCoordinates& pointA, const WorldCoordinates& pointB, Zone* zone);
 
+	// True for another cell's point at the object's position: the doorway it has reached but not yet stepped through
+	static bool isUncrossedDoorway(const WorldCoordinates& point, SceneObject* object);
+
 	void filterPastPoints(Vector<WorldCoordinates>* path, SceneObject* object);
 
 	static Vector3 transformToModelSpace(const Vector3& point, SceneObject* building);

@@ -2739,7 +2739,9 @@ bool AiAgentImplementation::findNextPosition(float maxDistance, bool walk) {
 
 	nextMovementPosition = path->get(1);
 
-	if (nextMovementPosition.getX() == currentPosition.getX() && nextMovementPosition.getY() == currentPosition.getY()) {
+	// A point where we already stand is done with, unless it is the next cell's side of a doorway: stepping to it changes cell
+	if (nextMovementPosition.getX() == currentPosition.getX() && nextMovementPosition.getY() == currentPosition.getY()
+			&& !pathFinder->isUncrossedDoorway(nextMovementPosition, asAiAgent())) {
 		path->remove(1);
 
 		if (path->size() >= 2) {
@@ -2756,7 +2758,12 @@ bool AiAgentImplementation::findNextPosition(float maxDistance, bool walk) {
 	uint64 currentParentID = currentParent != nullptr ? currentParent->getObjectID() : 0;
 	uint64 nextParentID = nextMovementCell != nullptr ? nextMovementCell->getObjectID() : 0;
 
-	if (currentParentID != nextParentID && nextParentID > 0) {
+	// Cells of one building share its coordinate space, so a distant point in the next cell can be walked towards
+	// from this one. Without this the agent covers the whole distance in a single step.
+	const bool betweenCells = currentParentID != 0 && nextParentID != 0 && currentParentID != nextParentID
+			&& currentParent->getParent().get() == nextMovementCell->getParent().get();
+
+	if (currentParentID != nextParentID && nextParentID > 0 && !betweenCells) {
 		currentPosition = PathFinderManager::transformToModelSpace(currentPosition, nextMovementCell->getParent().get());
 	}
 
@@ -2811,7 +2818,7 @@ bool AiAgentImplementation::findNextPosition(float maxDistance, bool walk) {
 #endif
 	Vector3 newPosition;
 
-	if (nextMovementDistance > maxDist && currentParentID == nextParentID) {
+	if (nextMovementDistance > maxDist && (currentParentID == nextParentID || betweenCells)) {
 		// nextMovementPosition is further then the maxDist and both points are in the same parent or in the zone
 		// Calculate the distance we can go and set the new nextMovementPosition
 		float dx = nextMovementPosition.getX() - currentPosition.getX();
@@ -2819,6 +2826,14 @@ bool AiAgentImplementation::findNextPosition(float maxDistance, bool walk) {
 
 		newPosition.setX(currentPosition.getX() + (maxDist * (dx / nextMovementDistance)));
 		newPosition.setY(currentPosition.getY() + (maxDist * (dy / nextMovementDistance)));
+
+		if (betweenCells) {
+			// Stay in this cell until the last step, climbing in proportion on the way
+			nextMovementCell = currentParent.castTo<CellObject*>();
+			nextMovementPosition.setCell(nextMovementCell);
+			nextMovementPosition.setZ(currentPosition.getZ()
+					+ (nextMovementPosition.getZ() - currentPosition.getZ()) * (maxDist / nextMovementDistance));
+		}
 	} else {
 		newPosition.setX(nextMovementPosition.getX());
 		newPosition.setY(nextMovementPosition.getY());
@@ -2912,7 +2927,8 @@ bool AiAgentImplementation::findNextPosition(float maxDistance, bool walk) {
 
 	float error = fabs(directionAngle - direction.getRadians());
 
-	if (error >= 0.05) {
+	// The step through a doorway has no length, so no heading of its own
+	if (error >= 0.05 && dx * dx + dy * dy > 0.01f * 0.01f) {
 		setDirection(directionAngle);
 	}
 
