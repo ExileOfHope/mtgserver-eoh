@@ -7,3 +7,13 @@ compile_commands.json
 /build/
 MMOCoreORB/Testing/
 .vscode/
+
+# Local AI agent controls, specs and plans: kept outside the repo or untracked
+CLAUDE.md
+claude.md
+CLAUDE.local.md
+AGENTS.md
+.claude/
+.mcp.json
+.superpowers/
+docs/superpowers/
