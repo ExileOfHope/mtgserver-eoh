@@ -36,6 +36,8 @@ public:
 
 	void updateCityTreasury();
 	void updateCityTreasuryToDouble();
+	void recentreMustafar();
+	bool shiftCoordinates(ObjectDatabase* database, uint64 objectID, ObjectInputStream* objectData, float dx, float dy);
 	int run();
 
 };

@@ -344,24 +344,26 @@ mustafar = {
 	gcwEnabled = 0,
 
 	planetTravelPoints = {
-		{name = "Mensix Mining Facility", x = -2470.5, z = 230.403, y = 1622.08, interplanetaryTravelAllowed = 1, incomingTravelAllowed = 1, landingRange = 3}
+		{name = "Mensix Mining Facility", x = 409.5, z = 230.403, y = -1353.92, interplanetaryTravelAllowed = 1, incomingTravelAllowed = 1, landingRange = 3}
 	},
 
 	-- exp_must_mustafar_found: NGE grants it on entering the Mensix Mining Facility (mining_facility/obi_wan_prelude_quest_grant.java).
 	badgeAreas = {
-		{"badge_mensix_mining_facility", -2470.5, 1622.08, 0, 30, 150},
+		{"badge_mensix_mining_facility", 409.5, -1353.92, 0, 30, 150},
+	},
+
+	-- Mensix starport objects: NGE starport.tab WORLD_DELTA rows for must_new_mining_facility.iff (snapshot 700002222, yaw 0),
+	-- placed at building position minus delta as in NGE library/travel.java. Yaw 180 / -90 / 90 degrees about Y.
+	planetObjects = {
+		{templateFile = "object/tangible/terminal/terminal_travel.iff", ox = 0, oy = 1, oz = 0, ow = 0, x = 399.5, z = 230.103, y = -1338.92, parentid = 0},
+		{templateFile = "object/tangible/travel/ticket_collector/ticket_collector.iff", ox = 0, oy = -0.707107, oz = 0, ow = 0.707107, x = 414.5, z = 230.103, y = -1360.92, parentid = 0},
+		{templateFile = "object/creature/npc/theme_park/player_transport.iff", ox = 0, oy = 0.707107, oz = 0, ow = 0.707107, x = 404.5, z = 231.403, y = -1368.92, parentid = 0},
 	},
 
 	--[[
-	badgeAreas = {
-	},
-
 	navAreas = {
 	},
-
-	planetObjects = {
-		--{templateFile = "object/tangible/terminal/terminal_character_builder.iff", ox = 0, oy = 0.715602, oz = 0, ow = -0.698509, x = 4824.53, z = 4.17, y = -4704.9, parentid = 0},
-	}]]
+	]]
 }
 
 naboo = {

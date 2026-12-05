@@ -17,7 +17,7 @@ mustafar_regions = {
 	-- Named Regions, POIs and Decor
 
 	-- Cities
-	{"@mustafar:mensix", -2470.5, 1622.08, {CIRCLE, 400}, CITY + NOSPAWNAREA},
+	{"@mustafar:mensix", 409.5, -1353.92, {CIRCLE, 400}, CITY + NOSPAWNAREA},
 
 	--Spawns
 }

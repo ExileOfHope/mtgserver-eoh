@@ -50,11 +50,11 @@ MustafarInstances = ScreenPlay:new {
 
 	-- door: existing buildout launcher object. exit: NGE instance_datatable exit point (x, y); height comes from the terrain.
 	launchers = {
-		uplink_cave = { doorId = 700001283, door = { -3591.53, 3489.44 }, exit = { -3601, 3486 }, options = { "uplink_cave" } },
-		obiwan_crystal_cave = { doorId = 700002110, door = { -2693.52, 6075.59 }, exit = { -2696, 6077 }, options = { "obiwan_crystal_cave" } },
-		droid_factory = { doorId = 700002913, door = { 532.71, 1977.03 }, exit = { 515, 1991 }, options = { "decrepit_droid_factory", "working_droid_factory" } },
-		old_republic_facility = { doorId = 700000159, door = { -775.93, 6088.28 }, exit = { -768, 6078 }, options = { "old_republic_facility" } },
-		sher_kar_cave = { doorId = 700000141, door = { -2077.07, 4276.08 }, exit = { -2017, 4197 }, options = { "sher_kar_cave" } },
+		uplink_cave = { doorId = 700001283, door = { -711.53, 513.44 }, exit = { -721, 510 }, options = { "uplink_cave" } },
+		obiwan_crystal_cave = { doorId = 700002110, door = { 186.48, 3099.59 }, exit = { 184, 3101 }, options = { "obiwan_crystal_cave" } },
+		droid_factory = { doorId = 700002913, door = { 3412.71, -998.97 }, exit = { 3395, -985 }, options = { "decrepit_droid_factory", "working_droid_factory" } },
+		old_republic_facility = { doorId = 700000159, door = { 2104.07, 3112.28 }, exit = { 2112, 3102 }, options = { "old_republic_facility" } },
+		sher_kar_cave = { doorId = 700000141, door = { 802.93, 1300.08 }, exit = { 863, 1221 }, options = { "sher_kar_cave" } },
 	},
 
 	-- NGE Mustafar badge indices (added to badge_map by build_sherkar_badge.py); use PlayerObject(pGhost):awardBadge(index).

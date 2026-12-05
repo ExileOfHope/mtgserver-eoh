@@ -55,6 +55,10 @@ int ObjectVersionUpdateManager::run() {
 		updateTangibleObjectsVersion6(); // Use Counts, Ability List, and PVP Ratings
 		version++;
 		/* no break */
+	case INITIAL_DATABASE_VERSION+6:
+		recentreMustafar();
+		version++;
+		/* no break */
 	};
 
 	if(version != originalVersion) {
@@ -730,4 +734,168 @@ void ObjectVersionUpdateManager::updateCityTreasuryToDouble(){
 		e.printStackTrace();
 	}
 
+}
+
+bool ObjectVersionUpdateManager::shiftCoordinates(ObjectDatabase* database, uint64 objectID, ObjectInputStream* objectData, float dx, float dy) {
+	Coordinate coordinates;
+
+	if (!Serializable::getVariable<Coordinate>(STRING_HASHCODE("TreeEntry.coordinates"), &coordinates, objectData))
+		return false;
+
+	Coordinate shifted;
+	shifted.initializePosition(coordinates.getPreviousPositionX() + dx, coordinates.getPreviousPositionZ(), coordinates.getPreviousPositionY() + dy);
+	shifted.setPosition(coordinates.getPositionX() + dx, coordinates.getPositionZ(), coordinates.getPositionY() + dy);
+
+	ObjectOutputStream newCoordinates;
+	shifted.toBinaryStream(&newCoordinates);
+
+	ObjectOutputStream* newData = changeVariableData(STRING_HASHCODE("TreeEntry.coordinates"), objectData, &newCoordinates);
+
+	if (newData == nullptr)
+		return false;
+
+	newData->reset();
+	// putData queues the stream itself until the local transaction commits, so it must stay alive.
+	database->putData(objectID, newData, nullptr);
+
+	return true;
+}
+
+// Mustafar's terrain was re-centred on the world origin so the Pre-CU client's planetary map lines up
+// (Pre-CU Balance/Mustafar/build_mustafar_recentred_terrain.py). Every outdoor world position moves by
+// (x + 2880, y - 2976). Snapshot objects are deleted so they reload from the shifted snapshot, Mustafar
+// nav areas are rebuilt, and persisted world objects, logged-out characters and waypoints are shifted.
+void ObjectVersionUpdateManager::recentreMustafar() {
+	const float dx = 2880.f;
+	const float dy = -2976.f;
+	const uint64 firstSnapshotID = 700000000;
+	const uint64 lastSnapshotID = 700004584;
+	const String zoneName = "mustafar";
+	const uint32 planetCRC = zoneName.hashCode();
+
+	info("Re-centring Mustafar persisted objects on the world origin", true);
+
+	ObjectDatabaseManager* dbManager = ObjectDatabaseManager::instance();
+	ObjectInputStream objectData(2000);
+	uint64 objectID = 0;
+
+	// Snapshot objects: collect the Mustafar range, refuse to delete if any root in it is on another zone.
+	ObjectDatabase* clientObjects = dbManager->loadObjectDatabase("clientobjects", true);
+	Vector<uint64> snapshotIDs;
+	bool foreignRoot = false;
+
+	{
+		ObjectDatabaseIterator iterator(clientObjects);
+
+		while (iterator.getNextKeyAndValue(objectID, &objectData)) {
+			if (objectID >= firstSnapshotID && objectID <= lastSnapshotID) {
+				uint64 parentID = 0;
+				String objectZone;
+
+				Serializable::getVariable<uint64>(STRING_HASHCODE("TreeEntry.parent"), &parentID, &objectData);
+				Serializable::getVariable<String>(STRING_HASHCODE("SceneObject.zone"), &objectZone, &objectData);
+
+				if (parentID == 0 && objectZone != zoneName) {
+					error() << "Snapshot range object " << objectID << " is on zone '" << objectZone << "'";
+					foreignRoot = true;
+				}
+
+				snapshotIDs.add(objectID);
+			}
+
+			objectData.clear();
+		}
+	}
+
+	if (foreignRoot) {
+		error("Mustafar snapshot objects were not deleted because the ID range is shared with another zone");
+	} else {
+		for (int i = 0; i < snapshotIDs.size(); ++i)
+			clientObjects->deleteData(snapshotIDs.get(i), nullptr);
+
+		info(true) << "Deleted " << snapshotIDs.size() << " Mustafar snapshot objects; they reload from the re-centred snapshot";
+	}
+
+	// Nav areas: Mustafar meshes were built for the old terrain position. City meshes rebuild at boot.
+	ObjectDatabase* navAreas = dbManager->loadObjectDatabase("navareas", true, 0xFFFF, false);
+	Vector<uint64> navAreaIDs;
+
+	{
+		ObjectDatabaseIterator iterator(navAreas);
+
+		while (iterator.getNextKeyAndValue(objectID, &objectData)) {
+			String objectZone;
+
+			if (Serializable::getVariable<String>(STRING_HASHCODE("SceneObject.zone"), &objectZone, &objectData) && objectZone == zoneName)
+				navAreaIDs.add(objectID);
+
+			objectData.clear();
+		}
+	}
+
+	for (int i = 0; i < navAreaIDs.size(); ++i)
+		navAreas->deleteData(navAreaIDs.get(i), nullptr);
+
+	info(true) << "Deleted " << navAreaIDs.size() << " Mustafar nav areas";
+
+	// Persisted objects: world roots on Mustafar, logged-out characters saved outdoors on Mustafar, and waypoints.
+	const char* databaseNames[] = { "sceneobjects", "playerstructures", "clientobjects" };
+
+	for (const char* databaseName : databaseNames) {
+		ObjectDatabase* database = dbManager->loadObjectDatabase(databaseName, true);
+		VectorMap<uint64, int> toShift; // object ID -> 0 world root, 1 character, 2 waypoint
+		toShift.setNoDuplicateInsertPlan();
+
+		{
+			ObjectDatabaseIterator iterator(database);
+
+			while (iterator.getNextKeyAndValue(objectID, &objectData)) {
+				uint32 waypointPlanet = 0;
+				String objectZone, savedTerrain;
+				uint64 parentID = 0;
+
+				if (Serializable::getVariable<uint32>(STRING_HASHCODE("WaypointObject.planetCRC"), &waypointPlanet, &objectData)) {
+					if (waypointPlanet == planetCRC)
+						toShift.put(objectID, 2);
+				} else if (Serializable::getVariable<String>(STRING_HASHCODE("PlayerObject.savedTerrainName"), &savedTerrain, &objectData)) {
+					uint64 savedParentID = 0;
+					Serializable::getVariable<uint64>(STRING_HASHCODE("PlayerObject.savedParentID"), &savedParentID, &objectData);
+
+					// The character is the PlayerObject's parent; indoor positions are cell-relative.
+					if (savedTerrain == zoneName && savedParentID == 0 && Serializable::getVariable<uint64>(STRING_HASHCODE("TreeEntry.parent"), &parentID, &objectData) && parentID != 0)
+						toShift.put(parentID, 1);
+				} else if (Serializable::getVariable<String>(STRING_HASHCODE("SceneObject.zone"), &objectZone, &objectData) && objectZone == zoneName) {
+					String className;
+					Serializable::getVariable<String>(STRING_HASHCODE("_className"), &className, &objectData);
+					Serializable::getVariable<uint64>(STRING_HASHCODE("TreeEntry.parent"), &parentID, &objectData);
+
+					// Characters are handled through their PlayerObject, which knows whether they were indoors.
+					if (parentID == 0 && className != "CreatureObject" && !(objectID >= firstSnapshotID && objectID <= lastSnapshotID))
+						toShift.put(objectID, 0);
+				}
+
+				objectData.clear();
+			}
+		}
+
+		int counts[3] = { 0, 0, 0 };
+
+		for (int i = 0; i < toShift.size(); ++i) {
+			uint64 id = toShift.elementAt(i).getKey();
+
+			// Characters live in sceneobjects even when their PlayerObject is found elsewhere.
+			ObjectDatabase* targetDatabase = toShift.elementAt(i).getValue() == 1 ? dbManager->loadObjectDatabase("sceneobjects", true) : database;
+
+			if (targetDatabase->getData(id, &objectData) == 0 && shiftCoordinates(targetDatabase, id, &objectData, dx, dy))
+				++counts[toShift.elementAt(i).getValue()];
+			else
+				error() << "Could not shift Mustafar object " << id << " in " << databaseName;
+
+			objectData.clear();
+		}
+
+		info(true) << databaseName << ": shifted " << counts[0] << " world objects, " << counts[1] << " characters, " << counts[2] << " waypoints";
+	}
+
+	info("Done re-centring Mustafar", true);
 }

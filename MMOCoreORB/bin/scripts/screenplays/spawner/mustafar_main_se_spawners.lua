@@ -10,18 +10,18 @@ MustafarMainSeSpawners = InterestAreaSpawner:new {
 	forceDespawn = 3,
 
 	spawnerData = {
-		{-2882.89, 103.608, -252.383, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 5}}, loiter = true}, -- field_miner_01
-		{-1567.13, 97.1918, 2698.67, 256.7, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true}, -- nesting_grounds_tulrus_matriarch_01
-		{-1891.28, 110.204, 2646.62, 76.7, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true}, -- nesting_grounds_tulrus_matriarch_02
-		{-1548.72, 110.331, 2781.07, -85.8, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true}, -- nesting_grounds_tulrus_matriarch_03
-		{-2406.45, 99.7973, 1609.97, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 7}}, loiter = true}, -- mining_droids_1
-		{-2820.68, 99.7973, 1199.3, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 7}}, loiter = true}, -- mining_droids_2
-		{-3106.77, 99.7973, 1170.01, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 4}}, loiter = true}, -- mining_droids_3
-		{-2934.41, 140.4, 1345.21, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true}, -- mustafar_miners_01
-		{-3041.03, 144.908, 1322.68, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true}, -- mustafar_miners_02
-		{-3138.53, 145.164, 1327.69, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true}, -- mustafar_miners_03
-		{-2961.45, 99.8088, 995.56, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 6}}, loiter = true}, -- mustafar_mining_droids_04
-		{-2496.91, 99.8088, 1441.68, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 5}}, loiter = true}, -- mustafar_mining_droids_05
+		{-2.891, 103.608, -3228.38, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 5}}, loiter = true}, -- field_miner_01
+		{1312.87, 97.1918, -277.33, 256.7, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true}, -- nesting_grounds_tulrus_matriarch_01
+		{988.72, 110.204, -329.38, 76.7, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true}, -- nesting_grounds_tulrus_matriarch_02
+		{1331.28, 110.331, -194.93, -85.8, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true}, -- nesting_grounds_tulrus_matriarch_03
+		{473.55, 99.7973, -1366.03, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 7}}, loiter = true}, -- mining_droids_1
+		{59.32, 99.7973, -1776.7, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 7}}, loiter = true}, -- mining_droids_2
+		{-226.768, 99.7973, -1805.99, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 4}}, loiter = true}, -- mining_droids_3
+		{-54.411, 140.4, -1630.79, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true}, -- mustafar_miners_01
+		{-161.035, 144.908, -1653.32, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true}, -- mustafar_miners_02
+		{-258.531, 145.164, -1648.31, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true}, -- mustafar_miners_03
+		{-81.445, 99.8088, -1980.44, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 6}}, loiter = true}, -- mustafar_mining_droids_04
+		{383.085, 99.8088, -1534.32, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 5}}, loiter = true}, -- mustafar_mining_droids_05
 	},
 
 	spawnGroups = {
@@ -59,37 +59,37 @@ MustafarMainSePatrols = PatrolSpawner:new {
 
 	patrolData = {
 		{ -- elite_tulrus_spawner (mustafar/elite_tulrus)
-			spawn = {-1635, 81.4165, 2832},
+			spawn = {1245, 81.4165, -144},
 			pathType = "cycle",
 			count = 1,
 			respawnMin = 600,
 			respawnMax = 601,
 			mobiles = {"tulrus_magma_drenched", "tremor_foot"},
 			points = {
-				{-1662.35, 80.3697, 2844.04},
-				{-1710.08, 78.8531, 2876.3},
-				{-1750.83, 78.9294, 2878.63},
-				{-1711.34, 78.1334, 2837.96},
-				{-1709.25, 78.5544, 2806.22},
-				{-1744.15, 79.2157, 2743.97},
-				{-1723.66, 78.3981, 2718.21},
-				{-1677.05, 79.2157, 2760.45},
-				{-1657.64, 79.752, 2796.18},
+				{1217.65, 80.3697, -131.96},
+				{1169.92, 78.8531, -99.698},
+				{1129.17, 78.9294, -97.3691},
+				{1168.66, 78.1334, -138.04},
+				{1170.75, 78.5544, -169.78},
+				{1135.85, 79.2157, -232.03},
+				{1156.34, 78.3981, -257.79},
+				{1202.95, 79.2157, -215.55},
+				{1222.36, 79.752, -179.82},
 			},
 		},
 		{ -- elite_cww8a_spawner (mustafar/elite_cww8a)
-			spawn = {559.3, 58.0784, 2044.36},
+			spawn = {3439.3, 58.0784, -931.64},
 			pathType = "oscillate",
 			count = 1,
 			respawnMin = 600,
 			respawnMax = 601,
 			mobiles = {"cww8a_eradicator"},
 			points = {
-				{486.09, 58.0766, 2039.98},
-				{459.13, 54.464, 2076.26},
-				{441.56, 52.3488, 2103.67},
-				{395.73, 49.0327, 2128.16},
-				{350.95, 46.2107, 2143.89},
+				{3366.09, 58.0766, -936.02},
+				{3339.13, 54.464, -899.74},
+				{3321.56, 52.3488, -872.33},
+				{3275.73, 49.0327, -847.84},
+				{3230.95, 46.2107, -832.11},
 			},
 		},
 	},
