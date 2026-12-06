@@ -6,9 +6,7 @@ object_tangible_wearables_robe_mustafar_robes_of_the_storm_caller = object_tangi
 	skillMods = {
 		{"jedi_force_power_max", 250},
 		{"jedi_force_power_regen", 10},
-		{"onehandlightsaber_accuracy", 2},
-		{"twohandlightsaber_accuracy", 2},
-		{"polearmlightsaber_accuracy", 2}
+		{"melee_accuracy", 2}
 	},
 
 	equipHealthBonus = 400,

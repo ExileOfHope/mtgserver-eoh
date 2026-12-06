@@ -1713,9 +1713,7 @@ TEST_F(LuaMobileTest, MustafarNamedRobesAndSandalsTest) {
 		robe.mods.put("jedi_force_power_regen", 10);
 	}
 	robes[0].mods.put("saber_block", 1);
-	robes[1].mods.put("onehandlightsaber_accuracy", 2);
-	robes[1].mods.put("twohandlightsaber_accuracy", 2);
-	robes[1].mods.put("polearmlightsaber_accuracy", 2);
+	robes[1].mods.put("melee_accuracy", 2);
 
 	auto generic = dynamic_cast<SharedTangibleObjectTemplate*>(templateManager->getTemplate(String("object/tangible/wearables/robe/robe_s05.iff").hashCode()));
 	ASSERT_NE(generic, nullptr);
