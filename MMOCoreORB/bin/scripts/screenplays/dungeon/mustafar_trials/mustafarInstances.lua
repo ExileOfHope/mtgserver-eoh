@@ -232,6 +232,14 @@ function MustafarInstances:exitInstance(pPlayer, key)
 	local x, y = self:getLandingPoint(launcher)
 	local z = getWorldFloor(x, y, self.planet)
 
+	-- getWorldFloor can return the roof of the exterior structure over the landing point (the Obi-Wan cave exit put players on
+	-- it), so never land higher than the entrance door, which stands at ground level.
+	local pDoor = getSceneObject(launcher.doorId)
+
+	if (pDoor ~= nil) then
+		z = math.min(z, SceneObject(pDoor):getPositionZ())
+	end
+
 	CreatureObject(pPlayer):sendSystemMessage("Leaving " .. instance.name .. ".")
 	SceneObject(pPlayer):switchZone(self.planet, x, z, y, 0)
 end

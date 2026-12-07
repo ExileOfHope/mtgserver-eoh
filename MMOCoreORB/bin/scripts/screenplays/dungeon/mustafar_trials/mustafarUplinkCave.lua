@@ -8,6 +8,24 @@ MustafarUplinkCave = ScreenPlay:new {
 		{ -8, -2, -1 }, { -82, 0, -5 }, { -99, -3, -45 },
 		{ -101, -2, -73 }, { -102, -3, -26 },
 	},
+	-- Calibrated to the NGE Legends solo footage (2026-12-06): a 19,150-health Bounty Hunter doing about 4,600 damage per
+	-- second cleared two 50,000-health lairs and their drones, losing 15% of its health. Beetle and lair health scale with
+	-- the damage ratio to this server's top builds (about 1,000/4,600), damage taken with the health ratio (2,200/19,150).
+	-- Damage logging for the balance retest (user request, 2026-12-06): every hit with the target and attacker role goes to
+	-- lua.log, plus a summary every 5 s. logMinDamage is 1 because the calibrated beetle hits are 47-145 before the
+	-- player's armour (the Obi-Wan cave's 1,000 threshold would hide all of them). Set damageLog false to switch it off.
+	damageLog = true,
+	logMinDamage = 1,
+	lairHealth = 10900, -- NGE 50,000
+	lairRepairFraction = 0.04, -- NGE 2,000 per 10 s on 50,000
+	foremanDroneExplosion = 0.13, -- NGE 2,500 flat, as a share of the target's maximum Health (2,500/19,150)
+	beetleExplosion = 0.03, -- NGE 500 flat (500/19,150, rounded up)
+	foremanDroneHeal = 0.084, -- NGE 10,000 of the foreman's 119,000 Health
+	-- Beetle swarms (lair bugs and path soldiers). Switched off on 2026-12-06 while the relay droid's patrol was brought
+	-- up on its own, and back on for the calibrated retest the same day. Set false to run the droid patrol alone; the
+	-- foreman encounter spawns its own drones either way.
+	beetlesEnabled = true,
+	droidRegenFraction = 0.036, -- per second out of combat; NGE 352/9,693
 	lairs = {
 		{ -100, -6, 37 }, { -71, -1, -1 },
 		{ -36, -3, -27 }, { -93, -3, -44 },
@@ -35,9 +53,83 @@ function MustafarUplinkCave:start()
 	createObserver(ENTEREDBUILDING, "MustafarUplinkCave", "onEnter", pBuilding)
 end
 
+-- Watch an object's damage for the balance log. A flag per object stops duplicate observers when a player re-enters.
+function MustafarUplinkCave:watch(pObject, role)
+	if (not self.damageLog or pObject == nil) then return end
+	local id = SceneObject(pObject):getObjectID()
+	if (readStringData(id .. ":uplinkLogRole") == "") then
+		createObserver(DAMAGERECEIVED, "MustafarUplinkCave", "onDamageLogged", pObject)
+	end
+	writeStringData(id .. ":uplinkLogRole", role)
+end
+
+function MustafarUplinkCave:onDamageLogged(pObject, pAttacker, damage)
+	if (not self.damageLog or pObject == nil or damage == nil or damage < self.logMinDamage) then
+		return 0
+	end
+	local id = SceneObject(pObject):getObjectID()
+	local target = readStringData(id .. ":uplinkLogRole")
+	local attacker = "unknown"
+	if (pAttacker ~= nil) then
+		attacker = readStringData(SceneObject(pAttacker):getObjectID() .. ":uplinkLogRole")
+		if (attacker == "") then attacker = "other" end
+	end
+	if (target == "player") then
+		writeData(self:key("logIn"), readData(self:key("logIn")) + damage)
+		writeData(self:key("logInHits"), readData(self:key("logInHits")) + 1)
+	else
+		writeData(self:key("logOut"), readData(self:key("logOut")) + damage)
+		writeData(self:key("logOutHits"), readData(self:key("logOutHits")) + 1)
+	end
+	printLuaError("MustafarUplinkCave: hit " .. attacker .. " -> " .. target .. " " .. math.floor(damage))
+	return 0
+end
+
+-- Every 5 s while there is traffic: damage out and in, the first player's Health, and the beetles still alive.
+function MustafarUplinkCave:logSummary(now)
+	if (not self.damageLog or now < readData(self:key("logAt"))) then return end
+	writeData(self:key("logAt"), now + 5000)
+	local out, into = readData(self:key("logOut")), readData(self:key("logIn"))
+	local outHits, inHits = readData(self:key("logOutHits")), readData(self:key("logInHits"))
+	writeData(self:key("logOut"), 0)
+	writeData(self:key("logIn"), 0)
+	writeData(self:key("logOutHits"), 0)
+	writeData(self:key("logInHits"), 0)
+	if (out == 0 and into == 0) then return end
+	local alive = { bug = 0, soldier = 0, lair = 0 }
+	for index = 1, #self.lairs do
+		if (getSceneObject(readData(self:key("lair" .. index))) ~= nil) then alive.lair = alive.lair + 1 end
+		for slot = 1, 8 do
+			if (getSceneObject(readData(self:key(self:poolKey("bug", index, slot)))) ~= nil) then alive.bug = alive.bug + 1 end
+		end
+		for slot = 1, 3 do
+			if (getSceneObject(readData(self:key(self:poolKey("soldier", index, slot)))) ~= nil) then alive.soldier = alive.soldier + 1 end
+		end
+	end
+	local health, maxHealth = 0, 0
+	local pCell = getSceneObject(self.cellId)
+	if (pCell ~= nil) then
+		for i = 0, SceneObject(pCell):getContainerObjectsSize() - 1 do
+			local pTarget = SceneObject(pCell):getContainerObject(i)
+			if (pTarget ~= nil and SceneObject(pTarget):isPlayerCreature()) then
+				health, maxHealth = CreatureObject(pTarget):getHAM(0), CreatureObject(pTarget):getMaxHAM(0)
+				break
+			end
+		end
+	end
+	printLuaError("MustafarUplinkCave fight: t=" .. math.floor((now - readData(self:key("startedAt"))) / 1000)
+		.. "s out " .. math.floor(out) .. " (" .. outHits .. " hits, " .. math.floor(out / 5) .. "/s) in " .. math.floor(into)
+		.. " (" .. inHits .. " hits, " .. math.floor(into / 5) .. "/s) player Health " .. health .. "/" .. maxHealth
+		.. " alive: bugs " .. alive.bug .. " soldiers " .. alive.soldier .. " lairs " .. alive.lair)
+end
+
 function MustafarUplinkCave:onEnter(pBuilding, pPlayer)
-	if (pBuilding ~= nil and pPlayer ~= nil and SceneObject(pPlayer):isPlayerCreature()) then
-		createEvent(1, "MustafarUplinkCave", "begin", pBuilding, "")
+	if (pPlayer ~= nil and SceneObject(pPlayer):isPlayerCreature()) then
+		self:watch(pPlayer, "player")
+	end
+	if (pBuilding ~= nil and pPlayer ~= nil and SceneObject(pPlayer):isPlayerCreature()
+		and readData(self:key("phase")) == 0) then
+		self:begin(pBuilding)
 	end
 	return 0
 end
@@ -52,6 +144,7 @@ function MustafarUplinkCave:forget(id)
 	local key = self:key("objects")
 	writeStringData(key, (string.gsub(readStringData(key), "%f[%d]" .. id .. ",", "")))
 	deleteStringData(id .. ":uplinkRole")
+	deleteStringData(id .. ":uplinkLogRole")
 	deleteData(id .. ":uplinkEpoch")
 	deleteData(id .. ":uplinkIndex")
 	deleteData(id .. ":uplinkSlot")
@@ -68,6 +161,7 @@ function MustafarUplinkCave:reset(pBuilding)
 	for id in string.gmatch(readStringData(self:key("objects")), "%d+") do
 		local pObject = getSceneObject(tonumber(id))
 		deleteStringData(id .. ":uplinkRole")
+		deleteStringData(id .. ":uplinkLogRole")
 		deleteData(id .. ":uplinkEpoch")
 		deleteData(id .. ":uplinkIndex")
 		deleteData(id .. ":uplinkSlot")
@@ -131,17 +225,42 @@ function MustafarUplinkCave:begin(pBuilding)
 		writeData(self:key("lair" .. index), id)
 		writeData(id .. ":uplinkIndex", index)
 		writeData(id .. ":uplinkEpoch", readData(self:key("epoch")))
-		TangibleObject(pLair):setMaxCondition(50000)
+		TangibleObject(pLair):setMaxCondition(self.lairHealth)
+		-- Core3 lairs (CreatureManager::spawnLair) clear the template options (the client shows INVULNERABLE objects as
+		-- not attackable) and set ATTACKABLE; the lair was reported as attackable only by command, with no target or health bar.
+		if (index == 1) then
+			printLuaError("MustafarUplinkCave: lair template options bitmask was " .. TangibleObject(pLair):getOptionsBitmask())
+		end
+		TangibleObject(pLair):setOptionsBitmask(0)
 		TangibleObject(pLair):setPvpStatusBitmask(ATTACKABLE)
+		createEvent(2000, "MustafarUplinkCave", "refreshLair", pBuilding, id .. "|" .. readData(self:key("epoch")))
+		-- Testing diagnostics (2026-12-06): confirm the flag stuck, since players report the lairs cannot be targeted.
+		local mask = TangibleObject(pLair):getPvpStatusBitmask()
+		if (mask % (2 * ATTACKABLE) < ATTACKABLE) then
+			printLuaError("MustafarUplinkCave: lair " .. index .. " is not ATTACKABLE after setting it (mask " .. mask .. ")")
+		end
 		createObserver(OBJECTDISABLED, "MustafarUplinkCave", "onLairDisabled", pLair)
+		self:watch(pLair, "lair")
 		for slot = 1, 8 do
 			writeData(self:key("bugReady" .. index .. ":" .. slot), now + (5 + (slot - 1) * 20) * 1000)
 		end
 	end
 	writeData(self:key("phase"), 1)
+	writeData(self:key("startedAt"), now)
+	writeData(self:key("logAt"), now + 5000)
 	writeData(self:key("droidReady"), now + 25000)
 	writeData(self:key("repairAt"), now + 10000)
 	createEvent(1000, "MustafarUplinkCave", "tick", pBuilding, tostring(readData(self:key("epoch"))))
+end
+
+-- Re-send the lair's status once players around it have it in their close objects (the first broadcast can miss them).
+function MustafarUplinkCave:refreshLair(pBuilding, args)
+	local id, epoch = string.match(args, "^(%d+)|(%d+)$")
+	local pLair = getSceneObject(tonumber(id))
+	if (pLair ~= nil and tonumber(epoch) == readData(self:key("epoch"))) then
+		TangibleObject(pLair):setOptionsBitmask(0)
+		TangibleObject(pLair):setPvpStatusBitmask(ATTACKABLE)
+	end
 end
 
 function MustafarUplinkCave:onLairDisabled(pLair)
@@ -154,6 +273,9 @@ function MustafarUplinkCave:onLairDisabled(pLair)
 	local pBuilding = getSceneObject(self.buildingId)
 	if (index > 0 and pBuilding ~= nil) then
 		writeStringData(id .. ":uplinkDisabled", "1")
+		if (self.damageLog) then
+			printLuaError("MustafarUplinkCave: lair " .. index .. " disabled at t=" .. math.floor((getTimestampMilli() - readData(self:key("startedAt"))) / 1000) .. "s")
+		end
 		createEvent(1, "MustafarUplinkCave", "destroyLair", pBuilding, index .. "|" .. id .. "|" .. epoch)
 	end
 	return 1
@@ -168,7 +290,8 @@ function MustafarUplinkCave:destroyLair(pBuilding, args)
 	end
 	local pLair = getSceneObject(id)
 	if (pLair ~= nil) then
-		SceneObject(pLair):playEffect("clienteffect/combat_explosion_lair_large.cef", "")
+		-- A ground effect: an effect attached to the lair would vanish with it, as the object is destroyed on the next line.
+		self:playAt(pLair, "clienteffect/combat_explosion_lair_large.cef")
 		SceneObject(pLair):destroyObjectFromWorld()
 	end
 	self:forget(id)
@@ -194,10 +317,11 @@ function MustafarUplinkCave:spawnMobile(role, index, slot, name, pos, now)
 	writeData(id .. ":uplinkSlot", slot)
 	writeData(id .. ":uplinkEpoch", readData(self:key("epoch")))
 	createObserver(OBJECTDESTRUCTION, "MustafarUplinkCave", "onMobileKilled", pMobile)
+	self:watch(pMobile, role)
 	if (role == "droid") then
-		AiAgent(pMobile):addObjectFlag(AI_NOAIAGGRO)
-		AiAgent(pMobile):addObjectFlag(AI_FOLLOW)
-		AiAgent(pMobile):setMovementState(AI_PATROLLING)
+		-- NGE droid_patrol_script: factions.setIgnorePlayer. Players cannot attack the droid; the beetles can.
+		-- NOAIAGGRO is not set: Core3 makes a NOAIAGGRO agent unattackable by other AI, and the beetles must attack it.
+		AiAgent(pMobile):setIgnorePlayer(true)
 	else
 		AiAgent(pMobile):setScriptDamageImmune(true)
 		writeData(id .. ":uplinkVulnerableAt", now + ((role == "bug" or role == "soldier") and 8000 or 4000))
@@ -212,6 +336,9 @@ function MustafarUplinkCave:onMobileKilled(pMobile)
 	local id = SceneObject(pMobile):getObjectID()
 	local role = readStringData(id .. ":uplinkRole")
 	local pBuilding = getSceneObject(self.buildingId)
+	if (self.damageLog and role ~= "") then
+		printLuaError("MustafarUplinkCave: killed " .. role .. " at t=" .. math.floor((getTimestampMilli() - readData(self:key("startedAt"))) / 1000) .. "s")
+	end
 	if (role ~= "" and pBuilding ~= nil) then
 		createEvent(1, "MustafarUplinkCave", "handleDeath", pBuilding,
 			id .. "|" .. readData(id .. ":uplinkEpoch"))
@@ -280,14 +407,24 @@ function MustafarUplinkCave:distanceSquared(pObject, pOther)
 	if (SceneObject(pObject):getParentID() ~= SceneObject(pOther):getParentID()) then
 		return math.huge
 	end
-	local a, b = SceneObject(pObject), SceneObject(pOther)
-	return (a:getPositionX() - b:getPositionX()) ^ 2
-		+ (a:getPositionY() - b:getPositionY()) ^ 2
-		+ (a:getPositionZ() - b:getPositionZ()) ^ 2
+	-- SceneObject() returns one shared wrapper, so the first object's position must be read before wrapping the second.
+	-- The old two-wrapper version always returned 0, which put every explosion, relay check and drone arrival in range
+	-- (2026-12-06 test: drones "arrived" 0 m from the foreman and blasts hit players anywhere in the cave).
+	local x, y, z = SceneObject(pObject):getPositionX(), SceneObject(pObject):getPositionY(), SceneObject(pObject):getPositionZ()
+	local other = SceneObject(pOther)
+	return (x - other:getPositionX()) ^ 2 + (y - other:getPositionY()) ^ 2 + (z - other:getPositionZ()) ^ 2
 end
 
-function MustafarUplinkCave:explode(pMobile, damage)
-	SceneObject(pMobile):playEffect("clienteffect/exp_ap_landmine.cef", "")
+-- Plays an effect at an object's position instead of on the object (NGE playClientEffectLoc), so it survives the object
+-- being destroyed straight after, as every exploding beetle and the lair are.
+function MustafarUplinkCave:playAt(pObject, effect)
+	local x, z, y = SceneObject(pObject):getPositionX(), SceneObject(pObject):getPositionZ(), SceneObject(pObject):getPositionY()
+	playClientEffectLoc(pObject, effect, self.planet, x, z, y, self.cellId)
+end
+
+-- fraction: share of each target's maximum Health lost, so the blast tracks the player's health instead of a flat value.
+function MustafarUplinkCave:explode(pMobile, fraction)
+	self:playAt(pMobile, "clienteffect/exp_ap_landmine.cef")
 	local pCell = getSceneObject(self.cellId)
 	if (pCell == nil) then return end
 	for i = 0, SceneObject(pCell):getContainerObjectsSize() - 1 do
@@ -295,7 +432,12 @@ function MustafarUplinkCave:explode(pMobile, damage)
 		if (pTarget ~= nil and (SceneObject(pTarget):isPlayerCreature()
 			or (SceneObject(pTarget):isAiAgent() and AiAgent(pTarget):isPet()))
 			and not CreatureObject(pTarget):isDead() and self:distanceSquared(pMobile, pTarget) <= 49) then
-			CreatureObject(pTarget):inflictDamage(pMobile, 0, damage, 1)
+			local amount = math.floor(CreatureObject(pTarget):getMaxHAM(0) * fraction)
+			CreatureObject(pTarget):inflictDamage(pMobile, 0, amount, 1)
+			if (self.damageLog) then
+				printLuaError("MustafarUplinkCave: explosion " .. readStringData(SceneObject(pMobile):getObjectID() .. ":uplinkRole")
+					.. " -> " .. (SceneObject(pTarget):isPlayerCreature() and "player" or "pet") .. " " .. amount)
+			end
 		end
 	end
 end
@@ -312,6 +454,14 @@ function MustafarUplinkCave:spawnPool(role, index, slot, pos, now)
 	local pMobile = self:spawnMobile(role, index, slot, name, pos, now)
 	if (pMobile ~= nil) then
 		writeData(self:key(self:poolKey(role, index, slot)), SceneObject(pMobile):getObjectID())
+		if (self.damageLog and role == "foremanDrone") then
+			-- Balance retest: the drones reached the foreman about 1 s after spawning, not after the 53-108 m run.
+			writeData(SceneObject(pMobile):getObjectID() .. ":uplinkSpawnedAt", now)
+			local pForeman = getSceneObject(readData(self:key("foreman")))
+			local distance = pForeman ~= nil and math.floor(math.sqrt(self:distanceSquared(pMobile, pForeman))) or -1
+			printLuaError("MustafarUplinkCave: foremanDrone spawned at (" .. math.floor(pos[1]) .. ", " .. math.floor(pos[3])
+				.. "), " .. distance .. " m from the foreman")
+		end
 	else
 		writeData(self:key(role .. "Ready" .. index .. ":" .. slot), now + 10000)
 	end
@@ -333,7 +483,7 @@ function MustafarUplinkCave:tickPool(role, index, slot, enabled, pos, now)
 				deleteData(id .. ":uplinkExplodeAt")
 				deleteData(id .. ":uplinkTarget")
 			else
-				self:explode(pMobile, role == "foremanDrone" and 2500 or 500)
+				self:explode(pMobile, role == "foremanDrone" and self.foremanDroneExplosion or self.beetleExplosion)
 				if (role == "bug" and target > 0) then
 					local relayID = readData(self:key("relay" .. target))
 					local pRelay = getSceneObject(relayID)
@@ -371,7 +521,11 @@ function MustafarUplinkCave:controlMobile(pMobile, role, now)
 			return
 		end
 		if (self:distanceSquared(pMobile, pForeman) < 49) then
-			CreatureObject(pForeman):healDamage(10000, 0)
+			if (self.damageLog) then
+				printLuaError("MustafarUplinkCave: foremanDrone reached the foreman " .. math.floor((now - readData(id .. ":uplinkSpawnedAt")) / 1000)
+					.. " s after spawning")
+			end
+			CreatureObject(pForeman):healDamage(math.floor(CreatureObject(pForeman):getMaxHAM(0) * self.foremanDroneHeal), 0)
 			AiAgent(pForeman):addTimedSkillModBuff("mustafar_uplink_enrage", "combat_haste", 50, 18)
 			writeData(id .. ":uplinkExplodeAt", now)
 		elseif (now >= readData(id .. ":uplinkMoveAt")) then
@@ -420,6 +574,17 @@ function MustafarUplinkCave:moveDroid(pDroid, now)
 	local index = readData(self:key("pathIndex"))
 	local point = self.path[index]
 	if (point ~= nil) then
+		-- Testing diagnostics (2026-12-06): the relay droid has been reported as not moving.
+		local droid = SceneObject(pDroid)
+		printLuaError("MustafarUplinkCave: droid moving from (" .. droid:getPositionX() .. ", " .. droid:getPositionZ() .. ", "
+			.. droid:getPositionY() .. ") cell " .. droid:getParentID() .. " to path point " .. index .. " ("
+			.. point[1] .. ", " .. point[2] .. ", " .. point[3] .. ")")
+		-- Core3 walks an idle agent back to its home location (the spawn point), so the droid was returning to the
+		-- start of the cave before reaching each waypoint (2026-12-06 test). Make the waypoint its home.
+		local pCell = getSceneObject(self.cellId)
+		if (pCell ~= nil) then
+			AiAgent(pDroid):setHomeLocation(point[1], point[2], point[3], pCell)
+		end
 		AiAgent(pDroid):clearPatrolPoints()
 		AiAgent(pDroid):setNextPosition(point[1], point[2], point[3], self.cellId)
 		writeData(self:key("droidMoveAt"), now + 30000)
@@ -525,11 +690,11 @@ function MustafarUplinkCave:spawnGuard(pBuilding, args)
 		or readData(self:key("phase")) ~= 2 or readData(self:key("guard" .. index)) ~= 0) then
 		return
 	end
-	local offsets = { { -10, -10 }, { -10, 10 }, { 10, -10 }, { 10, 10 } }
-	local offset = offsets[index]
-	if (offset == nil) then return end
-	local pGuard = self:spawnMobile("guard", 0, 0, "som_link_lava_beetle_defender",
-		{ -58 + offset[1], -5, 11 + offset[2] }, getTimestampMilli())
+	-- Floor-height points around the foreman (the floor mesh is 1 to 3 m above the old fixed z of -5)
+	local points = { { -68.6, -4.51, 13.8 }, { -65.7, -4.7, 8.9 }, { -52.3, -4.91, 16.7 }, { -52.3, -4.79, 5.3 } }
+	local point = points[index]
+	if (point == nil) then return end
+	local pGuard = self:spawnMobile("guard", 0, 0, "som_link_lava_beetle_defender", point, getTimestampMilli())
 	if (pGuard ~= nil) then
 		writeData(self:key("guard" .. index), SceneObject(pGuard):getObjectID())
 	else
@@ -574,6 +739,7 @@ function MustafarUplinkCave:tick(pBuilding, epoch)
 		return
 	end
 	local now = getTimestampMilli()
+	self:logSummary(now)
 	if (phase == 1) then
 		local droidID = readData(self:key("droid"))
 		local pDroid = getSceneObject(droidID)
@@ -595,6 +761,11 @@ function MustafarUplinkCave:tick(pBuilding, epoch)
 			and now >= readData(self:key("droidMoveAt"))) then
 			self:moveDroid(pDroid, now)
 		end
+		-- NGE regenerates the droid out of combat (352 of 9,693 Health per second); Core3's own AI regeneration is ~0.3%.
+		if (pDroid ~= nil and not CreatureObject(pDroid):isDead() and not CreatureObject(pDroid):isInCombat()) then
+			local droid = CreatureObject(pDroid)
+			droid:healDamage(math.max(1, math.floor(droid:getMaxHAM(0) * self.droidRegenFraction)), 0)
+		end
 	end
 	for index, pos in ipairs(self.lairs) do
 		local lairID = readData(self:key("lair" .. index))
@@ -605,15 +776,17 @@ function MustafarUplinkCave:tick(pBuilding, epoch)
 			enabled = disabled ~= "1"
 			if (enabled and now >= readData(self:key("repairAt"))) then
 				local tangible = TangibleObject(pLair)
-				tangible:setConditionDamage(math.max(0, tangible:getConditionDamage() - 2000))
+				tangible:setConditionDamage(math.max(0, tangible:getConditionDamage() - math.floor(self.lairHealth * self.lairRepairFraction)))
 			end
 		end
-		for slot = 1, 8 do
-			self:tickPool("bug", index, slot, enabled, pos, now)
-		end
-		for slot = 1, 3 do
-			local point = self.path[getRandomNumber(1, #self.path)]
-			self:tickPool("soldier", index, slot, phase == 1 and readData(self:key("soldierEnabled" .. index)) == 1, point, now)
+		if (self.beetlesEnabled) then
+			for slot = 1, 8 do
+				self:tickPool("bug", index, slot, enabled, pos, now)
+			end
+			for slot = 1, 3 do
+				local point = self.path[getRandomNumber(1, #self.path)]
+				self:tickPool("soldier", index, slot, phase == 1 and readData(self:key("soldierEnabled" .. index)) == 1, point, now)
+			end
 		end
 	end
 	if (now >= readData(self:key("repairAt"))) then
@@ -634,7 +807,7 @@ function MustafarUplinkCave:tick(pBuilding, epoch)
 		if (pGuard ~= nil) then
 			local explodeAt = readData(id .. ":uplinkExplodeAt")
 			if (explodeAt > 0 and now >= explodeAt) then
-				self:explode(pGuard, 500)
+				self:explode(pGuard, self.beetleExplosion)
 				SceneObject(pGuard):destroyObjectFromWorld()
 				self:forget(id)
 				deleteData(self:key("guard" .. index))

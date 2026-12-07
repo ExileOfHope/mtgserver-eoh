@@ -49,6 +49,7 @@ namespace creature {
 		int sendOpenHolocronToPageMessage(lua_State* L);
 		int getTargetID(lua_State* L);
 		int clearCombatState(lua_State* L);
+		int clearDots(lua_State* L);
 		int getHAM(lua_State* L);
 		int getBaseHAM(lua_State* L);
 		int getMaxHAM(lua_State* L);

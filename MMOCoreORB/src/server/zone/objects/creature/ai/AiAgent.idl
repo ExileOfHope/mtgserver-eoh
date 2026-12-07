@@ -156,6 +156,8 @@ class AiAgent extends CreatureObject {
 
 	protected transient boolean hamRegenDisabled;
 	protected transient boolean scriptDamageImmune;
+	// NGE factions.setIgnorePlayer: players and their pets/vehicles cannot attack this agent (other AI still can).
+	protected transient boolean ignorePlayer;
 	protected transient boolean scriptNonlethalDamage;
 
 	protected float coordinateMin;
@@ -268,6 +270,7 @@ class AiAgent extends CreatureObject {
 		tauntable = true;
 		hamRegenDisabled = false;
 		scriptDamageImmune = false;
+		ignorePlayer = false;
 		scriptNonlethalDamage = false;
 
 		loadedOutfit = false;
@@ -1759,6 +1762,15 @@ class AiAgent extends CreatureObject {
 	@preLocked
 	public void setScriptDamageImmune(boolean val) {
 		scriptDamageImmune = val;
+	}
+
+	@preLocked
+	public void setIgnorePlayer(boolean val) {
+		ignorePlayer = val;
+	}
+
+	public boolean isIgnorePlayer() {
+		return ignorePlayer;
 	}
 
 	@preLocked

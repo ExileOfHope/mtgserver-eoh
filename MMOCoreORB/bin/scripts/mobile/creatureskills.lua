@@ -49,6 +49,10 @@ pikemanmaster = { {"polearmactionhit2",""},{"polearmarea2",""},{"polearmhit3",""
 tkamaster = { {"unarmedhit3",""},{"unarmedleghit1",""},{"unarmedbodyhit1",""},{"unarmedheadhit1",""},{"unarmedspinattack2",""},{"unarmedcombo2",""},{"unarmedknockdown2",""},{"unarmeddizzy1",""} }
 
 --npc jedi skills
+--Lord Vartonis (user decision 2026-12-06): NGE jedi_special_9 uses fs_dm_5 about every 6 s and fs_ae_dm_cc_5 about every 11 s; mapped to saber1hhit3 / saber1hflurry.
+--default.lua's RandomSelector makes 2 of 3 attacks default and sends the other third to a uniform pick from this list, so the 11 entries
+--(6 hit, 3 flurry, 2 default) give each attack a 2/11 hit, 1/11 flurry and 8/11 default chance.
+vartonisattacks = { {"saber1hhit3",""},{"saber1hhit3",""},{"saber1hhit3",""},{"saber1hhit3",""},{"saber1hhit3",""},{"saber1hhit3",""},{"saber1hflurry",""},{"saber1hflurry",""},{"saber1hflurry",""},{"defaultattack",""},{"defaultattack",""} }
 lightsabermaster = { {"saber1hheadhit1",""},{"saber1hheadhit2",""},{"saber1hhit3",""},{"saber1hcombohit3",""},{"saber1hflurry",""},{"saber1hflurry2",""},{"saber2hbodyhit2",""},{"saber2hbodyhit3",""},{"saber2hfrenzy",""},{"saber2hhit3",""},{"saber2hphantom",""},{"saber2hsweep3",""},
 				{"saberpolearmdervish",""},{"saberpolearmdervish2",""},{"saberpolearmhit3",""},{"saberpolearmleghit3",""},{"saberpolearmspinattack3",""},{"saberslash1",""},{"saberslash2",""},{"saberthrow2",""} }
 forcepowermaster = { {"forcelightningsingle2",""},{"forcelightningcone2",""},{"mindblast2",""},{"forceknockdown2",""},{"forceweaken2",""},{"forcethrow2",""},{"forcechoke",""},{"forceintimidate2",""} }

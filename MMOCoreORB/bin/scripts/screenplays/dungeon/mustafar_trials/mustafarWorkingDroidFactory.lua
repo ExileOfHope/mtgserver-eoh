@@ -855,9 +855,12 @@ function MustafarWorkingDroidFactory:reviveAssemblyDroid(pBuilding, args)
 		self:releaseAssemblyRepair(pBuilding, args)
 		return
 	end
-	local repair, corpse = SceneObject(pRepair), SceneObject(pCorpse)
-	local dx, dy = repair:getPositionX() - corpse:getPositionX(), repair:getPositionY() - corpse:getPositionY()
-	if (repair:getParentID() ~= corpse:getParentID() or dx * dx + dy * dy > 4) then
+	-- SceneObject() returns one shared wrapper: read the repair droid's values before wrapping the corpse, or the
+	-- distance is always 0 and the corpse revives from anywhere (found 2026-12-06 in the Uplink cave).
+	local repairX, repairY, repairParent = SceneObject(pRepair):getPositionX(), SceneObject(pRepair):getPositionY(), SceneObject(pRepair):getParentID()
+	local corpse = SceneObject(pCorpse)
+	local dx, dy = repairX - corpse:getPositionX(), repairY - corpse:getPositionY()
+	if (repairParent ~= corpse:getParentID() or dx * dx + dy * dy > 4) then
 		return
 	end
 	local name = readStringData(corpseId .. ":mustafarAssemblyType")

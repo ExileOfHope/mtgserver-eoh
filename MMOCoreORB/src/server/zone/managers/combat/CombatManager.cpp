@@ -1415,7 +1415,7 @@ float CombatManager::applyDamageModifiers(CreatureObject* attacker, WeaponObject
 		damage /= damageDivisor;
 
 	if (attacker->hasBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff")))
-		damage *= 4.5f;
+		damage *= 2.0f; // was 4.5f: every hit exceeded the NGE force-attack interrupt threshold (2026-12-06 test)
 
 	// Lair Crystal: NGE +10% damage plus its +5% crit chance folded in as about +2.5%.
 	if (attacker->hasBuff(STRING_HASHCODE("mustafar_finale_lair_crystal_buff")))

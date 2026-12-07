@@ -56,6 +56,7 @@ Luna<LuaCreatureObject>::RegType LuaCreatureObject::Register[] = {
 		{ "getTargetID", &LuaCreatureObject::getTargetID },
 		{ "clearCombatState", &LuaCreatureObject::clearCombatState },
 		{ "getParent", &LuaSceneObject::getParent },
+		{ "clearDots", &LuaCreatureObject::clearDots },
 		{ "getZoneName", &LuaSceneObject::getZoneName },
 		{ "getObjectID", &LuaSceneObject::getObjectID },
 		{ "getPositionX", &LuaSceneObject::getPositionX },
@@ -588,6 +589,14 @@ int LuaCreatureObject::clearCombatState(lua_State* L) {
 }
 
 int LuaCreatureObject::getHAM(lua_State* L) {
+int LuaCreatureObject::clearDots(lua_State* L) {
+	Locker locker(realObject);
+
+	realObject->clearDots();
+
+	return 0;
+}
+
 	int type = lua_tonumber(L, -1);
 
 	int value = realObject->getHAM(type);
@@ -1079,7 +1088,10 @@ int LuaCreatureObject::applyObiwanCrystalBuff(lua_State* L) {
 	Reference<Buff*> buff = new Buff(realObject, buffCRC, 500, BuffType::OTHER);
 	Locker buffLocker(buff);
 	// Outgoing damage is scaled independently in CombatManager, not snapshotted skill mods.
-	buff->setAttributeModifier(CreatureAttribute::HEALTH, 9000);
+	// One third of the NGE +9000 Health, applied to all three primary pools (user decision, 2026-12-06).
+	buff->setAttributeModifier(CreatureAttribute::HEALTH, 3000);
+	buff->setAttributeModifier(CreatureAttribute::ACTION, 3000);
+	buff->setAttributeModifier(CreatureAttribute::MIND, 3000);
 	realObject->addBuff(buff);
 	return 0;
 }

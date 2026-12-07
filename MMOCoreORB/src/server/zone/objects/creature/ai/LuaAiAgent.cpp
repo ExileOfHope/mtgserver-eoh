@@ -139,6 +139,8 @@ Luna<LuaAiAgent>::RegType LuaAiAgent::Register[] = {
 		{ "setEventArea", &LuaAiAgent::setEventArea },
 		{ "setHamRegenDisabled", &LuaAiAgent::setHamRegenDisabled },
 		{ "setScriptDamageImmune", &LuaAiAgent::setScriptDamageImmune },
+		{ "setIgnorePlayer", &LuaAiAgent::setIgnorePlayer },
+		{ "equipPrimaryWeapon", &LuaAiAgent::equipPrimaryWeapon },
 		{ "setScriptNonlethalDamage", &LuaAiAgent::setScriptNonlethalDamage },
 		{ "addTimedSkillModBuff", &LuaAiAgent::addTimedSkillModBuff },
 		{ "healPrimaryHAMIfOutOfCombat", &LuaAiAgent::healPrimaryHAMIfOutOfCombat },
@@ -1105,6 +1107,19 @@ int LuaAiAgent::setScriptDamageImmune(lua_State* L) {
 	bool immune = lua_toboolean(L, -1);
 	Locker lock(realObject);
 	realObject->setScriptDamageImmune(immune);
+	return 0;
+}
+
+int LuaAiAgent::setIgnorePlayer(lua_State* L) {
+	bool ignore = lua_toboolean(L, -1);
+	Locker lock(realObject);
+	realObject->setIgnorePlayer(ignore);
+	return 0;
+}
+
+int LuaAiAgent::equipPrimaryWeapon(lua_State* L) {
+	Locker lock(realObject);
+	realObject->equipPrimaryWeapon();
 	return 0;
 }
 

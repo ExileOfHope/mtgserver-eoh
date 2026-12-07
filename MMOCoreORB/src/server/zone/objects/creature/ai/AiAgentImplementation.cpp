@@ -4317,6 +4317,19 @@ bool AiAgentImplementation::isAttackableBy(CreatureObject* creature) {
 	if (pvpStatusBitmask == 0 || !(pvpStatusBitmask & ObjectFlag::ATTACKABLE))
 		return false;
 
+	// Script flag (NGE ignorePlayer): players and anything they own cannot attack this agent.
+	if (ignorePlayer) {
+		if (creature->isPlayerCreature())
+			return false;
+
+		if (creature->isPet() || creature->isVehicleObject()) {
+			ManagedReference<CreatureObject*> owner = creature->getLinkedCreature().get();
+
+			if (owner != nullptr && owner->isPlayerCreature())
+				return false;
+		}
+	}
+
 	if (creature->isPet()) {
 		ManagedReference<PetControlDevice*> controlDevice = creature->getControlDevice().get().castTo<PetControlDevice*>();
 

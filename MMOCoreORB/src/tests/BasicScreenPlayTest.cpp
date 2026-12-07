@@ -105,7 +105,7 @@ TEST_F(BasicScreenPlayTest, MustafarCaveControllersLoadWithNativeBindings) {
 			end
 		)"));
 		Locker locker(player);
-		EXPECT_EQ(player->getMaxHAM(CreatureAttribute::HEALTH), 9100);
+		EXPECT_EQ(player->getMaxHAM(CreatureAttribute::HEALTH), 3100);
 		player->notifyObservers(event, nullptr, 0);
 		EXPECT_FALSE(player->hasBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff")));
 		EXPECT_EQ(player->getMaxHAM(CreatureAttribute::HEALTH), 100);

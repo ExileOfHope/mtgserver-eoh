@@ -143,7 +143,14 @@ function MustafarSherKar:beginFight(pEngaged)
 
 	-- Aggro link: everything in the group fights the same target.
 	if (pTarget ~= nil and SceneObject(pTarget):isCreatureObject()) then
-		local linked = { pBoss, mobiles["sherkar_karling"], mobiles["sherkar_symbiot"] }
+		-- Only living members are listed: a nil in the middle would end the ipairs loop below early.
+		local linked = { pBoss }
+
+		for _, memberName in ipairs({ "sherkar_karling", "sherkar_symbiot" }) do
+			if (mobiles[memberName] ~= nil) then
+				table.insert(linked, mobiles[memberName])
+			end
+		end
 
 		for _, pPraetorian in ipairs(mobiles.praetorians) do
 			table.insert(linked, pPraetorian)
@@ -218,11 +225,12 @@ function MustafarSherKar:distanceSquared(pObject, pOther)
 		return math.huge
 	end
 
-	local a, b = SceneObject(pObject), SceneObject(pOther)
+	-- SceneObject() returns one shared wrapper: read the first object's position before wrapping the second, or the
+	-- distance is always 0 and every area effect reaches every player (found 2026-12-06 in the Uplink cave).
+	local x, y, z = SceneObject(pObject):getPositionX(), SceneObject(pObject):getPositionY(), SceneObject(pObject):getPositionZ()
+	local other = SceneObject(pOther)
 
-	return (a:getPositionX() - b:getPositionX()) ^ 2
-		+ (a:getPositionY() - b:getPositionY()) ^ 2
-		+ (a:getPositionZ() - b:getPositionZ()) ^ 2
+	return (x - other:getPositionX()) ^ 2 + (y - other:getPositionY()) ^ 2 + (z - other:getPositionZ()) ^ 2
 end
 
 -- Players and pets in the cave within radiusSq of pCenter that can still be hurt.
@@ -233,7 +241,6 @@ function MustafarSherKar:getTargets(pCenter, radiusSq)
 	if (pCell == nil) then
 		return targets
 	end
-
 
 	for i = 0, SceneObject(pCell):getContainerObjectsSize() - 1 do
 		local pTarget = SceneObject(pCell):getContainerObject(i)
@@ -256,7 +263,7 @@ function MustafarSherKar:caveIn(pBoss)
 		message:setTT(pTarget)
 		message:setDI(self.aeDamage)
 		CreatureObject(pTarget):sendSystemMessage(message:_getObject())
-		SceneObject(pTarget):playEffect("clienteffect/exp_ap_landmine.cef", "")
+		SceneObject(pTarget):playEffect("clienteffect/cave_in_roof.cef", "") -- NGE PRT_SHER_KAR_CAVE_IN
 		CreatureObject(pTarget):inflictDamage(pBoss, 0, self.aeDamage, 1)
 	end
 end
@@ -288,10 +295,12 @@ function MustafarSherKar:enrage(pBoss, t)
 end
 
 function MustafarSherKar:shockWave(pPraetorian)
+	SceneObject(pPraetorian):playEffect("clienteffect/combat_special_attacker_berserk.cef", "")
 	for _, pTarget in ipairs(self:getTargets(pPraetorian, self.shockRadiusSq)) do
 		-- Only root targets we immobilize ourselves, so existing immobilize effects are never cleared early.
 		if (SceneObject(pTarget):isPlayerCreature() and not CreatureObject(pTarget):hasState(IMMOBILIZED)) then
 			CreatureObject(pTarget):setState(IMMOBILIZED)
+			SceneObject(pTarget):playEffect("clienteffect/combat_special_defender_stun.cef", "")
 			createEvent(self.shockDuration * 1000, "MustafarSherKar", "releaseShock", pTarget, "")
 		end
 	end
@@ -315,6 +324,8 @@ function MustafarSherKar:lifeTap(pSymbiot, pBoss)
 	message:setTU(pSymbiot)
 	message:setDI(self.tapDamage)
 	CreatureObject(pTarget):sendSystemMessage(message:_getObject())
+	SceneObject(pTarget):playEffect("clienteffect/mustafar/som_force_crystal_drain.cef", "")
+	SceneObject(pBoss):playEffect("clienteffect/mustafar/som_force_crystal_drain.cef", "")
 	CreatureObject(pTarget):inflictDamage(pSymbiot, 0, self.tapDamage, 1)
 	CreatureObject(pBoss):healDamage(self.tapBossHeal, 0)
 	CreatureObject(pSymbiot):healDamage(self.tapSymbiotHeal, 0)

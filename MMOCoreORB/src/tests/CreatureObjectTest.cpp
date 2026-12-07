@@ -1,3 +1,4 @@
+#include "templates/creature/PlayerCreatureTemplate.h"
 #include "gtest/gtest.h"
 #include <future>
 
@@ -107,6 +108,43 @@ TEST(AiScriptDamageImmunityTest, BlocksDamageUntilDisabled) {
 }
 
 TEST(AiScriptDamageImmunityTest, LuaHealsPrimaryPoolsWithoutCallerLock) {
+TEST(AiIgnorePlayerTest, PlayersCannotAttackButOtherCreaturesCan) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
+	Vector<int> baseHAM;
+	for (int i = 0; i < 9; ++i)
+		baseHAM.add(100);
+	templateData->setBaseHAM(baseHAM);
+	Reference<server::zone::objects::creature::ai::AiAgent*> target = new server::zone::objects::creature::ai::AiAgent();
+	Reference<CreatureObject*> player = new CreatureObject();
+	Reference<CreatureObject*> beetle = new CreatureObject();
+	// isPlayerCreature() is decided by the template type.
+	Reference<PlayerCreatureTemplate*> playerTemplate = new PlayerCreatureTemplate();
+	playerTemplate->setBaseHAM(baseHAM);
+	beetle->setGameObjectType(SceneObjectType::CREATURE);
+	Locker locker(target);
+	Locker playerLocker(player, target);
+	Locker beetleLocker(beetle, target);
+	target->loadTemplateData(templateData);
+	player->loadTemplateData(playerTemplate);
+	ASSERT_TRUE(player->isPlayerCreature());
+	ASSERT_FALSE(beetle->isPlayerCreature());
+	target->setPvpStatusBitmask(ObjectFlag::ATTACKABLE);
+
+	EXPECT_FALSE(target->isIgnorePlayer());
+	EXPECT_TRUE(target->isAttackableBy(player.get()));
+	EXPECT_TRUE(target->isAttackableBy(beetle.get()));
+
+	target->setIgnorePlayer(true);
+	EXPECT_TRUE(target->isIgnorePlayer());
+	EXPECT_FALSE(target->isAttackableBy(player.get()));
+	EXPECT_TRUE(target->isAttackableBy(beetle.get()));
+
+	target->setIgnorePlayer(false);
+	EXPECT_TRUE(target->isAttackableBy(player.get()));
+	target->cancelRecoveryEvent();
+}
+
 	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
 	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
 	Vector<int> baseHAM;
@@ -219,9 +257,11 @@ TEST(ObiwanCrystalBuffTest, HealthOnlyBonusAndNativeExpiryBeforeSecondRound) {
 	Reference<Buff*> buff = target->getBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff"));
 	ASSERT_NE(buff, nullptr);
 	EXPECT_EQ(buff->getBuffDuration(), 500);
-	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 9100);
-	EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), 9100);
-	for (int pool = 1; pool < 9; ++pool) {
+	for (int pool : {CreatureAttribute::HEALTH, CreatureAttribute::ACTION, CreatureAttribute::MIND}) {
+		EXPECT_EQ(target->getMaxHAM(pool), 3100);
+		EXPECT_EQ(target->getHAM(pool), 3100);
+	}
+	for (int pool : {1, 2, 4, 5, 7, 8}) {
 		EXPECT_EQ(target->getMaxHAM(pool), 100);
 		EXPECT_EQ(target->getHAM(pool), 100);
 	}
@@ -232,8 +272,10 @@ TEST(ObiwanCrystalBuffTest, HealthOnlyBonusAndNativeExpiryBeforeSecondRound) {
 
 	Reference<BuffDurationEvent*> expiry = new BuffDurationEvent(target, buff);
 	expiry->run();
-	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 100);
-	EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), 100);
+	for (int pool : {CreatureAttribute::HEALTH, CreatureAttribute::ACTION, CreatureAttribute::MIND}) {
+		EXPECT_EQ(target->getMaxHAM(pool), 100);
+		EXPECT_EQ(target->getHAM(pool), 100);
+	}
 	EXPECT_EQ(target->getSkillMod("private_damage_multiplier"), 0);
 	EXPECT_EQ(target->getSkillMod("private_damage_divisor"), 20);
 	EXPECT_FALSE(target->hasBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff")));
@@ -254,6 +296,7 @@ TEST(ObiwanCrystalBuffTest, HealthOnlyBonusAndNativeExpiryBeforeSecondRound) {
 		function boss:setScriptDamageImmune() end
 		function boss:addDefender() end
 		function boss:setFollowObject() end
+		function boss:equipPrimaryWeapon() end
 		function CreatureObject(p) return p == owner and LuaCreatureObject(p) or p end
 		function AiAgent(p) return p end
 		function getSceneObject() return boss end
@@ -263,7 +306,7 @@ TEST(ObiwanCrystalBuffTest, HealthOnlyBonusAndNativeExpiryBeforeSecondRound) {
 			if key == MustafarObiwanCave:key("phase") then return phase end
 			return 0
 		end
-		function writeData(_, value) phase = value end
+		function writeData(name, value) if name == MustafarObiwanCave:key("phase") then phase = value end end
 		function getRandomNumber(minimum) return minimum end
 		function createEvent() end
 		MustafarObiwanCave:startFight({}, "1|2")
@@ -336,6 +379,9 @@ TEST(ObiwanCrystalBuffTest, DamageFactorSurvivesForceRunAndFeignActivationExpiry
 	};
 
 	// Both application orders and both cleanup orders use the native buff path.
+	// Mirrors the crystal multiplier in CombatManager::applyDamageModifiers.
+	const float crystal = 2.0f;
+
 	for (bool crystalFirst : {false, true}) {
 		for (bool crystalExpiresFirst : {false, true}) {
 			SCOPED_TRACE(crystalFirst);
@@ -345,24 +391,24 @@ TEST(ObiwanCrystalBuffTest, DamageFactorSurvivesForceRunAndFeignActivationExpiry
 				player.applyObiwanCrystalBuff(state);
 			auto run = addModifiers("private_force_run_multiplier", 0, 20);
 			addModifiers("private_feign_damage_buff", 5, 4);
-			EXPECT_FLOAT_EQ(damage(), crystalFirst ? 750 : 800.0f * 5 / 24);
+			EXPECT_FLOAT_EQ(damage(), crystalFirst ? 800.0f * 5 / 24 * crystal : 800.0f * 5 / 24);
 			if (!crystalFirst)
 				player.applyObiwanCrystalBuff(state);
-			EXPECT_FLOAT_EQ(damage(), 750);
+			EXPECT_FLOAT_EQ(damage(), 800.0f * 5 / 24 * crystal);
 			player.applyObiwanCrystalBuff(state);
-			EXPECT_FLOAT_EQ(damage(), 750);
+			EXPECT_FLOAT_EQ(damage(), 800.0f * 5 / 24 * crystal);
 			if (crystalExpiresFirst) {
 				expire(target->getBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff")));
 				EXPECT_FLOAT_EQ(damage(), 800.0f * 5 / 24);
 			}
 			expire(run);
-			EXPECT_FLOAT_EQ(damage(), crystalExpiresFirst ? 1000 : 4500);
+			EXPECT_FLOAT_EQ(damage(), crystalExpiresFirst ? 1000 : 1000 * crystal);
 			{
 				Locker locker(target);
 				target->removeFeignedDeath();
 			}
 			EXPECT_FALSE(target->hasBuff(STRING_HASHCODE("private_feign_damage_buff")));
-			EXPECT_FLOAT_EQ(damage(), crystalExpiresFirst ? 800 : 3600);
+			EXPECT_FLOAT_EQ(damage(), crystalExpiresFirst ? 800 : 800 * crystal);
 			player.removeObiwanCrystalBuff(state);
 			EXPECT_FLOAT_EQ(damage(), 800);
 			EXPECT_EQ(target->getSkillMod("private_damage_multiplier"), 0);
@@ -371,28 +417,28 @@ TEST(ObiwanCrystalBuffTest, DamageFactorSurvivesForceRunAndFeignActivationExpiry
 	}
 	player.applyObiwanCrystalBuff(state);
 	auto run = addModifiers("private_force_run_multiplier", 0, 20);
-	EXPECT_FLOAT_EQ(damage(), 180);
+	EXPECT_FLOAT_EQ(damage(), 40 * crystal);
 	player.removeObiwanCrystalBuff(state);
 	EXPECT_FLOAT_EQ(damage(), 40);
 	expire(run);
 	EXPECT_FLOAT_EQ(damage(), 800);
 	player.applyObiwanCrystalBuff(state);
-	EXPECT_FLOAT_EQ(damage(444), 1998);
-	EXPECT_FLOAT_EQ(damage(445), 2002.5f);
+	EXPECT_FLOAT_EQ(damage(444), 444 * crystal);
+	EXPECT_FLOAT_EQ(damage(445), 445 * crystal);
 	run = addModifiers("private_force_run_multiplier", 0, 20);
 	addModifiers("private_feign_damage_buff", 5, 4);
 	{
 		Locker locker(target);
 		target->removeFeignedDeath();
 	}
-	EXPECT_FLOAT_EQ(damage(), 180);
+	EXPECT_FLOAT_EQ(damage(), 40 * crystal);
 	expire(run);
-	EXPECT_FLOAT_EQ(damage(), 3600);
+	EXPECT_FLOAT_EQ(damage(), 800 * crystal);
 	command.setForceAttack(true);
 	CreatureAttackData forceAttack("", &command, 0);
 	{
 		Locker locker(target);
-		EXPECT_FLOAT_EQ(combat.applyDamageModifiers(target, weapon, 800, forceAttack), 3600);
+		EXPECT_FLOAT_EQ(combat.applyDamageModifiers(target, weapon, 800, forceAttack), 800 * crystal);
 	}
 	player.removeObiwanCrystalBuff(state);
 	{

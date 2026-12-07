@@ -133,6 +133,8 @@ namespace ai {
 		int setEventArea(lua_State* L);
 		int setHamRegenDisabled(lua_State* L);
 		int setScriptDamageImmune(lua_State* L);
+		int setIgnorePlayer(lua_State* L);
+		int equipPrimaryWeapon(lua_State* L);
 		int setScriptNonlethalDamage(lua_State* L);
 		int addTimedSkillModBuff(lua_State* L);
 		int healPrimaryHAMIfOutOfCombat(lua_State* L);
