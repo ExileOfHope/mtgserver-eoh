@@ -83,6 +83,7 @@ Luna<LuaCreatureObject>::RegType LuaCreatureObject::Register[] = {
 		{ "setPosture", &LuaCreatureObject::setPosture},
 		{ "setMoodString", &LuaCreatureObject::setMoodString},
 		{ "getMoodString", &LuaCreatureObject::getMoodString},
+		{ "setMood", &LuaCreatureObject::setMood},
 		{ "hasSkill", &LuaCreatureObject::hasSkill},
 		{ "removeSkill", &LuaCreatureObject::removeSkill},
 		{ "surrenderSkill", &LuaCreatureObject::surrenderSkill},
@@ -345,6 +346,18 @@ int LuaCreatureObject::getMoodString(lua_State* L) {
 	lua_pushstring(L, mood.toCharArray());
 
 	return 1;
+}
+
+// Sets the chat mood ID (and the mood animation that goes with it). Template loading gives some NPCs a random
+// mood ID; a scripted animation mood needs it cleared first (setMood(0)), or the client keeps showing the chat mood.
+int LuaCreatureObject::setMood(lua_State* L) {
+	byte mood = lua_tointeger(L, -1);
+
+	Locker locker(realObject);
+
+	realObject->setMood(mood);
+
+	return 0;
 }
 
 int LuaCreatureObject::sendOpenHolocronToPageMessage(lua_State* L) {
