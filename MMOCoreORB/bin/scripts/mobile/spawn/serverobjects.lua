@@ -211,6 +211,9 @@ includeFile("spawn/lok/lok_western_mountains.lua")
 includeFile("spawn/lok/lok_western_plains.lua")
 includeFile("spawn/lok/lok_world.lua")
 
+-- Mustafar Spawns
+includeFile("spawn/mustafar/serverobjects.lua")
+
 -- Naboo Spawns
 includeFile("spawn/naboo/naboo_beachtown_easy_newbie.lua")
 includeFile("spawn/naboo/naboo_beachtown_medium_newbie.lua")

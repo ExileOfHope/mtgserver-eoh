@@ -218,6 +218,8 @@ includeFile("lair/creature_dynamic/lok/lok_spined_snake_pack_neutral_none.lua")
 includeFile("lair/creature_dynamic/lok/lok_vesp_pack2_neutral_none.lua")
 includeFile("lair/creature_dynamic/lok/lok_vesp_pack_neutral_none.lua")
 
+includeFile("lair/creature_dynamic/mustafar/serverobjects.lua")
+
 includeFile("lair/creature_dynamic/naboo/naboo_bolle_bol_herd_neutral_none.lua")
 includeFile("lair/creature_dynamic/naboo/naboo_capper_spineflap_drone_neutral_none.lua")
 includeFile("lair/creature_dynamic/naboo/naboo_capper_spineflap_escort_neutral_none.lua")
