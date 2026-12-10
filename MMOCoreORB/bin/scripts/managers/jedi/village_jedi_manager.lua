@@ -114,6 +114,15 @@ function VillageJediManager:canLearnSkill(pPlayer, skillName)
 		return false
 	end
 
+	-- Guardian and Master titles come only from their trials, and need the rank's points.
+	for _, rankKey in ipairs({ "guardian", "master" }) do
+		local rankData = JediTrials.RANKS[rankKey]
+
+		if skillName == rankData.title and not (JediTrials:hasCompletedRankTrial(pPlayer, rankKey) and CreatureObject(pPlayer):jediRankPrereqsMet(rankData.rank, "")) then
+			return false
+		end
+	end
+
 	return true
 end
 
@@ -125,8 +134,13 @@ function VillageJediManager:canSurrenderSkill(pPlayer, skillName)
 		return false
 	end
 
-	if string.find(skillName, "force_discipline_") and CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_03") and not CreatureObject(pPlayer):jediRankPrereqsMet(3, skillName) then
-		return false
+	-- A ranked Jedi can't drop a discipline box that takes them below their rank's points (or, for a Master, below one master box).
+	if string.find(skillName, "force_discipline_") then
+		local rankKey = JediTrials:getHeldRankKey(pPlayer)
+
+		if rankKey ~= nil and not CreatureObject(pPlayer):jediRankPrereqsMet(JediTrials.RANKS[rankKey].rank, skillName) then
+			return false
+		end
 	end
 
 	return true

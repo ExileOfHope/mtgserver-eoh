@@ -20,6 +20,15 @@ JediTrials = ScreenPlay:new {
 
 	COUNCIL_LIGHT = 1,
 	COUNCIL_DARK = 2,
+
+	-- Ranks above Padawan: the rank number passed to jediRankPrereqsMet, the title skill the trial grants,
+	-- and the screenplay data namespace that records the trial.
+	RANKS = {
+		knight = { rank = 3, title = "force_title_jedi_rank_03", data = "KnightTrials", name = "Jedi Knight" },
+		guardian = { rank = 4, title = "force_title_jedi_rank_04", data = "GuardianTrials", name = "Jedi Guardian" },
+		master = { rank = 5, title = "force_title_jedi_master", data = "MasterTrials", name = "Jedi Master" },
+	},
+	RANK_ORDER = { "knight", "guardian", "master" },
 }
 
 function JediTrials:isPadawanTrialsReady(pPlayer)
@@ -58,6 +67,75 @@ function JediTrials:isEligibleForKnightTrials(pPlayer)
 	return CreatureObject(pPlayer):jediRankPrereqsMet(3, "")
 end
 
+function JediTrials:hasCompletedRankTrial(pPlayer, rankKey)
+	local rankData = self.RANKS[rankKey]
+
+	return pPlayer ~= nil and rankData ~= nil and tonumber(readScreenPlayData(pPlayer, rankData.data, "completedTrials")) == 1
+end
+
+-- Highest rank title held: "master", "guardian", "knight" or nil.
+function JediTrials:getHeldRankKey(pPlayer)
+	if (pPlayer == nil) then
+		return nil
+	end
+
+	for i = #self.RANK_ORDER, 1, -1 do
+		local rankKey = self.RANK_ORDER[i]
+
+		if (CreatureObject(pPlayer):hasSkill(self.RANKS[rankKey].title)) then
+			return rankKey
+		end
+	end
+
+	return nil
+end
+
+-- Guardian and Master need the previous rank's title and trial, their own point gate, and not to have done the trial yet.
+function JediTrials:isEligibleForRankTrial(pPlayer, rankKey)
+	if (pPlayer == nil) then
+		return false
+	end
+
+	if (rankKey == "knight") then
+		return self:isEligibleForKnightTrials(pPlayer)
+	end
+
+	local rankData = self.RANKS[rankKey]
+
+	if (rankData == nil) then
+		return false
+	end
+
+	local previousKey = self.RANK_ORDER[rankData.rank - 3]
+	local player = CreatureObject(pPlayer)
+
+	if (not player:hasSkill(self.RANKS[previousKey].title) or not self:hasCompletedRankTrial(pPlayer, previousKey)) then
+		return false
+	end
+
+	if (player:hasSkill(rankData.title) or self:hasCompletedRankTrial(pPlayer, rankKey)) then
+		return false
+	end
+
+	return player:jediRankPrereqsMet(rankData.rank, "")
+end
+
+-- No grandfathering: Guardian and Master titles held without their completed trial are removed (Master first,
+-- because it requires the Guardian title).
+function JediTrials:revokeUntrialedTitles(pPlayer)
+	local guardianEarned = self:hasCompletedRankTrial(pPlayer, "guardian")
+	local keep = { master = guardianEarned and self:hasCompletedRankTrial(pPlayer, "master"), guardian = guardianEarned }
+
+	for _, rankKey in ipairs({ "master", "guardian" }) do
+		local rankData = self.RANKS[rankKey]
+
+		if (CreatureObject(pPlayer):hasSkill(rankData.title) and not keep[rankKey]) then
+			CreatureObject(pPlayer):surrenderSkill(rankData.title)
+			CreatureObject(pPlayer):sendSystemMessage("Your " .. rankData.name .. " title has been removed. Complete the " .. rankData.name .. " trial to earn it.")
+		end
+	end
+end
+
 function JediTrials:isOnKnightTrials(pPlayer)
 	if (pPlayer == nil) then
 		return false
@@ -67,6 +145,8 @@ function JediTrials:isOnKnightTrials(pPlayer)
 end
 
 function JediTrials:onPlayerLoggedIn(pPlayer)
+	self:revokeUntrialedTitles(pPlayer)
+
 	if (CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_02") and tonumber(readScreenPlayData(pPlayer, "PadawanTrials", "completedTrials")) ~= 1) then
 		writeScreenPlayData(pPlayer, "PadawanTrials", "completedTrials", 1)
 	end
