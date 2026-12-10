@@ -168,7 +168,8 @@ end
 -- Ability lists persist, and login doesn't rebuild them, so characters made before the Force Meditate split still
 -- hold Force Meditate from Force Synergy IV. Force Meditate leaves a player without the trial reward only once Force
 -- Recovery is held: until the server's skills.iff grants forceRecovery, addAbility does nothing, and the Enhancer
--- keeps a regen meditation.
+-- keeps Force Meditate. That keeps their regen only on a binary from before the split: the split binary triples regen
+-- only in Force Recovery, so it must start with the skills.iff that grants it.
 function JediTrials:resyncMeditationAbilities(pPlayer)
 	local pGhost = CreatureObject(pPlayer):getPlayerObject()
 
