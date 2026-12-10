@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_eow_huurton_tooth = object_tangib
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_eow_huurton_tooth, "object/tangible/loot/creature/loot/collections/eow_huurton_tooth.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_eow_huurton_tooth, "object/tangible/loot/creature_loot/collections/eow_huurton_tooth.iff")

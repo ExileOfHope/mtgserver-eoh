@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_trader_eng_left_arm = object_tang
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_eng_left_arm, "object/tangible/loot/creature/loot/collections/trader_eng_left_arm.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_eng_left_arm, "object/tangible/loot/creature_loot/collections/trader_eng_left_arm.iff")

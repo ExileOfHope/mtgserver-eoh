@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_peko_peko_feather = object_tangib
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_peko_peko_feather, "object/tangible/loot/creature/loot/collections/peko_peko_feather.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_peko_peko_feather, "object/tangible/loot/creature_loot/collections/peko_peko_feather.iff")

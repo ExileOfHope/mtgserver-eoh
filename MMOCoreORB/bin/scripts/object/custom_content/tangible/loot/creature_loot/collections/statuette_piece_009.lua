@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_statuette_piece_009 = object_tang
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_statuette_piece_009, "object/tangible/loot/creature/loot/collections/statuette_piece_009.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_statuette_piece_009, "object/tangible/loot/creature_loot/collections/statuette_piece_009.iff")

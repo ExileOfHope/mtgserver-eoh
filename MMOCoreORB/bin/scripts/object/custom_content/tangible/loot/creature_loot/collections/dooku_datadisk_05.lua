@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_dooku_datadisk_05 = object_tangib
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_dooku_datadisk_05, "object/tangible/loot/creature/loot/collections/dooku_datadisk_05.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_dooku_datadisk_05, "object/tangible/loot/creature_loot/collections/dooku_datadisk_05.iff")

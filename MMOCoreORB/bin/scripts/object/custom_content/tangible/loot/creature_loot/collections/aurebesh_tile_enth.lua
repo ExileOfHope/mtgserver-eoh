@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_aurebesh_tile_enth = object_tangi
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_aurebesh_tile_enth, "object/tangible/loot/creature/loot/collections/aurebesh_tile_enth.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_aurebesh_tile_enth, "object/tangible/loot/creature_loot/collections/aurebesh_tile_enth.iff")

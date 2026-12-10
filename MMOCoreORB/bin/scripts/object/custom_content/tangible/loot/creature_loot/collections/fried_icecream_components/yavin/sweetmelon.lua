@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_s
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_sweetmelon, "object/tangible/loot/creature/loot/collections/fried/icecream/components/yavin/sweetmelon.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_sweetmelon, "object/tangible/loot/creature_loot/collections/fried_icecream_components/yavin/sweetmelon.iff")

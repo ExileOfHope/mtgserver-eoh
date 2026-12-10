@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_kasha_shard_04 = object_tangible_
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_kasha_shard_04, "object/tangible/loot/creature/loot/collections/kasha_shard_04.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_kasha_shard_04, "object/tangible/loot/creature_loot/collections/kasha_shard_04.iff")

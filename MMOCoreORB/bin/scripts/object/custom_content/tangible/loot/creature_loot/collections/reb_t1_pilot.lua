@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_reb_t1_pilot = object_tangible_lo
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_reb_t1_pilot, "object/tangible/loot/creature/loot/collections/reb_t1_pilot.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_reb_t1_pilot, "object/tangible/loot/creature_loot/collections/reb_t1_pilot.iff")

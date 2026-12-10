@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_tusken_bracelet = object_tangible
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_bracelet, "object/tangible/loot/creature/loot/collections/tusken_bracelet.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_bracelet, "object/tangible/loot/creature_loot/collections/tusken_bracelet.iff")

@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_tusken_bantha_braid = object_tang
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_bantha_braid, "object/tangible/loot/creature/loot/collections/tusken_bantha_braid.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_bantha_braid, "object/tangible/loot/creature_loot/collections/tusken_bantha_braid.iff")

@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_dejarik_battery = object_tangible
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_dejarik_battery, "object/tangible/loot/creature/loot/collections/dejarik_battery.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_dejarik_battery, "object/tangible/loot/creature_loot/collections/dejarik_battery.iff")

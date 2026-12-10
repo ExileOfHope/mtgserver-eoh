@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_tatooin
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_tatooine_banthaweed, "object/tangible/loot/creature/loot/collections/fried/icecream/components/tatooine/banthaweed.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_tatooine_banthaweed, "object/tangible/loot/creature_loot/collections/fried_icecream_components/tatooine/banthaweed.iff")

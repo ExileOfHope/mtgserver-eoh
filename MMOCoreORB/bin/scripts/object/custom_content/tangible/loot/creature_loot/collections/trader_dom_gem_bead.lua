@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_trader_dom_gem_bead = object_tang
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_dom_gem_bead, "object/tangible/loot/creature/loot/collections/trader_dom_gem_bead.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_dom_gem_bead, "object/tangible/loot/creature_loot/collections/trader_dom_gem_bead.iff")

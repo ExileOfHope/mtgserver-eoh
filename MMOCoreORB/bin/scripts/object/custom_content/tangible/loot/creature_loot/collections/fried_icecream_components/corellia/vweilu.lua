@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_corelli
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_corellia_vweilu, "object/tangible/loot/creature/loot/collections/fried/icecream/components/corellia/vweilu.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_corellia_vweilu, "object/tangible/loot/creature_loot/collections/fried_icecream_components/corellia/vweilu.iff")

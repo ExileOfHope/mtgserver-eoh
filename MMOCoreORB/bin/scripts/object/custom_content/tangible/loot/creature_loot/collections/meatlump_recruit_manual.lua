@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_meatlump_recruit_manual = object_
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_meatlump_recruit_manual, "object/tangible/loot/creature/loot/collections/meatlump_recruit_manual.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_meatlump_recruit_manual, "object/tangible/loot/creature_loot/collections/meatlump_recruit_manual.iff")

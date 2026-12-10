@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_kill_kliknik_activation = object_
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_kill_kliknik_activation, "object/tangible/loot/creature/loot/collections/kill_kliknik_activation.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_kill_kliknik_activation, "object/tangible/loot/creature_loot/collections/kill_kliknik_activation.iff")

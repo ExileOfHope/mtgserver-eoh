@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_trader_eng_head = object_tangible
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_eng_head, "object/tangible/loot/creature/loot/collections/trader_eng_head.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_eng_head, "object/tangible/loot/creature_loot/collections/trader_eng_head.iff")

@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_trader_str_bubble_stone = object_
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_str_bubble_stone, "object/tangible/loot/creature/loot/collections/trader_str_bubble_stone.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_str_bubble_stone, "object/tangible/loot/creature_loot/collections/trader_str_bubble_stone.iff")

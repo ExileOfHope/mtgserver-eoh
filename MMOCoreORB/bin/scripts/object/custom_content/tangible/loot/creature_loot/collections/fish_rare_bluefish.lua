@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fish_rare_bluefish = object_tangi
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fish_rare_bluefish, "object/tangible/loot/creature/loot/collections/fish_rare_bluefish.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fish_rare_bluefish, "object/tangible/loot/creature_loot/collections/fish_rare_bluefish.iff")

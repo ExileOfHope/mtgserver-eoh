@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_col_resource_harvest_egg = object
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_resource_harvest_egg, "object/tangible/loot/creature/loot/collections/col_resource_harvest_egg.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_resource_harvest_egg, "object/tangible/loot/creature_loot/collections/col_resource_harvest_egg.iff")

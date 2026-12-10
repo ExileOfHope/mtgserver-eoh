@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_space_capacitor_mark_02_mandal = 
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_capacitor_mark_02_mandal, "object/tangible/loot/creature/loot/collections/space/capacitor_mark_02_mandal.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_capacitor_mark_02_mandal, "object/tangible/loot/creature_loot/collections/space/capacitor_mark_02_mandal.iff")

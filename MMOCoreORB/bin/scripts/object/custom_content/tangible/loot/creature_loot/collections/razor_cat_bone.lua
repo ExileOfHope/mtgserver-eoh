@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_razor_cat_bone = object_tangible_
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_razor_cat_bone, "object/tangible/loot/creature/loot/collections/razor_cat_bone.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_razor_cat_bone, "object/tangible/loot/creature_loot/collections/razor_cat_bone.iff")

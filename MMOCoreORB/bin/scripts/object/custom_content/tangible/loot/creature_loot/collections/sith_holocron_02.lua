@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_sith_holocron_02 = object_tangibl
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_sith_holocron_02, "object/tangible/loot/creature/loot/collections/sith_holocron_02.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_sith_holocron_02, "object/tangible/loot/creature_loot/collections/sith_holocron_02.iff")

@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_eralam_shard_04 = object_tangible
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_eralam_shard_04, "object/tangible/loot/creature/loot/collections/eralam_shard_04.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_eralam_shard_04, "object/tangible/loot/creature_loot/collections/eralam_shard_04.iff")

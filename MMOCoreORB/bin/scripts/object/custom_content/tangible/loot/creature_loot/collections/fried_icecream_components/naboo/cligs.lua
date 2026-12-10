@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_naboo_c
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_naboo_cligs, "object/tangible/loot/creature/loot/collections/fried/icecream/components/naboo/cligs.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_naboo_cligs, "object/tangible/loot/creature_loot/collections/fried_icecream_components/naboo/cligs.iff")

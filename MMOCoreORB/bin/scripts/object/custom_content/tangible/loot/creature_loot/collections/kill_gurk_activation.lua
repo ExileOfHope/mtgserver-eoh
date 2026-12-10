@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_kill_gurk_activation = object_tan
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_kill_gurk_activation, "object/tangible/loot/creature/loot/collections/kill_gurk_activation.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_kill_gurk_activation, "object/tangible/loot/creature_loot/collections/kill_gurk_activation.iff")

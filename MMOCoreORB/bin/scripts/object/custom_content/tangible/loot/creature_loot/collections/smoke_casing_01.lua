@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_smoke_casing_01 = object_tangible
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_smoke_casing_01, "object/tangible/loot/creature/loot/collections/smoke_casing_01.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_smoke_casing_01, "object/tangible/loot/creature_loot/collections/smoke_casing_01.iff")

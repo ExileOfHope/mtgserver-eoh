@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_b
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_blueleaf_shrub, "object/tangible/loot/creature/loot/collections/fried/icecream/components/yavin/blueleaf_shrub.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_blueleaf_shrub, "object/tangible/loot/creature_loot/collections/fried_icecream_components/yavin/blueleaf_shrub.iff")

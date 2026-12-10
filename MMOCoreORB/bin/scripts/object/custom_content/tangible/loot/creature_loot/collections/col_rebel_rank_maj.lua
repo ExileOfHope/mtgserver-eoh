@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_col_rebel_rank_maj = object_tangi
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_rebel_rank_maj, "object/tangible/loot/creature/loot/collections/col_rebel_rank_maj.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_rebel_rank_maj, "object/tangible/loot/creature_loot/collections/col_rebel_rank_maj.iff")

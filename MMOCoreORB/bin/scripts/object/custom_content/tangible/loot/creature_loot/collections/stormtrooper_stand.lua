@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_stormtrooper_stand = object_tangi
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_stormtrooper_stand, "object/tangible/loot/creature/loot/collections/stormtrooper_stand.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_stormtrooper_stand, "object/tangible/loot/creature_loot/collections/stormtrooper_stand.iff")

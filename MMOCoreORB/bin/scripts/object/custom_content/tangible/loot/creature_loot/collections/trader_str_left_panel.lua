@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_trader_str_left_panel = object_ta
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_str_left_panel, "object/tangible/loot/creature/loot/collections/trader_str_left_panel.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_str_left_panel, "object/tangible/loot/creature_loot/collections/trader_str_left_panel.iff")

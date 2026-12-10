@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_mosaic_frieze_06 = object_tangibl
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_mosaic_frieze_06, "object/tangible/loot/creature/loot/collections/mosaic_frieze_06.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_mosaic_frieze_06, "object/tangible/loot/creature_loot/collections/mosaic_frieze_06.iff")

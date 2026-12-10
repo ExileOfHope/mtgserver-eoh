@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_exar_kun_lost_journal_page_06 = o
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_exar_kun_lost_journal_page_06, "object/tangible/loot/creature/loot/collections/exar_kun_lost_journal_page_06.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_exar_kun_lost_journal_page_06, "object/tangible/loot/creature_loot/collections/exar_kun_lost_journal_page_06.iff")

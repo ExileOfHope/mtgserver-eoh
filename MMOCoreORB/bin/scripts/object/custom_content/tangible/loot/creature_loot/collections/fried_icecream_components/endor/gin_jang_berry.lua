@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_endor_g
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_endor_gin_jang_berry, "object/tangible/loot/creature/loot/collections/fried/icecream/components/endor/gin_jang_berry.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_endor_gin_jang_berry, "object/tangible/loot/creature_loot/collections/fried_icecream_components/endor/gin_jang_berry.iff")

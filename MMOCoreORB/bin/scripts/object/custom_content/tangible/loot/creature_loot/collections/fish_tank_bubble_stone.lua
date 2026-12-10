@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fish_tank_bubble_stone = object_t
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fish_tank_bubble_stone, "object/tangible/loot/creature/loot/collections/fish_tank_bubble_stone.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fish_tank_bubble_stone, "object/tangible/loot/creature_loot/collections/fish_tank_bubble_stone.iff")

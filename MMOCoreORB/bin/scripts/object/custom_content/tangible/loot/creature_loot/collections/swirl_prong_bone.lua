@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_swirl_prong_bone = object_tangibl
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_swirl_prong_bone, "object/tangible/loot/creature/loot/collections/swirl_prong_bone.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_swirl_prong_bone, "object/tangible/loot/creature_loot/collections/swirl_prong_bone.iff")

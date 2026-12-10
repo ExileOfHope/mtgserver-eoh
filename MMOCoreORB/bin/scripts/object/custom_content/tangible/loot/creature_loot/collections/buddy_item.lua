@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_buddy_item = object_tangible_loot
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_buddy_item, "object/tangible/loot/creature/loot/collections/buddy_item.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_buddy_item, "object/tangible/loot/creature_loot/collections/buddy_item.iff")

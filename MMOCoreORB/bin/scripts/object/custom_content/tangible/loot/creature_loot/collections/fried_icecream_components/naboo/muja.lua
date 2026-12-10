@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_naboo_m
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_naboo_muja, "object/tangible/loot/creature/loot/collections/fried/icecream/components/naboo/muja.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_naboo_muja, "object/tangible/loot/creature_loot/collections/fried_icecream_components/naboo/muja.iff")

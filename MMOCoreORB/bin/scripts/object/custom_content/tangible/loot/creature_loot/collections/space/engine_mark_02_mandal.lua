@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_space_engine_mark_02_mandal = obj
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_engine_mark_02_mandal, "object/tangible/loot/creature/loot/collections/space/engine_mark_02_mandal.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_engine_mark_02_mandal, "object/tangible/loot/creature_loot/collections/space/engine_mark_02_mandal.iff")

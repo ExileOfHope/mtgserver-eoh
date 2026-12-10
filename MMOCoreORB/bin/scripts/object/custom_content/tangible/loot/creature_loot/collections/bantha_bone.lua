@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_bantha_bone = object_tangible_loo
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_bantha_bone, "object/tangible/loot/creature/loot/collections/bantha_bone.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_bantha_bone, "object/tangible/loot/creature_loot/collections/bantha_bone.iff")

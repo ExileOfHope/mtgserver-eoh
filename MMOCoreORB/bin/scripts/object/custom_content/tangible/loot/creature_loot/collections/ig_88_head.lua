@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_ig_88_head = object_tangible_loot
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_ig_88_head, "object/tangible/loot/creature/loot/collections/ig_88_head.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_ig_88_head, "object/tangible/loot/creature_loot/collections/ig_88_head.iff")

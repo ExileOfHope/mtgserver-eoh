@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_eow_blackscale_scale = object_tan
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_eow_blackscale_scale, "object/tangible/loot/creature/loot/collections/eow_blackscale_scale.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_eow_blackscale_scale, "object/tangible/loot/creature_loot/collections/eow_blackscale_scale.iff")

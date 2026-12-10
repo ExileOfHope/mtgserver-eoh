@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_col_meatlump_rank_05 = object_tan
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_meatlump_rank_05, "object/tangible/loot/creature/loot/collections/col_meatlump_rank_05.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_meatlump_rank_05, "object/tangible/loot/creature_loot/collections/col_meatlump_rank_05.iff")

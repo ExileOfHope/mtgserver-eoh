@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_f
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_farrberries, "object/tangible/loot/creature/loot/collections/fried/icecream/components/yavin/farrberries.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_farrberries, "object/tangible/loot/creature_loot/collections/fried_icecream_components/yavin/farrberries.iff")

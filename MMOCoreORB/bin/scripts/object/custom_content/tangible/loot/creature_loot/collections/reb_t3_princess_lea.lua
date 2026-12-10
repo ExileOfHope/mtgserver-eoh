@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_reb_t3_princess_lea = object_tang
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_reb_t3_princess_lea, "object/tangible/loot/creature/loot/collections/reb_t3_princess_lea.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_reb_t3_princess_lea, "object/tangible/loot/creature_loot/collections/reb_t3_princess_lea.iff")

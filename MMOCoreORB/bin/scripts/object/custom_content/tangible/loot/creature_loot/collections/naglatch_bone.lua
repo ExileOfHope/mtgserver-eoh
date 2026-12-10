@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_naglatch_bone = object_tangible_l
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_naglatch_bone, "object/tangible/loot/creature/loot/collections/naglatch_bone.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_naglatch_bone, "object/tangible/loot/creature_loot/collections/naglatch_bone.iff")

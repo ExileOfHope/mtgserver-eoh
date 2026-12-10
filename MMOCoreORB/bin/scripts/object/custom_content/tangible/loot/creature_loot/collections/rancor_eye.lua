@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_rancor_eye = object_tangible_loot
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_rancor_eye, "object/tangible/loot/creature/loot/collections/rancor_eye.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_rancor_eye, "object/tangible/loot/creature_loot/collections/rancor_eye.iff")

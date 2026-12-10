@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_imp_t2_marine = object_tangible_l
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_imp_t2_marine, "object/tangible/loot/creature/loot/collections/imp_t2_marine.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_imp_t2_marine, "object/tangible/loot/creature_loot/collections/imp_t2_marine.iff")

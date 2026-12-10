@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_gulginaw_feather = object_tangibl
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_gulginaw_feather, "object/tangible/loot/creature/loot/collections/gulginaw_feather.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_gulginaw_feather, "object/tangible/loot/creature_loot/collections/gulginaw_feather.iff")

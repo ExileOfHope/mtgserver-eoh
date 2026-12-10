@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_bondar_crystal = object_tangible_
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_bondar_crystal, "object/tangible/loot/creature/loot/collections/bondar_crystal.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_bondar_crystal, "object/tangible/loot/creature_loot/collections/bondar_crystal.iff")

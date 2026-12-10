@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_col_holo_emitter_receptor = objec
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_holo_emitter_receptor, "object/tangible/loot/creature/loot/collections/col_holo_emitter_receptor.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_holo_emitter_receptor, "object/tangible/loot/creature_loot/collections/col_holo_emitter_receptor.iff")

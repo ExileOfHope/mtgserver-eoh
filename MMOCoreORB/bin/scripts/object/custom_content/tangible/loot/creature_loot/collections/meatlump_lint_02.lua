@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_meatlump_lint_02 = object_tangibl
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_meatlump_lint_02, "object/tangible/loot/creature/loot/collections/meatlump_lint_02.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_meatlump_lint_02, "object/tangible/loot/creature_loot/collections/meatlump_lint_02.iff")

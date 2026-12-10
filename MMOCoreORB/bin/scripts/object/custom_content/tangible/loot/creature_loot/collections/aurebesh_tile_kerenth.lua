@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_aurebesh_tile_kerenth = object_ta
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_aurebesh_tile_kerenth, "object/tangible/loot/creature/loot/collections/aurebesh_tile_kerenth.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_aurebesh_tile_kerenth, "object/tangible/loot/creature_loot/collections/aurebesh_tile_kerenth.iff")

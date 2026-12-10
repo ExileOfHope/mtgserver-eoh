@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_space_engine_mark_05_incom = obje
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_engine_mark_05_incom, "object/tangible/loot/creature/loot/collections/space/engine_mark_05_incom.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_engine_mark_05_incom, "object/tangible/loot/creature_loot/collections/space/engine_mark_05_incom.iff")

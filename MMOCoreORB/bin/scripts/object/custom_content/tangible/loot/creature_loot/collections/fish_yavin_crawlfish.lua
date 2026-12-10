@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fish_yavin_crawlfish = object_tan
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fish_yavin_crawlfish, "object/tangible/loot/creature/loot/collections/fish_yavin_crawlfish.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fish_yavin_crawlfish, "object/tangible/loot/creature_loot/collections/fish_yavin_crawlfish.iff")

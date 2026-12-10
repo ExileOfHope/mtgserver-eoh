@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_trader_eng_ig88_schematic = objec
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_eng_ig88_schematic, "object/tangible/loot/creature/loot/collections/trader_eng_ig88_schematic.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_eng_ig88_schematic, "object/tangible/loot/creature_loot/collections/trader_eng_ig88_schematic.iff")

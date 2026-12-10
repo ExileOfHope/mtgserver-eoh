@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_eow_hutt_transponder = object_tan
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_eow_hutt_transponder, "object/tangible/loot/creature/loot/collections/eow_hutt_transponder.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_eow_hutt_transponder, "object/tangible/loot/creature_loot/collections/eow_hutt_transponder.iff")

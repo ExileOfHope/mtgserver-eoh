@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_jedi_holocron_01 = object_tangibl
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_holocron_01, "object/tangible/loot/creature/loot/collections/jedi_holocron_01.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_holocron_01, "object/tangible/loot/creature_loot/collections/jedi_holocron_01.iff")

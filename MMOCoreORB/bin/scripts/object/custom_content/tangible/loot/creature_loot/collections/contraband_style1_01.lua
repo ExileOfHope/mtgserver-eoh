@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_contraband_style1_01 = object_tan
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_contraband_style1_01, "object/tangible/loot/creature/loot/collections/contraband_style1_01.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_contraband_style1_01, "object/tangible/loot/creature_loot/collections/contraband_style1_01.iff")

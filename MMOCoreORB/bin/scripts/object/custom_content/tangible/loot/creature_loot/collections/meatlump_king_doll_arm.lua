@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_meatlump_king_doll_arm = object_t
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_meatlump_king_doll_arm, "object/tangible/loot/creature/loot/collections/meatlump_king_doll_arm.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_meatlump_king_doll_arm, "object/tangible/loot/creature_loot/collections/meatlump_king_doll_arm.iff")

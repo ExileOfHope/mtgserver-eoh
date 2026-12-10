@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_endor_y
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_endor_yubnut, "object/tangible/loot/creature/loot/collections/fried/icecream/components/endor/yubnut.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_endor_yubnut, "object/tangible/loot/creature_loot/collections/fried_icecream_components/endor/yubnut.iff")

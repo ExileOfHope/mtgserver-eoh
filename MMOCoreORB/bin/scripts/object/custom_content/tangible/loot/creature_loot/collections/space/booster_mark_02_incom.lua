@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_space_booster_mark_02_incom = obj
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_booster_mark_02_incom, "object/tangible/loot/creature/loot/collections/space/booster_mark_02_incom.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_booster_mark_02_incom, "object/tangible/loot/creature_loot/collections/space/booster_mark_02_incom.iff")

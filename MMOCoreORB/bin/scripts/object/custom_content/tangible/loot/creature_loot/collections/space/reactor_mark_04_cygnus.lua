@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_space_reactor_mark_04_cygnus = ob
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_reactor_mark_04_cygnus, "object/tangible/loot/creature/loot/collections/space/reactor_mark_04_cygnus.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_reactor_mark_04_cygnus, "object/tangible/loot/creature_loot/collections/space/reactor_mark_04_cygnus.iff")

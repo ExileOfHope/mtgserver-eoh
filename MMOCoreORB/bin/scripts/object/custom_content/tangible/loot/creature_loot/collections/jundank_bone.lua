@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_jundank_bone = object_tangible_lo
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jundank_bone, "object/tangible/loot/creature/loot/collections/jundank_bone.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jundank_bone, "object/tangible/loot/creature_loot/collections/jundank_bone.iff")

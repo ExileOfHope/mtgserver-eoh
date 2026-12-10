@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_col_photo_durni_camera_01 = objec
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_photo_durni_camera_01, "object/tangible/loot/creature/loot/collections/col_photo_durni_camera_01.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_photo_durni_camera_01, "object/tangible/loot/creature_loot/collections/col_photo_durni_camera_01.iff")

@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fish_endor_buzzfish = object_tang
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fish_endor_buzzfish, "object/tangible/loot/creature/loot/collections/fish_endor_buzzfish.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fish_endor_buzzfish, "object/tangible/loot/creature_loot/collections/fish_endor_buzzfish.iff")

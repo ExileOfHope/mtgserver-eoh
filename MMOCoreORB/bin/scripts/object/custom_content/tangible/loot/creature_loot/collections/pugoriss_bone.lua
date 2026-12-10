@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_pugoriss_bone = object_tangible_l
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_pugoriss_bone, "object/tangible/loot/creature/loot/collections/pugoriss_bone.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_pugoriss_bone, "object/tangible/loot/creature_loot/collections/pugoriss_bone.iff")

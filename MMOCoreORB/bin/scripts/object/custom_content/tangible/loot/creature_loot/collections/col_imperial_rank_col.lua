@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_col_imperial_rank_col = object_ta
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_imperial_rank_col, "object/tangible/loot/creature/loot/collections/col_imperial_rank_col.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_imperial_rank_col, "object/tangible/loot/creature_loot/collections/col_imperial_rank_col.iff")

@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_tusken_spirit_mask = object_tangi
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_spirit_mask, "object/tangible/loot/creature/loot/collections/tusken_spirit_mask.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_spirit_mask, "object/tangible/loot/creature_loot/collections/tusken_spirit_mask.iff")

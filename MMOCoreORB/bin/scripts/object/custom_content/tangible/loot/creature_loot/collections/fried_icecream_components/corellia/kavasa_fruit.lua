@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_corelli
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_corellia_kavasa_fruit, "object/tangible/loot/creature/loot/collections/fried/icecream/components/corellia/kavasa_fruit.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_corellia_kavasa_fruit, "object/tangible/loot/creature_loot/collections/fried_icecream_components/corellia/kavasa_fruit.iff")

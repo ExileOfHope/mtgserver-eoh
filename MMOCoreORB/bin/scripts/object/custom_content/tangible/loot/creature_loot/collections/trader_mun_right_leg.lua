@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_trader_mun_right_leg = object_tan
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_mun_right_leg, "object/tangible/loot/creature/loot/collections/trader_mun_right_leg.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_trader_mun_right_leg, "object/tangible/loot/creature_loot/collections/trader_mun_right_leg.iff")

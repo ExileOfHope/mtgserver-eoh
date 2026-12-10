@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_col_photo_meatlump_camera = objec
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_photo_meatlump_camera, "object/tangible/loot/creature/loot/collections/col_photo_meatlump_camera.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_photo_meatlump_camera, "object/tangible/loot/creature_loot/collections/col_photo_meatlump_camera.iff")

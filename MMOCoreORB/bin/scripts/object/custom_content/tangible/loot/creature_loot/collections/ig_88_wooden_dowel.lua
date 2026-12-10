@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_ig_88_wooden_dowel = object_tangi
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_ig_88_wooden_dowel, "object/tangible/loot/creature/loot/collections/ig_88_wooden_dowel.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_ig_88_wooden_dowel, "object/tangible/loot/creature_loot/collections/ig_88_wooden_dowel.iff")

@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_space_reactor_mark_05_subpro = ob
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_reactor_mark_05_subpro, "object/tangible/loot/creature/loot/collections/space/reactor_mark_05_subpro.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_reactor_mark_05_subpro, "object/tangible/loot/creature_loot/collections/space/reactor_mark_05_subpro.iff")

@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_dejarik_keypad_02 = object_tangib
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_dejarik_keypad_02, "object/tangible/loot/creature/loot/collections/dejarik_keypad_02.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_dejarik_keypad_02, "object/tangible/loot/creature_loot/collections/dejarik_keypad_02.iff")

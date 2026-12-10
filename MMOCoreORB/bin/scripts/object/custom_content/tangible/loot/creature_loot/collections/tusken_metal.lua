@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_tusken_metal = object_tangible_lo
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_metal, "object/tangible/loot/creature/loot/collections/tusken_metal.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_metal, "object/tangible/loot/creature_loot/collections/tusken_metal.iff")

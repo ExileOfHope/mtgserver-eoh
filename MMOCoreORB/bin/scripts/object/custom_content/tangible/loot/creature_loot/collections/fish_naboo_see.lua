@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fish_naboo_see = object_tangible_
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fish_naboo_see, "object/tangible/loot/creature/loot/collections/fish_naboo_see.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fish_naboo_see, "object/tangible/loot/creature_loot/collections/fish_naboo_see.iff")

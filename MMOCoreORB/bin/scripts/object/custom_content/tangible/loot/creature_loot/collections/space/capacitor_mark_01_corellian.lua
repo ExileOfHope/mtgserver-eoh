@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_space_capacitor_mark_01_corellian
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_capacitor_mark_01_corellian, "object/tangible/loot/creature/loot/collections/space/capacitor_mark_01_corellian.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_capacitor_mark_01_corellian, "object/tangible/loot/creature_loot/collections/space/capacitor_mark_01_corellian.iff")

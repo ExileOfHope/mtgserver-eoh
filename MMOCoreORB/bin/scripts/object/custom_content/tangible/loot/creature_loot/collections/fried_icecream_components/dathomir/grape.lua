@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_dathomi
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_dathomir_grape, "object/tangible/loot/creature/loot/collections/fried/icecream/components/dathomir/grape.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_dathomir_grape, "object/tangible/loot/creature_loot/collections/fried_icecream_components/dathomir/grape.iff")

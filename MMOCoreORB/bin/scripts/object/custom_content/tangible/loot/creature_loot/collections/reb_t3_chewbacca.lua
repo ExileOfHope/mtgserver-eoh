@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_reb_t3_chewbacca = object_tangibl
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_reb_t3_chewbacca, "object/tangible/loot/creature/loot/collections/reb_t3_chewbacca.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_reb_t3_chewbacca, "object/tangible/loot/creature_loot/collections/reb_t3_chewbacca.iff")

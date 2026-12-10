@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_space_reactor_mark_03_mandal = ob
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_reactor_mark_03_mandal, "object/tangible/loot/creature/loot/collections/space/reactor_mark_03_mandal.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_reactor_mark_03_mandal, "object/tangible/loot/creature_loot/collections/space/reactor_mark_03_mandal.iff")

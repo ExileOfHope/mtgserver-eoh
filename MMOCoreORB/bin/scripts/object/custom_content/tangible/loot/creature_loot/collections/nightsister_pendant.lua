@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_nightsister_pendant = object_tang
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_nightsister_pendant, "object/tangible/loot/creature/loot/collections/nightsister_pendant.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_nightsister_pendant, "object/tangible/loot/creature_loot/collections/nightsister_pendant.iff")

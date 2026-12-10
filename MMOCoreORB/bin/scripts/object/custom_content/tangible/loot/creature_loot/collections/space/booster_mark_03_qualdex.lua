@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_space_booster_mark_03_qualdex = o
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_booster_mark_03_qualdex, "object/tangible/loot/creature/loot/collections/space/booster_mark_03_qualdex.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_space_booster_mark_03_qualdex, "object/tangible/loot/creature_loot/collections/space/booster_mark_03_qualdex.iff")

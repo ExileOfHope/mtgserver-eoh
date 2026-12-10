@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_imp_t1_scout_trooper = object_tan
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_imp_t1_scout_trooper, "object/tangible/loot/creature/loot/collections/imp_t1_scout_trooper.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_imp_t1_scout_trooper, "object/tangible/loot/creature_loot/collections/imp_t1_scout_trooper.iff")

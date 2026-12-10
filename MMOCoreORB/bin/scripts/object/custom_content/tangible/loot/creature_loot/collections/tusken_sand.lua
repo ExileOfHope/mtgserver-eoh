@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_tusken_sand = object_tangible_loo
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_sand, "object/tangible/loot/creature/loot/collections/tusken_sand.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_sand, "object/tangible/loot/creature_loot/collections/tusken_sand.iff")

@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_backdrop_casing_01 = object_tangi
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_backdrop_casing_01, "object/tangible/loot/creature/loot/collections/backdrop_casing_01.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_backdrop_casing_01, "object/tangible/loot/creature_loot/collections/backdrop_casing_01.iff")

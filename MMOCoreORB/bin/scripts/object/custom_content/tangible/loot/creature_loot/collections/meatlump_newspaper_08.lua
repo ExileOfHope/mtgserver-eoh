@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_meatlump_newspaper_08 = object_ta
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_meatlump_newspaper_08, "object/tangible/loot/creature/loot/collections/meatlump_newspaper_08.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_meatlump_newspaper_08, "object/tangible/loot/creature_loot/collections/meatlump_newspaper_08.iff")

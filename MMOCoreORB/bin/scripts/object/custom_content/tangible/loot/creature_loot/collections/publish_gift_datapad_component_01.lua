@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_publish_gift_datapad_component_01
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_publish_gift_datapad_component_01, "object/tangible/loot/creature/loot/collections/publish_gift_datapad_component_01.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_publish_gift_datapad_component_01, "object/tangible/loot/creature_loot/collections/publish_gift_datapad_component_01.iff")

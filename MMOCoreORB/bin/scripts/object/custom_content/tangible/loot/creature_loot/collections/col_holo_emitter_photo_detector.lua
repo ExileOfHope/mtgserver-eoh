@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_col_holo_emitter_photo_detector =
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_holo_emitter_photo_detector, "object/tangible/loot/creature/loot/collections/col_holo_emitter_photo_detector.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_holo_emitter_photo_detector, "object/tangible/loot/creature_loot/collections/col_holo_emitter_photo_detector.iff")

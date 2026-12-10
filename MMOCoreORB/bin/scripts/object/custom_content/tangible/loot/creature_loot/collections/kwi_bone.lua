@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_kwi_bone = object_tangible_loot_c
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_kwi_bone, "object/tangible/loot/creature/loot/collections/kwi_bone.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_kwi_bone, "object/tangible/loot/creature_loot/collections/kwi_bone.iff")

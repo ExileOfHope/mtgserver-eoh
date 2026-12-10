@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_w
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_wuli_nuts, "object/tangible/loot/creature/loot/collections/fried/icecream/components/yavin/wuli_nuts.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_yavin_wuli_nuts, "object/tangible/loot/creature_loot/collections/fried_icecream_components/yavin/wuli_nuts.iff")

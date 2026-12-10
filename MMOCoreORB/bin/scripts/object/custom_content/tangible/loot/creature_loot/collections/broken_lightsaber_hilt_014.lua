@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_broken_lightsaber_hilt_014 = obje
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_broken_lightsaber_hilt_014, "object/tangible/loot/creature/loot/collections/broken_lightsaber_hilt_014.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_broken_lightsaber_hilt_014, "object/tangible/loot/creature_loot/collections/broken_lightsaber_hilt_014.iff")

@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_imp_t3_darth_vader = object_tangi
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_imp_t3_darth_vader, "object/tangible/loot/creature/loot/collections/imp_t3_darth_vader.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_imp_t3_darth_vader, "object/tangible/loot/creature_loot/collections/imp_t3_darth_vader.iff")

@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_red_rnd_cut_gem_style1 = object_t
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_red_rnd_cut_gem_style1, "object/tangible/loot/creature/loot/collections/red_rnd_cut_gem_style1.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_red_rnd_cut_gem_style1, "object/tangible/loot/creature_loot/collections/red_rnd_cut_gem_style1.iff")

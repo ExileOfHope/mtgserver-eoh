@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_col_glass_shelf_book_01 = object_
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_glass_shelf_book_01, "object/tangible/loot/creature/loot/collections/col_glass_shelf_book_01.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_glass_shelf_book_01, "object/tangible/loot/creature_loot/collections/col_glass_shelf_book_01.iff")

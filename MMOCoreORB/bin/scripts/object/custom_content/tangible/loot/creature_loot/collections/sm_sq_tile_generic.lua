@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_sm_sq_tile_generic = object_tangi
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_sm_sq_tile_generic, "object/tangible/loot/creature/loot/collections/sm_sq_tile_generic.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_sm_sq_tile_generic, "object/tangible/loot/creature_loot/collections/sm_sq_tile_generic.iff")

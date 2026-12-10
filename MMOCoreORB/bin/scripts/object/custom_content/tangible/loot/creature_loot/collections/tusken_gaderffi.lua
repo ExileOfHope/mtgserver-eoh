@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_tusken_gaderffi = object_tangible
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_gaderffi, "object/tangible/loot/creature/loot/collections/tusken_gaderffi.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_gaderffi, "object/tangible/loot/creature_loot/collections/tusken_gaderffi.iff")

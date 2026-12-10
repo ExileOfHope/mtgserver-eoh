@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_mantigrue_feather = object_tangib
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_mantigrue_feather, "object/tangible/loot/creature/loot/collections/mantigrue_feather.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_mantigrue_feather, "object/tangible/loot/creature_loot/collections/mantigrue_feather.iff")

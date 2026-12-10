@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_col_fryer_activation = object_tan
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_fryer_activation, "object/tangible/loot/creature/loot/collections/col_fryer_activation.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_col_fryer_activation, "object/tangible/loot/creature_loot/collections/col_fryer_activation.iff")

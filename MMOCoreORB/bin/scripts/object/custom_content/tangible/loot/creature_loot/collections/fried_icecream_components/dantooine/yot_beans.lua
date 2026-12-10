@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_fried_icecream_components_dantooi
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_dantooine_yot_beans, "object/tangible/loot/creature/loot/collections/fried/icecream/components/dantooine/yot_beans.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_fried_icecream_components_dantooine_yot_beans, "object/tangible/loot/creature_loot/collections/fried_icecream_components/dantooine/yot_beans.iff")

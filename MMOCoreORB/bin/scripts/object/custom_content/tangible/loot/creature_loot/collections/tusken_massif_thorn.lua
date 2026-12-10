@@ -2,4 +2,4 @@ object_tangible_loot_creature_loot_collections_tusken_massif_thorn = object_tang
 
 }
 
-ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_massif_thorn, "object/tangible/loot/creature/loot/collections/tusken_massif_thorn.iff")
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_tusken_massif_thorn, "object/tangible/loot/creature_loot/collections/tusken_massif_thorn.iff")
