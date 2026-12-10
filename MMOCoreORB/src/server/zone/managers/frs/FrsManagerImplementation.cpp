@@ -493,11 +493,6 @@ void FrsManagerImplementation::validatePlayerData(CreatureObject* player, bool v
 		if (player->getFactionStatus() != FactionStatus::OVERT)
 			player->setFactionStatus(FactionStatus::OVERT);
 
-		if (realPlayerRank >= 4 && !player->hasSkill("force_title_jedi_rank_04"))
-			player->addSkill("force_title_jedi_rank_04", true);
-		if (realPlayerRank >= 8 && !player->hasSkill("force_title_jedi_master"))
-			player->addSkill("force_title_jedi_master", true);
-
 		if (realPlayerRank == 0) {
 			auto zoneServer = this->zoneServer.get();
 
@@ -790,11 +785,6 @@ void FrsManagerImplementation::updatePlayerSkills(CreatureObject* player) {
 		if (playerRank >= rank) {
 			if (!player->hasSkill(rankSkill))
 				skillManager->awardSkill(rankSkill, player, true, true, true);
-
-			if (rank == 4 && !player->hasSkill("force_title_jedi_rank_04"))
-				player->addSkill("force_title_jedi_rank_04", true);
-			if (rank == 8 && !player->hasSkill("force_title_jedi_master"))
-				player->addSkill("force_title_jedi_master", true);
 		} else {
 			if (player->hasSkill(rankSkill))
 				skillManager->surrenderSkill(rankSkill, player, true, false);
