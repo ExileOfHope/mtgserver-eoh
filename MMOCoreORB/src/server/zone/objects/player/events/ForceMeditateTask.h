@@ -8,10 +8,14 @@
 
 #include "engine/engine.h"
 #include "server/zone/objects/creature/CreatureObject.h"
+#include "server/zone/objects/creature/buffs/Buff.h"
+#include "server/zone/objects/player/events/MeditativeDiscipline.h"
+#include "templates/params/creature/CreatureAttribute.h"
 
 class ForceMeditateTask: public Task {
 	ManagedReference<CreatureObject*> player;
 	String moodString;
+	int meditativeTicks = 0;
 
 public:
 	ForceMeditateTask(CreatureObject* pl) {
@@ -35,6 +39,8 @@ public:
 			if (!player->isMeditating())
 				return;
 
+			if (player->hasSkill("force_trial_meditative_discipline") && meditativeDisciplineShouldApply(meditativeTicks))
+				applyMeditativeBuff(meditativeBuffDef(pickMeditativeBuff(System::random(2))));
 
 			if (fmeditateTask != nullptr)
 				fmeditateTask->reschedule(5000);
@@ -42,6 +48,22 @@ public:
 		} catch (Exception& e) {
 			player->error("unreported exception caught in ForceMeditateTask::activate");
 		}
+	}
+
+	// One of the three Meditative Discipline buffs; they share a CRC, so this replaces the one before.
+	void applyMeditativeBuff(const MeditativeBuffDef& def) {
+		ManagedReference<Buff*> buff = new Buff(player, def.crc, def.durationSeconds, BuffType::SKILL);
+
+		Locker buffLocker(buff);
+
+		for (const auto& mod : def.skillMods)
+			buff->setSkillModifier(mod.first, mod.second);
+
+		if (def.strength != 0)
+			buff->setAttributeModifier(CreatureAttribute::STRENGTH, def.strength);
+
+		player->addBuff(buff);
+		player->sendSystemMessage("Your meditation settles into " + def.name + ".");
 	}
 
 };
