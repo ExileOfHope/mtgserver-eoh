@@ -1,9 +1,12 @@
 // Meditative Discipline (Jedi Trials plan, Task 10): NGE's meditation buffs, the Visions of the Past, Present and
-// Future, while Force Meditating.
+// Future, while Force Meditating. JediMeditationTest (Force Meditate split plan, Task 1): the rules that separate
+// Force Meditate (the visions) from Force Recovery (Force Synergy IV's regen meditation).
 #include "gtest/gtest.h"
+#include "server/zone/objects/player/events/JediMeditation.h"
 #include "server/zone/objects/player/events/MeditativeDiscipline.h"
 
 #include <set>
+#include <string>
 
 namespace {
 
@@ -28,6 +31,15 @@ struct FakeBuffHolder {
 	bool removeBuff(uint32 crc) {
 		removed.push_back(crc);
 		return active.erase(crc) > 0;
+	}
+};
+
+// Stands in for CreatureObject's containsPendingTask.
+struct FakeTaskHolder {
+	std::set<std::string> pending;
+
+	bool containsPendingTask(const char* name) {
+		return pending.count(name) > 0;
 	}
 };
 
@@ -114,4 +126,35 @@ TEST(MeditativeDisciplineTest, ANewVisionClearsTheOthers) {
 
 	EXPECT_EQ(holder.active, (std::set<uint32>{ present, unrelated }));
 	EXPECT_EQ(holder.removed, std::vector<uint32>{ past });
+}
+
+TEST(JediMeditationTest, TaskNamesCoverBothMeditations) {
+	ASSERT_EQ(JediMeditation::TASK_COUNT, 2);
+	EXPECT_STREQ(JediMeditation::TASKS[0], "forcerecovery");
+	EXPECT_STREQ(JediMeditation::TASKS[1], "forcemeditate");
+	EXPECT_STREQ(JediMeditation::NOT_SITTING_MESSAGE, "@jedi_rank_trials:meditate_not_sitting");
+}
+
+TEST(JediMeditationTest, OnlyForceRecoveryTriplesRegen) {
+	EXPECT_EQ(JediMeditation::forceRegenMultiplier(true, true), 3);
+	EXPECT_EQ(JediMeditation::forceRegenMultiplier(true, false), 1);  // Force Meditate or Teras Kasi
+	EXPECT_EQ(JediMeditation::forceRegenMultiplier(false, true), 1);  // task left after the state ended
+	EXPECT_EQ(JediMeditation::forceRegenMultiplier(false, false), 1);
+}
+
+TEST(JediMeditationTest, ForceMeditateNeedsToSitOnTheGround) {
+	EXPECT_TRUE(JediMeditation::canStartForceMeditate(true, false));
+	EXPECT_FALSE(JediMeditation::canStartForceMeditate(true, true));   // on a chair
+	EXPECT_FALSE(JediMeditation::canStartForceMeditate(false, false)); // standing
+}
+
+TEST(JediMeditationTest, EitherTaskCountsAsJediMeditation) {
+	FakeTaskHolder holder;
+	EXPECT_FALSE(JediMeditation::isInJediMeditation(holder));
+	holder.pending = {"meditate"};  // Teras Kasi
+	EXPECT_FALSE(JediMeditation::isInJediMeditation(holder));
+	holder.pending = {"forcerecovery"};
+	EXPECT_TRUE(JediMeditation::isInJediMeditation(holder));
+	holder.pending = {"forcemeditate"};
+	EXPECT_TRUE(JediMeditation::isInJediMeditation(holder));
 }
