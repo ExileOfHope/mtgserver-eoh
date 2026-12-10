@@ -142,8 +142,12 @@ function JediHolocronCollection:giveSetReward(pPlayer, set)
 	end
 end
 
--- Arc contract. Studying needs no setup; the step is told by its popup.
+-- Arc contract. Studying needs no setup; the step is told by its popup. Studied pieces stay learned through a
+-- reset of the trial, so a player who studied all 20 before moves straight on (every use would be a duplicate).
 function JediHolocronCollection:startStep(pPlayer, step)
+	if (#self:getStudied(pPlayer) >= #self.SLOTS) then
+		RankTrials:completeStep(pPlayer, self.STEP_NAME)
+	end
 end
 
 function JediHolocronCollection:cleanup(pPlayer)

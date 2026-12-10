@@ -282,6 +282,33 @@ local function stepCompletesAfterAll20()
 	assert(#HelperFuncs:splitString(studied(player), ",") == 20)
 end
 
+-- Studied holocrons stay learned through a reset of the Knight trial (lost eligibility, or a lost title restarting
+-- it). With all 20 studied, reaching the step again moves straight past it: every use would be a duplicate, so the
+-- step could never finish. Part-way, the step begins as usual with the pieces already studied.
+local function backOnTheTrial(player)
+	player.data["KnightTrials:startedTrials"] = "1"
+	player.data["KnightTrials:stepsDone"] = "tusken_raider,ancient_bull_rancor,stintaril_prowler,blurrg_raptor"
+	RankTrials:startNextStep(player)
+end
+
+local function studiedHolocronsSurviveAReset()
+	local player = newHolocronStudent()
+	studySet(player, 1)
+	studySet(player, 2)
+	RankTrials:resetTrial(player, "knight")
+	assert(#HelperFuncs:splitString(studied(player), ",") == 20)
+	backOnTheTrial(player)
+	assert(RankTrials:isStepDone(player, "knight", "holocrons"))
+	assert(RankTrials:getCurrentStep(player).trialName == "light_or_dark")
+
+	local partial = newHolocronStudent()
+	studySet(partial, 1)
+	RankTrials:resetTrial(partial, "knight")
+	backOnTheTrial(partial)
+	assert(RankTrials:getCurrentStep(partial).trialName == "holocrons")
+	assert(#HelperFuncs:splitString(studied(partial), ",") == 10)
+end
+
 -- Every source mobile carries its side's tier group at the tier's chance.
 local SOURCES = {
 	{ "dathomir/nightsister_initiate", "sith", 1 }, { "dathomir/nightsister_rancor_tamer", "sith", 1 },
@@ -366,6 +393,7 @@ studyMarksSlotAndDestroysItem()
 duplicateAndOffStepUseKeepItem()
 setRewardsOnCompletion()
 stepCompletesAfterAll20()
+studiedHolocronsSurviveAReset()
 dropTierAssignment()
 assert(#errors == 0, errors[1])
 print("Jedi trial step tests passed")
