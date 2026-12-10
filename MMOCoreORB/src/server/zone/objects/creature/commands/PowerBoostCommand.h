@@ -8,7 +8,7 @@
 #include "templates/params/creature/CreatureAttribute.h"
 #include "server/zone/objects/creature/buffs/PowerBoostBuff.h"
 
-#include "server/zone/objects/player/events/ForceMeditateTask.h"
+#include "server/zone/objects/player/events/JediMeditation.h"
 
 
 class PowerBoostCommand : public QueueCommand {
@@ -36,10 +36,8 @@ public:
 			return GENERALERROR;
 
 		}
-		// check if user is FORCE meditating as Jedi instead of just regular TK meditate.
-		Reference<ForceMeditateTask*> medTask = creature->getPendingTask("forcemeditate").castTo<ForceMeditateTask*>();
-
-		if (medTask != nullptr) {
+		// check if user is FORCE meditating as Jedi (Force Meditate or Force Recovery) instead of just regular TK meditate.
+		if (JediMeditation::isInJediMeditation(*creature)) {
 			creature->sendSystemMessage("@error_message:wrong_state"); // You cannot complete that action while in your current state.
 			return GENERALERROR;
 		}

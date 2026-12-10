@@ -9,12 +9,12 @@
 #include "engine/engine.h"
 #include "server/zone/objects/creature/CreatureObject.h"
 #include "server/zone/objects/creature/buffs/Buff.h"
+#include "server/zone/objects/player/events/JediMeditation.h"
 #include "server/zone/objects/player/events/MeditativeDiscipline.h"
 #include "templates/params/creature/CreatureAttribute.h"
 
 class ForceMeditateTask: public Task {
 	ManagedReference<CreatureObject*> player;
-	String moodString;
 	int meditativeTicks = 0;
 
 public:
@@ -22,19 +22,11 @@ public:
 		player = pl;
 	}
 
-	void setMoodString(const String& ms) {
-		moodString = ms;
-	}
-
-	String getMoodString() {
-		return moodString;
-	}
-
 	void run() {
 		Locker playerLocker(player);
 
 		try {
-			Reference<ForceMeditateTask*> fmeditateTask = player->getPendingTask("forcemeditate").castTo<ForceMeditateTask*>();
+			Reference<ForceMeditateTask*> fmeditateTask = player->getPendingTask(JediMeditation::FORCE_MEDITATE_TASK).castTo<ForceMeditateTask*>();
 
 			if (!player->isMeditating())
 				return;

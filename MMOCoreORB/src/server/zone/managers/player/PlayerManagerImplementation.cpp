@@ -50,7 +50,7 @@
 
 #include "server/zone/objects/player/events/PlayerIncapacitationRecoverTask.h"
 #include "server/zone/objects/creature/events/ProposeUnityExpiredTask.h"
-#include "server/zone/objects/player/events/ForceMeditateTask.h"
+#include "server/zone/objects/player/events/JediMeditation.h"
 #include "server/zone/objects/player/events/MeditateTask.h"
 #include "server/zone/objects/player/events/LogoutTask.h"
 #include "server/zone/objects/player/sessions/EntertainingSession.h"
@@ -3238,14 +3238,16 @@ int PlayerManagerImplementation::notifyObserverEvent(uint32 eventType, Observabl
 					meditateTask->cancel();
 			}
 
-			// Check POSTERCHANGE on Force Meditate...
-			Reference<ForceMeditateTask*> fmeditateTask = creature->getPendingTask("forcemeditate").castTo<ForceMeditateTask*>( );
+			// Check POSTERCHANGE on the Jedi meditations (Force Meditate and Force Recovery)...
+			for (const char* taskName : JediMeditation::TASKS) {
+				Reference<Task*> jediMeditationTask = creature->getPendingTask(taskName);
 
-			if (fmeditateTask != nullptr) {
-				creature->removePendingTask("forcemeditate");
+				if (jediMeditationTask != nullptr) {
+					creature->removePendingTask(taskName);
 
-				if (fmeditateTask->isScheduled())
-					fmeditateTask->cancel();
+					if (jediMeditationTask->isScheduled())
+						jediMeditationTask->cancel();
+				}
 			}
 		}
 

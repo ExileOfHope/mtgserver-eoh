@@ -73,7 +73,7 @@
 
 #include "server/zone/objects/tangible/deed/eventperk/EventPerkDeed.h"
 #include "server/zone/managers/player/QuestInfo.h"
-#include "server/zone/objects/player/events/ForceMeditateTask.h"
+#include "server/zone/objects/player/events/JediMeditation.h"
 #include "server/zone/objects/player/sui/callbacks/FieldFactionChangeSuiCallback.h"
 #include "server/zone/packets/ui/DestroyClientPathMessage.h"
 #include "server/zone/objects/player/sui/messagebox/SuiMessageBox.h"
@@ -2886,14 +2886,8 @@ void PlayerObjectImplementation::doForceRegen() {
 
 	const static uint32 tick = 5;
 
-	uint32 modifier = 1;
-
-	if (creature->isMeditating()) {
-		Reference<ForceMeditateTask*> medTask = creature->getPendingTask("forcemeditate").castTo<ForceMeditateTask*>();
-
-		if (medTask != nullptr)
-			modifier = 3;
-	}
+	// Force Recovery triples the regen while the player meditates; Force Meditate's visions don't.
+	uint32 modifier = JediMeditation::forceRegenMultiplier(creature->isMeditating(), creature->containsPendingTask(JediMeditation::FORCE_RECOVERY_TASK));
 
 	uint32 forceTick = tick * modifier;
 

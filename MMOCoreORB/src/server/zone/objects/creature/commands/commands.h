@@ -226,6 +226,7 @@
 #include "ForceLightningSingle1Command.h"
 #include "ForceLightningSingle2Command.h"
 #include "ForceMeditateCommand.h"
+#include "ForceRecoveryCommand.h"
 #include "ForceOfWillCommand.h"
 #include "ForceProtectionCommand.h"
 #include "ForceResistBleedingCommand.h"

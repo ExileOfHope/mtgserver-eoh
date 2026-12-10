@@ -256,6 +256,7 @@
 #include "server/zone/objects/creature/commands/ForceLightningSingle1Command.h"
 #include "server/zone/objects/creature/commands/ForceLightningSingle2Command.h"
 #include "server/zone/objects/creature/commands/ForceMeditateCommand.h"
+#include "server/zone/objects/creature/commands/ForceRecoveryCommand.h"
 #include "server/zone/objects/creature/commands/ForceOfWillCommand.h"
 #include "server/zone/objects/creature/commands/ForceProtectionCommand.h"
 #include "server/zone/objects/creature/commands/ForceResistBleedingCommand.h"
@@ -672,6 +673,7 @@ void CommandConfigManager::registerCommands2() {
 	commandFactory.registerCommand<ForceLightningSingle1Command>(String("forceLightningSingle1").toLowerCase());
 	commandFactory.registerCommand<ForceLightningSingle2Command>(String("forceLightningSingle2").toLowerCase());
 	commandFactory.registerCommand<ForceMeditateCommand>(String("forceMeditate").toLowerCase());
+	commandFactory.registerCommand<ForceRecoveryCommand>(String("forceRecovery").toLowerCase());
 	commandFactory.registerCommand<ForceOfWillCommand>(String("forceOfWill").toLowerCase());
 	commandFactory.registerCommand<ForceProtectionCommand>(String("forceProtection").toLowerCase());
 	commandFactory.registerCommand<ForceResistBleedingCommand>(String("forceResistBleeding").toLowerCase());
