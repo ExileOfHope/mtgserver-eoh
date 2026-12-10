@@ -148,7 +148,8 @@ padawanTrialQuests = {
 -- Rank trial steps, in order. Progress is stored by trialName, so names must stay unique across all ranks.
 -- Fields: trialName, trialType; huntTarget / rebelTarget / imperialTarget / huntGoal for hunts; arc, the step
 -- screenplay for TRIAL_COLLECT, TRIAL_RETRIEVE, TRIAL_ARC, TRIAL_HUNT_CHAIN and TRIAL_DUEL; optional light and
--- dark tables that override any field for that council; journalTask (0-15).
+-- dark tables that override any field for that council; journalTask (0-15), the step's row in the rank's journal
+-- quest (a variant whose text differs has its own row, as dark = { journalTask = N }).
 rankTrialQuests = {}
 
 -- Knight (125 points): proving yourself and choosing a side.
@@ -198,7 +199,8 @@ rankTrialQuests.knight = {
 		rebelTarget = "storm_commando",
 		imperialTarget = "rebel_commando",
 		huntGoal = 47,
-		journalTask = 6
+		journalTask = 6,
+		dark = { journalTask = 7 }
 	},
 }
 
@@ -210,7 +212,8 @@ rankTrialQuests.guardian = {
 		rebelTarget = "imperial_surface_marshal;imperial_high_general;imperial_general",
 		imperialTarget = "rebel_high_general;rebel_surface_marshal;rebel_general",
 		huntGoal = 22,
-		journalTask = 3
+		journalTask = 3,
+		dark = { journalTask = 8 }
 	},
 	{
 		trialName = "corvette_officer",
@@ -218,7 +221,8 @@ rankTrialQuests.guardian = {
 		rebelTarget = "stormtrooper_novatrooper_elite_commander",
 		imperialTarget = "corvette_rebel_rear_admiral",
 		huntGoal = 4,
-		journalTask = 4
+		journalTask = 4,
+		dark = { journalTask = 9 }
 	},
 }
 

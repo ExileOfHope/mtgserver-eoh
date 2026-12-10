@@ -36,6 +36,12 @@ function Entity:getTemplateObjectPath() return self.template end
 function Entity:isASubChildOf(other) return self.owner == other end
 function Entity:destroyObjectFromWorld() self.destroyedFromWorld = true end
 function Entity:destroyObjectFromDatabase() self.destroyed = true end
+-- The rank-trial journal (tested in JediRankTrialsTest) is not checked here.
+for _, method in ipairs({ "activateJournalQuest", "completeJournalQuest", "clearJournalQuest", "activateJournalQuestTask",
+	"completeJournalQuestTask", "clearJournalQuestTask" }) do
+	Entity[method] = function() end
+end
+function Entity:isJournalQuestActive() return false end
 
 local function newEntity(values)
 	nextId = nextId + 1

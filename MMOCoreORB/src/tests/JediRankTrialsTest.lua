@@ -45,6 +45,34 @@ function Entity:isInRangeWithObject(other, range)
 	return self.zone == other.zone and ((self.x - other.x) ^ 2 + (self.y - other.y) ^ 2) <= range ^ 2
 end
 
+-- Journal quests as PlayerObjectImplementation keeps them: activating a quest that has an owner (even a completed
+-- one) does nothing and otherwise opens task 0; a task completes only while active; tasks run 0-15.
+function Entity:quest(crc) self.journal = self.journal or {}; return self.journal[crc] end
+function Entity:activateJournalQuest(crc)
+	if (self:quest(crc) ~= nil) then return end
+	self.journal[crc] = { active = {}, completed = {}, done = false }
+	self:activateJournalQuestTask(crc, 0)
+end
+function Entity:completeJournalQuest(crc) local q = self:quest(crc); if (q ~= nil) then q.done = true end end
+function Entity:clearJournalQuest(crc) self:quest(crc); self.journal[crc] = nil end
+function Entity:activateJournalQuestTask(crc, task)
+	local q = self:quest(crc)
+	assert(type(task) == "number", "journal task must be a number")
+	if (q == nil or task > 15) then return end
+	q.active[task], q.completed[task] = true, nil
+end
+function Entity:completeJournalQuestTask(crc, task)
+	local q = self:quest(crc)
+	if (q == nil or not q.active[task]) then return end
+	q.active[task], q.completed[task] = nil, true
+end
+function Entity:clearJournalQuestTask(crc, task)
+	local q = self:quest(crc)
+	if (q ~= nil) then q.active[task], q.completed[task] = nil, nil end
+end
+function Entity:isJournalQuestActive(crc) local q = self:quest(crc); return q ~= nil and not q.done end
+function Entity:isJournalQuestComplete(crc) local q = self:quest(crc); return q ~= nil and q.done end
+
 local function newEntity(values)
 	nextId = nextId + 1
 	values.id = values.id or nextId
@@ -133,8 +161,8 @@ function FakeArc:cleanup(pPlayer) self.cleaned = self.cleaned + 1 end
 
 local function useFakeKnightList()
 	rankTrialQuests.knight = {
-		{ trialName = "fake_hunt", trialType = TRIAL_HUNT, huntTarget = "womp_rat", huntGoal = 2 },
-		{ trialName = "fake_arc", trialType = TRIAL_ARC, arc = "FakeArc", light = { arcSide = "light" }, dark = { arcSide = "dark" } },
+		{ trialName = "fake_hunt", trialType = TRIAL_HUNT, huntTarget = "womp_rat", huntGoal = 2, journalTask = 0 },
+		{ trialName = "fake_arc", trialType = TRIAL_ARC, arc = "FakeArc", journalTask = 1, light = { arcSide = "light" }, dark = { arcSide = "dark", journalTask = 2 } },
 	}
 	FakeArc.started, FakeArc.cleaned = {}, 0
 	suis, awards = {}, {}
@@ -469,6 +497,121 @@ local function migratesOldKnightProgressByName()
 	assert(readScreenPlayData(knight, "KnightTrials", "trialsCompleted") == "")
 end
 
+-- "open|done active=<tasks> completed=<tasks>", or "none" when the player has no such journal quest.
+local function journal(player, crc)
+	local q = player:quest(crc)
+	if (q == nil) then return "none" end
+	local function list(set)
+		local result = {}
+		for task in pairs(set) do table.insert(result, task) end
+		table.sort(result)
+		return table.concat(result, ",")
+	end
+	return (q.done and "done" or "open") .. " active=" .. list(q.active) .. " completed=" .. list(q.completed)
+end
+
+local function journalFollowsSteps()
+	-- crc32_mpeg2 of quest/jedi_trial_<rank>, the names in misc/quest_crc_string_table.iff (balance TRE).
+	assert(RankTrials.QUEST_CRC.knight == 1315315226)
+	assert(RankTrials.QUEST_CRC.guardian == 59186578)
+	assert(RankTrials.QUEST_CRC.master == 73945860)
+	local crc = RankTrials.QUEST_CRC.knight
+
+	-- Offered: the quest shows with no task; each step opens its row and ticks it off when done; the title ends it.
+	useFakeKnightList()
+	local player = newPlayer(JediTrials.COUNCIL_LIGHT, FACTIONREBEL)
+	RankTrials:start(player, "knight")
+	assert(journal(player, crc) == "open active= completed=", journal(player, crc))
+	RankTrials:startNextStep(player)
+	assert(journal(player, crc) == "open active=0 completed=", journal(player, crc))
+	RankTrials:showCurrentStep(player)
+	assert(journal(player, crc) == "open active=0 completed=", journal(player, crc))
+	RankTrials:completeStep(player, "fake_hunt")
+	assert(journal(player, crc) == "open active=1 completed=0", journal(player, crc))
+	RankTrials:completeStep(player, "fake_arc")
+	assert(journal(player, crc) == "done active= completed=0,1", journal(player, crc))
+	assert(journal(player, RankTrials.QUEST_CRC.guardian) == "none")
+
+	-- A step that varies by council opens the council's row.
+	useFakeKnightList()
+	local dark = newPlayer(JediTrials.COUNCIL_DARK, FACTIONIMPERIAL)
+	startOnFirstStep(dark)
+	RankTrials:completeStep(dark, "fake_hunt")
+	assert(journal(dark, crc) == "open active=2 completed=0", journal(dark, crc))
+
+	-- Losing the requirements removes the quest with the progress; starting again shows it fresh.
+	dark.eligible = false
+	RankTrials:completeStep(dark, "fake_arc")
+	assert(journal(dark, crc) == "none", journal(dark, crc))
+	dark.eligible = nil
+	startOnFirstStep(dark)
+	assert(journal(dark, crc) == "open active=0 completed=", journal(dark, crc))
+
+	-- A failed award leaves the quest open; the retry that awards the title completes it.
+	useFakeKnightList()
+	local unlucky = newPlayer(JediTrials.COUNCIL_LIGHT, FACTIONREBEL)
+	startOnFirstStep(unlucky)
+	RankTrials:completeStep(unlucky, "fake_hunt")
+	local realAward = awardSkill
+	awardSkill = function() error("simulated award failure") end
+	RankTrials:completeStep(unlucky, "fake_arc")
+	awardSkill = realAward
+	table.remove(errors)
+	assert(journal(unlucky, crc) == "open active= completed=0,1", journal(unlucky, crc))
+	RankTrials:showCurrentStep(unlucky)
+	assert(journal(unlucky, crc) == "done active= completed=0,1", journal(unlucky, crc))
+
+	-- Progress from before the journal (or a cleared journal) is shown at login, finished steps ticked off on the
+	-- council's rows.
+	useFakeKnightList()
+	table.insert(rankTrialQuests.knight, { trialName = "fake_last", trialType = TRIAL_HUNT, huntTarget = "bantha", huntGoal = 1, journalTask = 3 })
+	local migrated = newPlayer(JediTrials.COUNCIL_DARK, FACTIONIMPERIAL)
+	startOnFirstStep(migrated)
+	RankTrials:completeStep(migrated, "fake_hunt")
+	migrated.journal = nil
+	RankTrials:onPlayerLoggedIn(migrated)
+	assert(journal(migrated, crc) == "open active=2 completed=0", journal(migrated, crc))
+	RankTrials:completeStep(migrated, "fake_arc")
+	migrated.journal = nil
+	RankTrials:onPlayerLoggedIn(migrated)
+	assert(journal(migrated, crc) == "open active=3 completed=0,2", journal(migrated, crc))
+
+	-- Offered but not begun: the quest shows at login too.
+	useFakeKnightList()
+	local offered = newPlayer()
+	RankTrials:start(offered, "knight")
+	offered.journal = nil
+	RankTrials:onPlayerLoggedIn(offered)
+	assert(journal(offered, crc) == "open active= completed=", journal(offered, crc))
+
+	-- A step with no journal row changes nothing in the journal.
+	useFakeKnightList()
+	table.insert(rankTrialQuests.knight, 1, { trialName = "unlisted", trialType = TRIAL_HUNT, huntTarget = "bantha", huntGoal = 1 })
+	local plain = newPlayer()
+	startOnFirstStep(plain)
+	assert(journal(plain, crc) == "open active= completed=", journal(plain, crc))
+
+	-- Real lists: every step (and dark variant) has its own row, 0-15, within its rank.
+	useRealLists()
+	for rankKey, list in pairs(rankTrialQuests) do
+		local seen = {}
+		for _, step in ipairs(list) do
+			for _, task in ipairs({ step.journalTask, step.dark and step.dark.journalTask, step.light and step.light.journalTask }) do
+				if (task ~= nil and task ~= false) then
+					assert(task >= 0 and task <= 15 and not seen[task], rankKey .. " " .. step.trialName)
+					seen[task] = true
+				end
+			end
+			assert(step.journalTask ~= nil, rankKey .. " " .. step.trialName .. " has no journal row")
+		end
+	end
+	for _, trialName in ipairs({ "enemy_soldier" }) do
+		assert(findStep("knight", trialName).dark.journalTask == 7)
+	end
+	assert(findStep("guardian", "high_general").dark.journalTask == 8)
+	assert(findStep("guardian", "corvette_officer").dark.journalTask == 9)
+end
+
 startsAtFirstStepAndPersistsByName()
 completeStepIgnoresWrongName()
 variantResolvedFromCouncil()
@@ -477,5 +620,6 @@ lastStepUnlocksRankOnce()
 huntStepsStillWork()
 knightListMatchesSpec()
 migratesOldKnightProgressByName()
+journalFollowsSteps()
 assert(#errors == 0, errors[1])
 print("Jedi rank trial tests passed")

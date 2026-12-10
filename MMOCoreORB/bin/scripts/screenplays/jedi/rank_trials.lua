@@ -8,10 +8,18 @@
 --   completedTrials 1 once the title has been awarded
 -- Hunts keep their count in the shared JediTrials huntTarget / huntTargetCount / huntTargetGoal keys.
 --
+-- Journal: each rank is a journal quest (quest/jedi_trial_<rank>, tables and strings in mtg_precu_balance.tre); a
+-- step's journalTask is its row, and a council variant may name its own row. The quest opens when the trial is
+-- offered, each step's row opens when the step begins and is ticked off when it is done, and the title completes the
+-- quest. Losing the trial removes the quest.
+--
 -- Arc contract: the step screenplay named by step.arc exposes :startStep(pPlayer, step) and :cleanup(pPlayer), and
 -- calls RankTrials:completeStep(pPlayer, step.trialName) when the player finishes the step.
 RankTrials = ScreenPlay:new {
 	ARC_TYPES = { [TRIAL_COLLECT] = true, [TRIAL_RETRIEVE] = true, [TRIAL_ARC] = true, [TRIAL_HUNT_CHAIN] = true, [TRIAL_DUEL] = true },
+
+	-- crc32_mpeg2 of "quest/jedi_trial_<rank>" (misc/quest_crc_string_table.iff).
+	QUEST_CRC = { knight = 1315315226, guardian = 59186578, master = 73945860 },
 
 	TEXT = {
 		knight = {
@@ -42,6 +50,62 @@ end
 
 function RankTrials:getDataName(rankKey)
 	return JediTrials.RANKS[rankKey].data
+end
+
+local function getGhost(pPlayer)
+	local pGhost = CreatureObject(pPlayer):getPlayerObject()
+
+	if (pGhost == nil) then
+		return nil
+	end
+
+	return PlayerObject(pGhost)
+end
+
+-- Shows the rank's journal quest when it isn't showing: a fresh quest (activateJournalQuest also opens row 0, which
+-- is closed again) with the steps already done ticked off, so a restarted trial or progress from before the journal
+-- shows correctly.
+function RankTrials:openJournal(pPlayer, rankKey, notify)
+	local ghost = getGhost(pPlayer)
+	local crc = self.QUEST_CRC[rankKey]
+
+	if (ghost == nil or crc == nil or ghost:isJournalQuestActive(crc)) then
+		return
+	end
+
+	ghost:clearJournalQuest(crc, false)
+	ghost:activateJournalQuest(crc, notify == true)
+	ghost:clearJournalQuestTask(crc, 0, false)
+
+	for _, step in ipairs(rankTrialQuests[rankKey]) do
+		local task = self:resolveStep(pPlayer, step).journalTask
+
+		if (task ~= nil and self:isStepDone(pPlayer, rankKey, step.trialName)) then
+			ghost:activateJournalQuestTask(crc, task, false)
+			ghost:completeJournalQuestTask(crc, task, false)
+		end
+	end
+end
+
+-- Opens (done false) or ticks off (done true) a resolved step's journal row.
+function RankTrials:updateJournalTask(pPlayer, rankKey, step, done, notify)
+	self:openJournal(pPlayer, rankKey, notify)
+
+	local ghost = getGhost(pPlayer)
+
+	if (ghost == nil or step.journalTask == nil) then
+		return
+	end
+
+	local crc = self.QUEST_CRC[rankKey]
+
+	if (done) then
+		-- A row completes only while open.
+		ghost:activateJournalQuestTask(crc, step.journalTask, false)
+		ghost:completeJournalQuestTask(crc, step.journalTask, notify == true)
+	else
+		ghost:activateJournalQuestTask(crc, step.journalTask, notify == true)
+	end
 end
 
 -- The rank whose trial the player has started and not completed, lowest first.
@@ -233,6 +297,7 @@ function RankTrials:start(pPlayer, rankKey)
 	local dataName = self:getDataName(rankKey)
 	writeScreenPlayData(pPlayer, dataName, "startedTrials", 1)
 	deleteScreenPlayData(pPlayer, dataName, "currentStep")
+	self:openJournal(pPlayer, rankKey, true)
 
 	local planetName = getStringId("@jedi_trials:" .. SceneObject(pShrine):getZoneName())
 	local prompt
@@ -283,7 +348,15 @@ function RankTrials:startNextStep(pPlayer, afterCompletion)
 	end
 
 	if (nextStep == nil) then
+		self:openJournal(pPlayer, rankKey, false)
 		JediTrials:unlockRank(pPlayer, rankKey)
+
+		local ghost = getGhost(pPlayer)
+
+		if (ghost ~= nil and tonumber(readScreenPlayData(pPlayer, self:getDataName(rankKey), "completedTrials")) == 1) then
+			ghost:completeJournalQuest(self.QUEST_CRC[rankKey], true)
+		end
+
 		return
 	end
 
@@ -293,6 +366,8 @@ function RankTrials:startNextStep(pPlayer, afterCompletion)
 end
 
 function RankTrials:beginStep(pPlayer, rankKey, step, afterCompletion)
+	self:updateJournalTask(pPlayer, rankKey, step, false, true)
+
 	if (step.trialType == TRIAL_COUNCIL) then
 		self:sendCouncilChoiceSui(pPlayer, rankKey)
 		return
@@ -366,6 +441,7 @@ function RankTrials:completeStep(pPlayer, trialName)
 
 	self:endStep(pPlayer, step)
 	self:markStepDone(pPlayer, rankKey, trialName)
+	self:updateJournalTask(pPlayer, rankKey, step, true, true)
 	self:startNextStep(pPlayer, true)
 
 	return true
@@ -542,6 +618,12 @@ function RankTrials:resetTrial(pPlayer, rankKey)
 	end
 
 	self:unsetTrialShrine(pPlayer)
+
+	local ghost = getGhost(pPlayer)
+
+	if (ghost ~= nil) then
+		ghost:clearJournalQuest(self.QUEST_CRC[rankKey], true)
+	end
 end
 
 -- A completed trial whose title was later lost starts again from the first step.
@@ -770,12 +852,19 @@ function RankTrials:onPlayerLoggedIn(pPlayer)
 		return
 	end
 
+	-- Progress from before the journal, or a journal that was cleared, shows again.
+	self:openJournal(pPlayer, rankKey, false)
+
 	if (not self:hasBegun(pPlayer, rankKey)) then
 		self:ensureTrialShrine(pPlayer, rankKey)
 		return
 	end
 
 	local step = self:getCurrentStep(pPlayer)
+
+	if (step ~= nil) then
+		self:updateJournalTask(pPlayer, rankKey, step, false, false)
+	end
 
 	if (step ~= nil and self:isHuntStep(step)) then
 		self:ensureHuntData(pPlayer, step)
