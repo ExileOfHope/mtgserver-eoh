@@ -6,105 +6,107 @@ MustafarMainNwSpawners = InterestAreaSpawner:new {
 	screenplayName = "MustafarMainNwSpawners",
 	zoneName = "mustafar",
 	activationChance = 100,
+	-- NGE area spawners never switch off; each spawner's respawnMin/respawnMax (seconds) is its NGE spawn time
+	alwaysActive = true,
 	respawnTimer = 300,
 	forceDespawn = 3,
 
 	spawnerData = {
-		{-200.66, 19.9804, 2377.76, 0, 20, 60, 10, 90, {{"mustafar/malfosa", 1}}}, -- malfosa
-		{152.66, 198.604, 508.921, 166.9, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true}, -- leader_04
-		{170.09, 158.237, 374.526, 38.2, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true}, -- leader_03
-		{147.09, 131.294, 135.689, -63, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true}, -- leader_02
-		{191.01, 118.459, 106.927, 9.6, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true}, -- leader_01
-		{-1702.87, 48.0588, 2135.67, 260.8, 20, 60, 10, 90, {{"mustafar/xandank_trophy_leader", 1}}, radius = 0, stationary = true}, -- xandank_trophy_packleader
-		{-1705.98, 48.0588, 2128.82, 0, 20, 60, 10, 90, {{"mustafar/xandank_trophy_pack", 6}}, loiter = true}, -- xandank_trophy_pack
-		{226.01, 38.1387, 3112.45, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 4}}, loiter = true}, -- ruins_mindless_04
-		{179.39, 19.9804, 2925.14, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, loiter = true}, -- ruins_frenzied_03
-		{178.6, 20.0181, 2936.77, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, loiter = true}, -- ruins_mindless_03
-		{183.73, 31.7318, 3050.53, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, loiter = true}, -- ruins_frenzied_02
-		{179.45, 31.3013, 3044.05, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, loiter = true}, -- ruins_mindless_02
-		{328.21, 32.9908, 2874.14, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, loiter = true}, -- ruins_frenzied_01
-		{332.77, 32.2573, 2863.68, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, loiter = true}, -- ruins_mindless_01
-		{-2547.06, 123.477, 3179.45, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 5}}, loiter = true}, -- jedi_two_coyn_trooper_09
-		{-2412.42, 138.652, 3099.65, -79.9, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 3}}, radius = 6, stationary = true}, -- jedi_two_coyn_shock_05
-		{-2455.02, 114.549, 3174.72, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 4}}, loiter = true}, -- jedi_two_coyn_commando_08
-		{-2547.14, 114.549, 3114.33, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 4}}, loiter = true}, -- jedi_two_coyn_commando_07
-		{-2705.34, 112.428, 3193.55, 259.2, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 3}}, radius = 4, stationary = true}, -- jedi_two_coyn_trooper_08
-		{-2755.07, 112.592, 3151.96, -68.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 3}}, radius = 4, stationary = true}, -- jedi_two_coyn_trooper_07
-		{-2569.69, 114.549, 3095.3, -34.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 3}}, radius = 4, stationary = true}, -- jedi_two_coyn_commando_05
-		{-2543.75, 114.549, 3086.57, -17.7, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 3}}, radius = 4, stationary = true}, -- jedi_two_coyn_commando_04
-		{-2521.75, 114.859, 3098.29, -82.9, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 3}}, radius = 4, stationary = true}, -- jedi_two_coyn_commando_03
-		{-2490.56, 119.941, 3252.67, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 6}}, loiter = true}, -- jedi_two_coyn_trooper_06
-		{-2603.55, 113.549, 3263.06, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 8}}, loiter = true}, -- jedi_two_coyn_trooper_05
-		{-2634.49, 128.275, 3050.07, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 8}}, loiter = true}, -- jedi_two_coyn_trooper_04
-		{-2539.62, 130.092, 3039.1, -73.7, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 2}}, radius = 4, stationary = true}, -- jedi_two_coyn_shock_06
-		{-2561.14, 130.349, 3026.99, -58.5, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 3}}, radius = 6, stationary = true}, -- jedi_two_coyn_shock_05
-		{-2552.81, 130.55, 3040.76, 223.5, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_captain_starkill", 1}}, radius = 0, stationary = true}, -- jedi_two_coyn_captain
-		{-2448.81, 114.067, 3163.64, -6.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 1}}, radius = 0, stationary = true}, -- jedi_two_coyn_trooper_03
-		{-2440.47, 114.721, 3163.77, 0.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 1}}, radius = 0, stationary = true}, -- jedi_two_coyn_trooper_02
-		{-2464.06, 130, 3097.35, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 3}}, loiter = true}, -- jedi_two_coyn_trooper_01
-		{-2419.15, 265.078, 3038.76, 71.1, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 1}}, radius = 0, stationary = true}, -- jedi_two_coyn_shock_04
-		{-2419.09, 265.759, 3030.05, 97.5, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 1}}, radius = 0, stationary = true}, -- jedi_two_coyn_shock_03
-		{-2417.35, 266.864, 3014.67, 3.6, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 1}}, radius = 0, stationary = true}, -- jedi_two_coyn_shock_02
-		{-2425.41, 266.864, 3014.66, 35.8, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 1}}, radius = 0, stationary = true}, -- jedi_two_coyn_shock_01
-		{-2421.05, 266.864, 3015.46, 31.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commander_razor", 1}}, radius = 0, stationary = true}, -- jedi_two_coyn_commander
-		{-2214, 44.5049, 2462, 0, 20, 60, 10, 90, {{"mustafar/elite_xandank", 1}}, radius = 0, loiter = true}, -- elite_xandank_spawner
-		{-1463.15, 80.9765, 421.242, 0, 20, 60, 10, 90, {{"mustafar/som_kenobi_reunite_dark_jedi", 1}}, radius = 5, loiter = true}, -- som_kenobi_reunite_dark_jedi
-		{-2137.92, 200.181, 1508.79, 142.3, 20, 60, 10, 90, {{"mustafar/striking_camp_miner_chief", 1}}, radius = 0, stationary = true}, -- striking_camp_miner_chief_04
-		{-2140.59, 199.546, 1515.88, 158, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 3}}, radius = 4, stationary = true}, -- striking_camp_miner_10
-		{-2484.87, 294, 1473.32, 92.8, 20, 60, 10, 90, {{"mustafar/striking_camp_miner_chief", 1}}, radius = 0, stationary = true}, -- striking_camp_miner_chief_03
-		{-2478.03, 294.821, 1472.76, 251, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 2}}, radius = 3, stationary = true}, -- striking_camp_miner_07
-		{-2504.48, 295.737, 1450.08, 194.8, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 3}}, radius = 6, stationary = true}, -- striking_camp_miner_06
-		{-2504.76, 294, 1465.61, 0, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 4}}, loiter = true}, -- striking_camp_miner_06
-		{-2412.95, 316, 1505.38, 0, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 3}}, loiter = true}, -- striking_camp_miner_05
-		{-2394.03, 316, 1507.46, 72.9, 20, 60, 10, 90, {{"mustafar/striking_camp_miner_chief", 1}}, radius = 0, stationary = true}, -- striking_camp_miner_chief_01
-		{-2393.72, 316, 1512.36, 87.2, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 1}}, radius = 0, stationary = true}, -- striking_camp_miner
-		{-2388.97, 316, 1506.36, 43.6, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 1}}, radius = 0, stationary = true}, -- striking_camp_miner_03
-		{-2389.23, 316, 1509.55, 64, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 1}}, radius = 0, stationary = true}, -- stiking_camp_miner_02
-		{-2389.18, 316, 1513.53, 81.5, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 1}}, radius = 0, stationary = true}, -- striking_camp_miner_01
-		{-1604.54, 82.9765, 335.266, 191.4, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true}, -- jedi_one_treasure_guard_07
-		{-1592.62, 82.9765, 329.948, 185.8, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true}, -- jedi_one_treasure_guard_06
-		{-1349.69, 83.3481, 372.45, -53.5, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 2}}, radius = 2, stationary = true}, -- jedi_one_treasure_guard_05
-		{-1368.05, 83.3481, 384.301, 124.9, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_merc", 2}}, radius = 2, stationary = true}, -- jedi_one_treasure_merc_03
-		{-1339.1, 83.3481, 338.911, -3.8, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_protector", 2}}, radius = 2, stationary = true}, -- jedi_one_treasure_protector_04
-		{-1340.37, 83.3481, 359.215, 173.4, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_col_narl", 1}}, radius = 0, stationary = true}, -- jedi_one_treasure_narl
-		{-1386.34, 80.9765, 349.247, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_mix", 4}}, loiter = true}, -- jedi_one_treasure_mix_01
-		{-1376.8, 82.9765, 336.397, 217, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_merc", 1}}, radius = 0, stationary = true}, -- jedi_one_treasure_merc_04
-		{-1402.03, 82.9765, 361.986, -31.4, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_merc", 1}}, radius = 0, stationary = true}, -- jedi_one_treasure_merc_02
-		{-1558.86, 82.9765, 401.983, 213, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true}, -- jedi_one_treasure_guard_04
-		{-1568.97, 82.8647, 392.498, 256.2, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_protector", 1}}, radius = 0, stationary = true}, -- jedi_one_treasure_protector_03
-		{-1552.21, 83.0492, 400.492, 17.9, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_protector", 1}}, radius = 0, stationary = true}, -- jedi_one_treasure_protector_02
-		{-1565.77, 83.278, 399.415, 157.6, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_lislot_bloodscar", 1}}, radius = 0, stationary = true}, -- jedi_one_lislot_bloodscar
-		{-1472.1, 80.9765, 334.98, 178.9, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true}, -- jedi_one_treasure_guard_03
-		{-1390.59, 80.9104, 275.483, 210, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true}, -- jedi_one_treasure_guard_02
-		{-1408.12, 80.9765, 287.063, 209.3, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true}, -- jedi_one_treasure_guard_01
-		{-1518.36, 85.4992, 185.531, 66.3, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 2}}, radius = 2, stationary = true}, -- jedi_one_blackguard_elite_05
-		{-1545.24, 85.4422, 180.246, -52, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_wilder_05
-		{-1563.53, 85.4422, 193.512, 129.1, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 2}}, radius = 2, stationary = true}, -- jedi_one_blackguard_minion_06
-		{-1566.96, 85.4422, 230.104, 181.3, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 2}}, radius = 3, stationary = true}, -- jedi_one_blackguard_minion
-		{-1567.42, 85.4422, 206.24, 3.8, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 3}}, radius = 3, stationary = true}, -- jedi_one_blackguard_elite_04
-		{-1536.69, 82, 211.288, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_mix", 4}}, loiter = true}, -- jedi_one_blackguard_mix_02
-		{-1471, 89.1647, 186.122, 34.7, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_elite_03
-		{-1537.66, 84.7197, 189.359, -62.6, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_wilder_04
-		{-1528.56, 84.5632, 191.783, 245.8, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_wilder_03
-		{-1530.49, 85.1666, 183.755, 58.8, 20, 60, 10, 90, {{"mustafar/jedi_one_vansk_blackguard", 1}}, radius = 0, stationary = true}, -- jedi_one_vansk_blackguard
-		{-1503.53, 93.187, 235.719, 151.9, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_elite_02
-		{-1487.83, 92.5683, 237.473, 150.2, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_elite_01
-		{-1449.27, 89.1647, 181.98, -7.2, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_minion_04
-		{-1454.61, 85.0706, 208.516, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 4}}, loiter = true}, -- jedi_one_blackguard_minion_03
-		{-1428.69, 85.2347, 196.527, 126.9, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_mix", 3}}, radius = 4, stationary = true}, -- jedi_one_blackguard_mix_01
-		{-1412.72, 77.9979, 236.998, 20.7, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_minion_02
-		{-1432.87, 77.9059, 238.587, 32.4, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_minion_01
-		{-1501.61, 94.2824, 261.413, 186.4, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_wilder_02
-		{-1494.1, 94.2824, 258.303, 239.7, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_wilder_01
-		{-1499.96, 94.2824, 257.434, 177.7, 20, 60, 10, 90, {{"mustafar/jedi_one_sansii_kursk", 1}}, radius = 0, stationary = true}, -- jedi_one_blackguard_sansii
-		{134.46, 225.814, 545.392, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 5}}, loiter = true}, -- crash_site_bandit_04
-		{173.78, 156.594, 368.694, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 10}}, loiter = true}, -- crash_site_bandit_03
-		{207.02, 133.925, 229.406, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 10}}, loiter = true}, -- crash_site_bandit_02
-		{141.17, 131.736, 132.503, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 5}}, loiter = true}, -- crash_site_bandit_01
-		{195.71, 118.352, 111.562, 230.6, 20, 60, 10, 90, {{"mustafar/crash_site_bandit_leader_guards", 1}}, radius = 0, stationary = true}, -- crash_site_bandit_leader_guard_04
-		{195.65, 118.254, 103.661, -48.2, 20, 60, 10, 90, {{"mustafar/crash_site_bandit_leader_guards", 1}}, radius = 0, stationary = true}, -- crash_site_bandit_leader_guard_03
-		{187.51, 118.649, 103.61, 30.9, 20, 60, 10, 90, {{"mustafar/crash_site_bandit_leader_guards", 1}}, radius = 0, stationary = true}, -- crash_site_bandit_leader_guard_02
-		{188.52, 119.519, 111.532, 134.2, 20, 60, 10, 90, {{"mustafar/crash_site_bandit_leader_guards", 1}}, radius = 0, stationary = true}, -- crash_site_bandit_leader_guard_01
+		{-200.66, 19.9804, 2377.76, 0, 20, 60, 10, 90, {{"mustafar/malfosa", 1}}, respawnMin = 10800, respawnMax = 20000}, -- malfosa
+		{152.66, 198.604, 508.921, 166.9, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true, respawnMin = 120, respawnMax = 200}, -- leader_04
+		{170.09, 158.237, 374.526, 38.2, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true, respawnMin = 120, respawnMax = 200}, -- leader_03
+		{147.09, 131.294, 135.689, -63, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true, respawnMin = 120, respawnMax = 200}, -- leader_02
+		{191.01, 118.459, 106.927, 9.6, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true, respawnMin = 60, respawnMax = 120}, -- leader_01
+		{-1702.87, 48.0588, 2135.67, 260.8, 20, 60, 10, 90, {{"mustafar/xandank_trophy_leader", 1}}, radius = 0, stationary = true, respawnMin = 300, respawnMax = 600}, -- xandank_trophy_packleader
+		{-1705.98, 48.0588, 2128.82, 0, 20, 60, 10, 90, {{"mustafar/xandank_trophy_pack", 6}}, loiter = true, respawnMin = 300, respawnMax = 600}, -- xandank_trophy_pack
+		{226.01, 38.1387, 3112.45, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_04
+		{179.39, 19.9804, 2925.14, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_frenzied_03
+		{178.6, 20.0181, 2936.77, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_03
+		{183.73, 31.7318, 3050.53, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_frenzied_02
+		{179.45, 31.3013, 3044.05, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_02
+		{328.21, 32.9908, 2874.14, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_frenzied_01
+		{332.77, 32.2573, 2863.68, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_01
+		{-2547.06, 123.477, 3179.45, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 5}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_09
+		{-2412.42, 138.652, 3099.65, -79.9, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 3}}, radius = 6, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_05
+		{-2455.02, 114.549, 3174.72, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_08
+		{-2547.14, 114.549, 3114.33, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_07
+		{-2705.34, 112.428, 3193.55, 259.2, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_08
+		{-2755.07, 112.592, 3151.96, -68.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_07
+		{-2569.69, 114.549, 3095.3, -34.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_05
+		{-2543.75, 114.549, 3086.57, -17.7, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_04
+		{-2521.75, 114.859, 3098.29, -82.9, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_03
+		{-2490.56, 119.941, 3252.67, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 6}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_06
+		{-2603.55, 113.549, 3263.06, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 8}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_05
+		{-2634.49, 128.275, 3050.07, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 8}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_04
+		{-2539.62, 130.092, 3039.1, -73.7, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 2}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_06
+		{-2561.14, 130.349, 3026.99, -58.5, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 3}}, radius = 6, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_05
+		{-2552.81, 130.55, 3040.76, 223.5, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_captain_starkill", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_captain
+		{-2448.81, 114.067, 3163.64, -6.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_03
+		{-2440.47, 114.721, 3163.77, 0.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_02
+		{-2464.06, 130, 3097.35, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 3}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_01
+		{-2419.15, 265.078, 3038.76, 71.1, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_04
+		{-2419.09, 265.759, 3030.05, 97.5, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_03
+		{-2417.35, 266.864, 3014.67, 3.6, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_02
+		{-2425.41, 266.864, 3014.66, 35.8, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_01
+		{-2421.05, 266.864, 3015.46, 31.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commander_razor", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commander
+		{-2214, 44.5049, 2462, 0, 20, 60, 10, 90, {{"mustafar/elite_xandank", 1}}, radius = 0, loiter = true, respawnMin = 600, respawnMax = 601}, -- elite_xandank_spawner
+		{-1463.15, 80.9765, 421.242, 0, 20, 60, 10, 90, {{"mustafar/som_kenobi_reunite_dark_jedi", 1}}, radius = 5, loiter = true, respawnMin = 900, respawnMax = 901}, -- som_kenobi_reunite_dark_jedi
+		{-2137.92, 200.181, 1508.79, 142.3, 20, 60, 10, 90, {{"mustafar/striking_camp_miner_chief", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_chief_04
+		{-2140.59, 199.546, 1515.88, 158, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_10
+		{-2484.87, 294, 1473.32, 92.8, 20, 60, 10, 90, {{"mustafar/striking_camp_miner_chief", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_chief_03
+		{-2478.03, 294.821, 1472.76, 251, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 2}}, radius = 3, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_07
+		{-2504.48, 295.737, 1450.08, 194.8, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 3}}, radius = 6, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_06
+		{-2504.76, 294, 1465.61, 0, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_06
+		{-2412.95, 316, 1505.38, 0, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 3}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_05
+		{-2394.03, 316, 1507.46, 72.9, 20, 60, 10, 90, {{"mustafar/striking_camp_miner_chief", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_chief_01
+		{-2393.72, 316, 1512.36, 87.2, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner
+		{-2388.97, 316, 1506.36, 43.6, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_03
+		{-2389.23, 316, 1509.55, 64, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- stiking_camp_miner_02
+		{-2389.18, 316, 1513.53, 81.5, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_01
+		{-1604.54, 82.9765, 335.266, 191.4, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_guard_07
+		{-1592.62, 82.9765, 329.948, 185.8, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_guard_06
+		{-1349.69, 83.3481, 372.45, -53.5, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 2}}, radius = 2, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_guard_05
+		{-1368.05, 83.3481, 384.301, 124.9, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_merc", 2}}, radius = 2, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_merc_03
+		{-1339.1, 83.3481, 338.911, -3.8, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_protector", 2}}, radius = 2, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_protector_04
+		{-1340.37, 83.3481, 359.215, 173.4, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_col_narl", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_narl
+		{-1386.34, 80.9765, 349.247, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_mix", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_mix_01
+		{-1376.8, 82.9765, 336.397, 217, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_merc", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_merc_04
+		{-1402.03, 82.9765, 361.986, -31.4, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_merc", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_merc_02
+		{-1558.86, 82.9765, 401.983, 213, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_guard_04
+		{-1568.97, 82.8647, 392.498, 256.2, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_protector", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_protector_03
+		{-1552.21, 83.0492, 400.492, 17.9, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_protector", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_protector_02
+		{-1565.77, 83.278, 399.415, 157.6, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_lislot_bloodscar", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_lislot_bloodscar
+		{-1472.1, 80.9765, 334.98, 178.9, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_guard_03
+		{-1390.59, 80.9104, 275.483, 210, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_guard_02
+		{-1408.12, 80.9765, 287.063, 209.3, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_guard_01
+		{-1518.36, 85.4992, 185.531, 66.3, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 2}}, radius = 2, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_elite_05
+		{-1545.24, 85.4422, 180.246, -52, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_wilder_05
+		{-1563.53, 85.4422, 193.512, 129.1, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 2}}, radius = 2, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion_06
+		{-1566.96, 85.4422, 230.104, 181.3, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 2}}, radius = 3, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion
+		{-1567.42, 85.4422, 206.24, 3.8, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 3}}, radius = 3, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_elite_04
+		{-1536.69, 82, 211.288, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_mix", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_mix_02
+		{-1471, 89.1647, 186.122, 34.7, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_elite_03
+		{-1537.66, 84.7197, 189.359, -62.6, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_wilder_04
+		{-1528.56, 84.5632, 191.783, 245.8, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_wilder_03
+		{-1530.49, 85.1666, 183.755, 58.8, 20, 60, 10, 90, {{"mustafar/jedi_one_vansk_blackguard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_vansk_blackguard
+		{-1503.53, 93.187, 235.719, 151.9, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_elite_02
+		{-1487.83, 92.5683, 237.473, 150.2, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_elite_01
+		{-1449.27, 89.1647, 181.98, -7.2, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion_04
+		{-1454.61, 85.0706, 208.516, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion_03
+		{-1428.69, 85.2347, 196.527, 126.9, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_mix", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_mix_01
+		{-1412.72, 77.9979, 236.998, 20.7, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion_02
+		{-1432.87, 77.9059, 238.587, 32.4, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion_01
+		{-1501.61, 94.2824, 261.413, 186.4, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_wilder_02
+		{-1494.1, 94.2824, 258.303, 239.7, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_wilder_01
+		{-1499.96, 94.2824, 257.434, 177.7, 20, 60, 10, 90, {{"mustafar/jedi_one_sansii_kursk", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_sansii
+		{134.46, 225.814, 545.392, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 5}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_04
+		{173.78, 156.594, 368.694, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 10}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_03
+		{207.02, 133.925, 229.406, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 10}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_02
+		{141.17, 131.736, 132.503, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 5}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_01
+		{195.71, 118.352, 111.562, 230.6, 20, 60, 10, 90, {{"mustafar/crash_site_bandit_leader_guards", 1}}, radius = 0, stationary = true, respawnMin = 60, respawnMax = 61}, -- crash_site_bandit_leader_guard_04
+		{195.65, 118.254, 103.661, -48.2, 20, 60, 10, 90, {{"mustafar/crash_site_bandit_leader_guards", 1}}, radius = 0, stationary = true, respawnMin = 60, respawnMax = 61}, -- crash_site_bandit_leader_guard_03
+		{187.51, 118.649, 103.61, 30.9, 20, 60, 10, 90, {{"mustafar/crash_site_bandit_leader_guards", 1}}, radius = 0, stationary = true, respawnMin = 60, respawnMax = 61}, -- crash_site_bandit_leader_guard_02
+		{188.52, 119.519, 111.532, 134.2, 20, 60, 10, 90, {{"mustafar/crash_site_bandit_leader_guards", 1}}, radius = 0, stationary = true, respawnMin = 60, respawnMax = 61}, -- crash_site_bandit_leader_guard_01
 	},
 
 	spawnGroups = {

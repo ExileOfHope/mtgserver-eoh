@@ -6,22 +6,24 @@ MustafarMainSeSpawners = InterestAreaSpawner:new {
 	screenplayName = "MustafarMainSeSpawners",
 	zoneName = "mustafar",
 	activationChance = 100,
+	-- NGE area spawners never switch off; each spawner's respawnMin/respawnMax (seconds) is its NGE spawn time
+	alwaysActive = true,
 	respawnTimer = 300,
 	forceDespawn = 3,
 
 	spawnerData = {
-		{-2.891, 103.608, -3228.38, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 5}}, loiter = true}, -- field_miner_01
-		{1312.87, 97.1918, -277.33, 256.7, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true}, -- nesting_grounds_tulrus_matriarch_01
-		{988.72, 110.204, -329.38, 76.7, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true}, -- nesting_grounds_tulrus_matriarch_02
-		{1331.28, 110.331, -194.93, -85.8, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true}, -- nesting_grounds_tulrus_matriarch_03
-		{473.55, 99.7973, -1366.03, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 7}}, loiter = true}, -- mining_droids_1
-		{59.32, 99.7973, -1776.7, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 7}}, loiter = true}, -- mining_droids_2
-		{-226.768, 99.7973, -1805.99, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 4}}, loiter = true}, -- mining_droids_3
-		{-54.411, 140.4, -1630.79, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true}, -- mustafar_miners_01
-		{-161.035, 144.908, -1653.32, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true}, -- mustafar_miners_02
-		{-258.531, 145.164, -1648.31, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true}, -- mustafar_miners_03
-		{-81.445, 99.8088, -1980.44, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 6}}, loiter = true}, -- mustafar_mining_droids_04
-		{383.085, 99.8088, -1534.32, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 5}}, loiter = true}, -- mustafar_mining_droids_05
+		{-2.891, 103.608, -3228.38, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 5}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- field_miner_01
+		{1312.87, 97.1918, -277.33, 256.7, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_matriarch_01
+		{988.72, 110.204, -329.38, 76.7, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_matriarch_02
+		{1331.28, 110.331, -194.93, -85.8, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_matriarch_03
+		{473.55, 99.7973, -1366.03, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 7}}, loiter = true, respawnMin = 10, respawnMax = 30}, -- mining_droids_1
+		{59.32, 99.7973, -1776.7, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 7}}, loiter = true, respawnMin = 10, respawnMax = 30}, -- mining_droids_2
+		{-226.768, 99.7973, -1805.99, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 4}}, loiter = true, respawnMin = 10, respawnMax = 30}, -- mining_droids_3
+		{-54.411, 140.4, -1630.79, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- mustafar_miners_01
+		{-161.035, 144.908, -1653.32, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- mustafar_miners_02
+		{-258.531, 145.164, -1648.31, 0, 20, 60, 10, 90, {{"mustafar/mustafarian_miner", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- mustafar_miners_03
+		{-81.445, 99.8088, -1980.44, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 6}}, loiter = true, respawnMin = 30, respawnMax = 60}, -- mustafar_mining_droids_04
+		{383.085, 99.8088, -1534.32, 0, 20, 60, 10, 90, {{"mustafar/mining_droids", 5}}, loiter = true, respawnMin = 30, respawnMax = 60}, -- mustafar_mining_droids_05
 	},
 
 	spawnGroups = {

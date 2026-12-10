@@ -6,32 +6,34 @@ MustafarMainSwSpawners = InterestAreaSpawner:new {
 	screenplayName = "MustafarMainSwSpawners",
 	zoneName = "mustafar",
 	activationChance = 100,
+	-- NGE area spawners never switch off; each spawner's respawnMin/respawnMax (seconds) is its NGE spawn time
+	alwaysActive = true,
 	respawnTimer = 300,
 	forceDespawn = 3,
 
 	spawnerData = {
-		{-3125.34, 81.0679, -2931.57, 55.1, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_thug_01
-		{-3135.79, 83.1518, -2916.31, 71.9, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_thug_02
-		{-3148.44, 87.4776, -2906.02, 64, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 3}}, radius = 6, stationary = true}, -- crystal_flats_bandit_camp_thug_03
-		{-3186.6, 81.5297, -2937.28, 0, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 4}}, loiter = true}, -- crystal_flats_bandit_camp_thug_04
-		{-3141.69, 83.8586, -2991.76, -36.1, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_enforcer_01
-		{-3148.58, 83.4331, -2993.08, -4.6, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_enforcer_02
-		{-3168.73, 79.9986, -2977.07, 62.2, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_thug_05
-		{-3156.13, 79.6068, -2967.87, 243.5, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_thug_06
-		{-3162.74, 80.7966, -2948.52, 229.3, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_thug_07
-		{-3178.79, 81.5294, -2957.76, 61.7, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_thug_08
-		{-3128.03, 82.0766, -3025.63, 149, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_enforcer_03
-		{-3119.33, 81.4988, -3021.84, 150.8, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_enforcer_04
-		{-3102.54, 81.5294, -3025.21, 253.2, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_chief", 3}}, radius = 8, stationary = true}, -- crystal_flats_bandit_camp_chief
-		{-3130.59, 89.474, -3048.98, -27.7, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_king", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_king
-		{-3132.33, 89.474, -3054.35, -13.5, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_enforcer_05
-		{-3125.31, 89.4741, -3052.1, -25.7, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_enforcer_06
-		{-3127.48, 89.474, -3043.87, -14.4, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_enforcer_07
-		{-3135.87, 89.474, -3047.43, 2, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true}, -- crystal_flats_bandit_camp_enforcer_08
-		{-1558, 72.3529, -2292, 0, 20, 60, 10, 90, {{"mustafar/elite_flea", 1}}, radius = 0, loiter = true}, -- elite_lava_flea_spawner
-		{-614, 70.8226, -874, 0, 20, 60, 10, 90, {{"mustafar/elite_blistmok", 1}}, radius = 0, loiter = true}, -- elite_blistmok_spawner
-		{-2678, 130.961, -807, 0, 20, 60, 10, 90, {{"mustafar/elite_beetle", 1}}, radius = 0, loiter = true}, -- elite_lava_beetle_spawner
-		{-901.61, 67.8504, -329.38, 216.9, 20, 60, 10, 90, {{"mustafar/blistmok_ura_jen", 1}}, radius = 0, stationary = true}, -- blistmok_ura_jen
+		{-3125.34, 81.0679, -2931.57, 55.1, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_01
+		{-3135.79, 83.1518, -2916.31, 71.9, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_02
+		{-3148.44, 87.4776, -2906.02, 64, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 3}}, radius = 6, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_03
+		{-3186.6, 81.5297, -2937.28, 0, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_04
+		{-3141.69, 83.8586, -2991.76, -36.1, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_enforcer_01
+		{-3148.58, 83.4331, -2993.08, -4.6, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_enforcer_02
+		{-3168.73, 79.9986, -2977.07, 62.2, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_05
+		{-3156.13, 79.6068, -2967.87, 243.5, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_06
+		{-3162.74, 80.7966, -2948.52, 229.3, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_07
+		{-3178.79, 81.5294, -2957.76, 61.7, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_08
+		{-3128.03, 82.0766, -3025.63, 149, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_enforcer_03
+		{-3119.33, 81.4988, -3021.84, 150.8, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_enforcer_04
+		{-3102.54, 81.5294, -3025.21, 253.2, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_chief", 3}}, radius = 8, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_chief
+		{-3130.59, 89.474, -3048.98, -27.7, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_king", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_king
+		{-3132.33, 89.474, -3054.35, -13.5, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_enforcer_05
+		{-3125.31, 89.4741, -3052.1, -25.7, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_enforcer_06
+		{-3127.48, 89.474, -3043.87, -14.4, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_enforcer_07
+		{-3135.87, 89.474, -3047.43, 2, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_enforcer_08
+		{-1558, 72.3529, -2292, 0, 20, 60, 10, 90, {{"mustafar/elite_flea", 1}}, radius = 0, loiter = true, respawnMin = 600, respawnMax = 601}, -- elite_lava_flea_spawner
+		{-614, 70.8226, -874, 0, 20, 60, 10, 90, {{"mustafar/elite_blistmok", 1}}, radius = 0, loiter = true, respawnMin = 600, respawnMax = 601}, -- elite_blistmok_spawner
+		{-2678, 130.961, -807, 0, 20, 60, 10, 90, {{"mustafar/elite_beetle", 1}}, radius = 0, loiter = true, respawnMin = 600, respawnMax = 601}, -- elite_lava_beetle_spawner
+		{-901.61, 67.8504, -329.38, 216.9, 20, 60, 10, 90, {{"mustafar/blistmok_ura_jen", 1}}, radius = 0, stationary = true, respawnMin = 120, respawnMax = 121}, -- blistmok_ura_jen
 	},
 
 	spawnGroups = {

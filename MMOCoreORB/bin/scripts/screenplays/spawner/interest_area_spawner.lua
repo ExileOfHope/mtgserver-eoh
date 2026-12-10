@@ -11,7 +11,11 @@ InterestAreaSpawner = ScreenPlay:new {
 	-- Chance out of 100 that a spawner has to be activate upon server start. 100 is always activated
 	activationChance = 100,
 
-	-- Timer to use for mobile respawn
+	-- true keeps every spawner active for good, like NGE ground spawners: the activation chance and the
+	-- active/inactive timers are ignored, and killed mobiles are still respawned
+	alwaysActive = false,
+
+	-- Timer to use for mobile respawn, in seconds (a spawner's respawnMin/respawnMax override it)
 	respawnTimer = 300,
 
 	-- Force Despawn in minutes (used on mobiles still in combat during spawner removal)
@@ -30,6 +34,7 @@ InterestAreaSpawner = ScreenPlay:new {
 		radius = Optional named field: scatter radius in meters (default about 10). 0 spawns at the exact x, z, y (e.g. on structures)
 		stationary = Optional named field: true keeps spawned mobiles in place, facing direction, instead of wandering
 		loiter = Optional named field: true limits idle wandering to short patrols within about 8m of the spawn point
+		respawnMin, respawnMax = Optional named fields: this spawner's respawn delay range in seconds, instead of respawnTimer
 	]]
 
 	spawnerData = {
@@ -161,7 +166,7 @@ function InterestAreaSpawner:activateSpawner(pSpawner)
 	local spawnerNumber = readData(spawnerID .. ":" .. name .. ":", i)
 
 	-- Check for chance to activate
-	if ((getRandomNumber(100) > self.activationChance)) then
+	if (not self.alwaysActive and getRandomNumber(100) > self.activationChance) then
 		local inactiveMin = readData(spawnerID .. ":" .. name .. ":" .. "inactiveMin:")
 		local inactiveMax = readData(spawnerID .. ":" .. name .. ":" .. "inactiveMax:")
 
@@ -186,11 +191,16 @@ function InterestAreaSpawner:activateSpawner(pSpawner)
 		randomActiveMili = getRandomNumber(self.debugMin, self.debugMax) * 60 * 1000
 	end
 
-	-- Set Spawn Egg Active timer
-	pSpawnEgg:setActive(randomActiveMili)
+	if (self.alwaysActive) then
+		-- About a century; the egg's timer is 64-bit, and no deactivation is scheduled
+		pSpawnEgg:setActive(100 * 365 * 24 * 60 * 60 * 1000)
+	else
+		-- Set Spawn Egg Active timer
+		pSpawnEgg:setActive(randomActiveMili)
 
-	-- Schedule spawner deactivation
-	createEvent(randomActiveMili, name, "deactivateSpawner", pSpawner, "")
+		-- Schedule spawner deactivation
+		createEvent(randomActiveMili, name, "deactivateSpawner", pSpawner, "")
+	end
 
 	if (self.debug) then
 		print(name .. ":activateSpawner for " .. spawnerName .. " #" .. spawnerNumber .. "\n")
@@ -450,6 +460,11 @@ function InterestAreaSpawner:notifyMobileKilled(pCreature, pKiller)
 	end
 
 	local respawnTime = self.respawnTimer
+	local spawn = self.spawnerData[readData(spawnerID .. ":" .. name .. ":")]
+
+	if (spawn ~= nil and spawn.respawnMin ~= nil and spawn.respawnMax ~= nil) then
+		respawnTime = getRandomNumber(spawn.respawnMin, spawn.respawnMax)
+	end
 
 	if (not pSpawnEgg:isActive() or respawnTime < 1) then
 		return 1
@@ -458,7 +473,7 @@ function InterestAreaSpawner:notifyMobileKilled(pCreature, pKiller)
 	if (self.debug) then
 		createEvent(5 * 1000, name, "respawnMobile", pSpawner, tostring(spawnNumber))
 	else
-		createEvent(self.respawnTimer * 1000, name, "respawnMobile", pSpawner, tostring(spawnNumber))
+		createEvent(respawnTime * 1000, name, "respawnMobile", pSpawner, tostring(spawnNumber))
 	end
 
 	return 1
