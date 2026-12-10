@@ -4,6 +4,11 @@ TRIAL_KILL = 3
 TRIAL_HUNT = 4
 TRIAL_HUNT_FACTION = 5
 TRIAL_COUNCIL = 6
+TRIAL_COLLECT = 7
+TRIAL_RETRIEVE = 8
+TRIAL_ARC = 9
+TRIAL_HUNT_CHAIN = 10
+TRIAL_DUEL = 11
 
 padawanTrialQuests = {
 	{
@@ -140,7 +145,13 @@ padawanTrialQuests = {
 	},
 }
 
-knightTrialQuests = {
+-- Rank trial steps, in order. Progress is stored by trialName, so names must stay unique across all ranks.
+-- Fields: trialName, trialType; huntTarget / rebelTarget / imperialTarget / huntGoal for hunts; arc, the step
+-- screenplay for TRIAL_COLLECT, TRIAL_RETRIEVE, TRIAL_ARC, TRIAL_HUNT_CHAIN and TRIAL_DUEL; optional light and
+-- dark tables that override any field for that council; journalTask (0-15).
+rankTrialQuests = {}
+
+rankTrialQuests.knight = {
 	{
 		trialName = "tusken_raider",
 		trialType = TRIAL_HUNT,
@@ -233,6 +244,10 @@ knightTrialQuests = {
 		huntGoal = 1
 	},
 }
+
+rankTrialQuests.guardian = {}
+
+rankTrialQuests.master = {}
 
 trialsCivilizedPlanets = { "corellia", "naboo", "rori", "talus", "tatooine" }
 

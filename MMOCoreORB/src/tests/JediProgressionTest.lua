@@ -191,7 +191,7 @@ SuiMessageBox = {
 		return setmetatable({}, { __index = function() return function() end end })
 	end,
 }
-KnightTrials = { onPlayerLoggedIn = function() end }
+RankTrials = { onPlayerLoggedIn = function() end }
 PadawanTrials = { doPadawanTrialsSetup = function(_, player) player.setupCount = (player.setupCount or 0) + 1 end }
 GoToDathomir = { finish = function() end }
 MellichaeOutroTheater = {
@@ -576,13 +576,15 @@ JediTrials:completePadawanForTesting(testing)
 assert(testing:hasSkill("force_title_jedi_rank_02") and testing:getJediState() == 2)
 assert(readScreenPlayData(testing, "PadawanTrials", "completedTrials") == "1")
 
-knightTrialQuests = { {}, {} }
+-- A Knight whose steps are all done but whose title award failed retries it at any shrine.
+dofile("scripts/screenplays/helperfuncs.lua")
+dofile("scripts/screenplays/jedi/rank_trials.lua")
+rankTrialQuests.knight = { { trialName = "first" }, { trialName = "second" } }
 local retriedKnight = false
-KnightTrials.getTrialShrine = function() return nil end
-KnightTrials.startNextKnightTrial = function(_, pPlayer) retriedKnight = pPlayer == knight end
+RankTrials.startNextStep = function(_, pPlayer) retriedKnight = pPlayer == knight end
 writeScreenPlayData(knight, "KnightTrials", "startedTrials", 1)
-writeScreenPlayData(knight, "KnightTrials", "trialsCompleted", 2)
-writeScreenPlayData(knight, "JediTrials", "currentTrial", 2)
+writeScreenPlayData(knight, "KnightTrials", "stepsDone", "first,second")
+writeScreenPlayData(knight, "KnightTrials", "currentStep", "second")
 ForceShrineMenuComponent:doMeditate(objects[101], knight)
 assert(retriedKnight)
 

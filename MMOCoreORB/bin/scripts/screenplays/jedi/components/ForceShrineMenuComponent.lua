@@ -46,45 +46,8 @@ function ForceShrineMenuComponent:doMeditate(pObject, pPlayer)
 		else
 			PadawanTrials:showCurrentTrial(pObject, pPlayer)
 		end
-	elseif (JediTrials:isOnKnightTrials(pPlayer)) then
-		local trialsCompleted = JediTrials:getTrialsCompleted(pPlayer)
-		if (trialsCompleted >= #knightTrialQuests) then
-			KnightTrials:startNextKnightTrial(pPlayer)
-			return
-		end
-
-		local pPlayerShrine = KnightTrials:getTrialShrine(pPlayer)
-		if (JediTrials:getCurrentTrial(pPlayer) == 0 and trialsCompleted == 0) then
-			pPlayerShrine = KnightTrials:ensureTrialShrine(pPlayer)
-			if (pPlayerShrine == nil) then
-				return
-			end
-		end
-
-		if (pPlayerShrine ~= nil and pObject ~= pPlayerShrine) then
-			local correctShrineZone = SceneObject(pPlayerShrine):getZoneName()
-			if (correctShrineZone ~= SceneObject(pObject):getZoneName()) then
-				local messageString = LuaStringIdChatParameter("@jedi_trials:knight_shrine_reminder")
-				messageString:setTO(getStringId("@jedi_trials:" .. correctShrineZone))
-				CreatureObject(pPlayer):sendSystemMessage(messageString:_getObject())
-			else
-				CreatureObject(pPlayer):sendSystemMessage("@jedi_trials:knight_shrine_wrong")
-			end
-			return
-		end
-
-		local currentTrial = JediTrials:getCurrentTrial(pPlayer)
-
-		if (currentTrial == 0 and trialsCompleted == 0) then
-			local sui = SuiMessageBox.new("KnightTrials", "startNextKnightTrial")
-			sui.setTitle("@jedi_trials:knight_trials_title")
-			sui.setPrompt("@jedi_trials:knight_trials_start_query")
-			sui.setOkButtonText("@jedi_trials:button_yes")
-			sui.setCancelButtonText("@jedi_trials:button_no")
-			sui.sendTo(pPlayer)
-		else
-			KnightTrials:showCurrentTrial(pPlayer)
-		end
+	elseif (RankTrials:onShrineMeditate(pObject, pPlayer)) then
+		return
 	else
 		CreatureObject(pPlayer):sendSystemMessage("@jedi_trials:force_shrine_wisdom_" .. getRandomNumber(1, 15))
 	end

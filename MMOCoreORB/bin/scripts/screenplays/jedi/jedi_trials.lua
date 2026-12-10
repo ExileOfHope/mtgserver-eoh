@@ -24,9 +24,9 @@ JediTrials = ScreenPlay:new {
 	-- Ranks above Padawan: the rank number passed to jediRankPrereqsMet, the title skill the trial grants,
 	-- and the screenplay data namespace that records the trial.
 	RANKS = {
-		knight = { rank = 3, title = "force_title_jedi_rank_03", data = "KnightTrials", name = "Jedi Knight" },
-		guardian = { rank = 4, title = "force_title_jedi_rank_04", data = "GuardianTrials", name = "Jedi Guardian" },
-		master = { rank = 5, title = "force_title_jedi_master", data = "MasterTrials", name = "Jedi Master" },
+		knight = { key = "knight", rank = 3, title = "force_title_jedi_rank_03", data = "KnightTrials", name = "Jedi Knight" },
+		guardian = { key = "guardian", rank = 4, title = "force_title_jedi_rank_04", data = "GuardianTrials", name = "Jedi Guardian" },
+		master = { key = "master", rank = 5, title = "force_title_jedi_master", data = "MasterTrials", name = "Jedi Master" },
 	},
 	RANK_ORDER = { "knight", "guardian", "master" },
 
@@ -193,7 +193,7 @@ function JediTrials:onPlayerLoggedIn(pPlayer)
 		PadawanTrials:onPlayerLoggedIn(pPlayer)
 	end
 
-	KnightTrials:onPlayerLoggedIn(pPlayer)
+	RankTrials:onPlayerLoggedIn(pPlayer)
 end
 
 function JediTrials:droppedSkillDuringTrials(pPlayer, pSkill)
@@ -308,61 +308,113 @@ function JediTrials:awardPadawanRankOne(pPlayer)
 	return true
 end
 
-function JediTrials:unlockJediKnight(pPlayer)
-	if (pPlayer == nil) then
-		return
+-- Awards a rank's title at the end of its trial. completedTrials is written before the award, because
+-- canLearnSkill only lets the Guardian and Master titles be learned once their trial is complete; a failed award
+-- removes it again so the shrine can retry.
+function JediTrials:unlockRank(pPlayer, rankKey)
+	local rankData = self.RANKS[rankKey]
+
+	if (pPlayer == nil or rankData == nil) then
+		return false
 	end
 
 	local pGhost = CreatureObject(pPlayer):getPlayerObject()
 
 	if (pGhost == nil) then
-		return
+		return false
 	end
 
-	local knightRobe, unlockMusic, unlockString, enclaveLoc, enclaveName, jediState, setFactionVal, skillForceRank
-	local councilType = self:getJediCouncil(pPlayer)
+	local knightUnlock = nil
 
-	if (councilType == self.COUNCIL_LIGHT) then
-		knightRobe = "object/tangible/wearables/robe/robe_jedi_light_s01.iff"
-		unlockMusic = "sound/music_become_light_jedi.snd"
-		unlockString = "@jedi_trials:knight_trials_completed_light"
-		enclaveLoc = { -5575, 4905, "yavin4" }
-		enclaveName = "Light Jedi Enclave"
-		jediState = 4
-		setFactionVal = FACTIONREBEL
-	elseif (councilType == self.COUNCIL_DARK) then
-		knightRobe = "object/tangible/wearables/robe/robe_jedi_dark_s01.iff"
-		unlockMusic = "sound/music_become_dark_jedi.snd"
-		unlockString = "@jedi_trials:knight_trials_completed_dark"
-		enclaveLoc = { 5079, 305, "yavin4" }
-		enclaveName = "Dark Jedi Enclave"
-		jediState = 8
-		setFactionVal = FACTIONIMPERIAL
+	if (rankKey == "knight") then
+		knightUnlock = self:getKnightUnlock(self:getJediCouncil(pPlayer))
+
+		if (knightUnlock == nil) then
+			printLuaError("Invalid council type in JediTrials:unlockRank")
+			return false
+		end
+	end
+
+	if (not self:awardRankTitle(pPlayer, rankData)) then
+		return false
+	end
+
+	if (rankKey == "knight") then
+		self:finishKnightUnlock(pPlayer, pGhost, knightUnlock)
 	else
-		printLuaError("Invalid council type in JediTrials:unlockJediKnight")
-		return
+		self:finishRankUnlock(pPlayer, rankData)
 	end
 
-	awardSkill(pPlayer, "force_title_jedi_rank_03")
-	if (not CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_03")) then
-		printLuaError("JediTrials:unlockJediKnight failed to award rank 3 for " .. SceneObject(pPlayer):getObjectID())
-		CreatureObject(pPlayer):sendSystemMessage("Your Knight rank could not be awarded. Please contact a CSR.")
-		return
+	return true
+end
+
+function JediTrials:awardRankTitle(pPlayer, rankData)
+	writeScreenPlayData(pPlayer, rankData.data, "completedTrials", 1)
+
+	local success, awardError = true, nil
+
+	if (not CreatureObject(pPlayer):hasSkill(rankData.title)) then
+		success, awardError = pcall(awardSkill, pPlayer, rankData.title)
 	end
-	writeScreenPlayData(pPlayer, "KnightTrials", "completedTrials", 1)
-	CreatureObject(pPlayer):playMusicMessage(unlockMusic)
+
+	if (CreatureObject(pPlayer):hasSkill(rankData.title)) then
+		return true
+	end
+
+	deleteScreenPlayData(pPlayer, rankData.data, "completedTrials")
+
+	local reason = ""
+
+	if (not success) then
+		reason = ": " .. tostring(awardError)
+	end
+
+	printLuaError("JediTrials:unlockRank failed to award " .. rankData.title .. " for " .. SceneObject(pPlayer):getObjectID() .. reason)
+	CreatureObject(pPlayer):sendSystemMessage("Your " .. rankData.name .. " rank could not be awarded. Please contact a CSR.")
+
+	return false
+end
+
+function JediTrials:getKnightUnlock(councilType)
+	if (councilType == self.COUNCIL_LIGHT) then
+		return {
+			robe = "object/tangible/wearables/robe/robe_jedi_light_s01.iff",
+			music = "sound/music_become_light_jedi.snd",
+			text = "@jedi_trials:knight_trials_completed_light",
+			enclaveLoc = { -5575, 4905, "yavin4" },
+			enclaveName = "Light Jedi Enclave",
+			jediState = 4,
+			faction = FACTIONREBEL,
+		}
+	elseif (councilType == self.COUNCIL_DARK) then
+		return {
+			robe = "object/tangible/wearables/robe/robe_jedi_dark_s01.iff",
+			music = "sound/music_become_dark_jedi.snd",
+			text = "@jedi_trials:knight_trials_completed_dark",
+			enclaveLoc = { 5079, 305, "yavin4" },
+			enclaveName = "Dark Jedi Enclave",
+			jediState = 8,
+			faction = FACTIONIMPERIAL,
+		}
+	end
+
+	return nil
+end
+
+function JediTrials:finishKnightUnlock(pPlayer, pGhost, unlock)
+	CreatureObject(pPlayer):playMusicMessage(unlock.music)
 	playClientEffectLoc(pPlayer, "clienteffect/trap_electric_01.cef", CreatureObject(pPlayer):getZoneName(), CreatureObject(pPlayer):getPositionX(), CreatureObject(pPlayer):getPositionZ(), CreatureObject(pPlayer):getPositionY(), CreatureObject(pPlayer):getParentID())
 
-	PlayerObject(pGhost):addWaypoint(enclaveLoc[3], enclaveName, "", enclaveLoc[1], 0, enclaveLoc[2], WAYPOINT_YELLOW, true, true, 0)
-	PlayerObject(pGhost):setJediState(jediState)
-	PlayerObject(pGhost):setFrsCouncil(councilType)
+	PlayerObject(pGhost):addWaypoint(unlock.enclaveLoc[3], unlock.enclaveName, "", unlock.enclaveLoc[1], 0, unlock.enclaveLoc[2], WAYPOINT_YELLOW, true, true, 0)
+	PlayerObject(pGhost):setJediState(unlock.jediState)
+	PlayerObject(pGhost):setFrsCouncil(self:getJediCouncil(pPlayer))
 	PlayerObject(pGhost):setFrsRank(0)
 	CreatureObject(pPlayer):setFactionStatus(2) -- Overt
-	CreatureObject(pPlayer):setFaction(setFactionVal)
+	CreatureObject(pPlayer):setFaction(unlock.faction)
 
 	local sui = SuiMessageBox.new("JediTrials", "emptyCallback") -- No callback
 	sui.setTitle("@jedi_trials:knight_trials_title")
-	sui.setPrompt(unlockString)
+	sui.setPrompt(unlock.text)
 	sui.sendTo(pPlayer)
 
 	local pInventory = SceneObject(pPlayer):getSlottedObject("inventory")
@@ -370,9 +422,31 @@ function JediTrials:unlockJediKnight(pPlayer)
 	if (pInventory == nil or SceneObject(pInventory):isContainerFullRecursive()) then
 		CreatureObject(pPlayer):sendSystemMessage("@jedi_spam:inventory_full_jedi_robe")
 	else
-		giveItem(pInventory, knightRobe, -1)
+		giveItem(pInventory, unlock.robe, -1)
+	end
+end
+
+-- Guardian and Master: the title's robes come from the shrine's recovery list, which follows the held rank.
+function JediTrials:finishRankUnlock(pPlayer, rankData)
+	if (self:getJediCouncil(pPlayer) == self.COUNCIL_LIGHT) then
+		CreatureObject(pPlayer):playMusicMessage("sound/music_become_light_jedi.snd")
+	else
+		CreatureObject(pPlayer):playMusicMessage("sound/music_become_dark_jedi.snd")
 	end
 
+	playClientEffectLoc(pPlayer, "clienteffect/trap_electric_01.cef", CreatureObject(pPlayer):getZoneName(), CreatureObject(pPlayer):getPositionX(), CreatureObject(pPlayer):getPositionZ(), CreatureObject(pPlayer):getPositionY(), CreatureObject(pPlayer):getParentID())
+
+	local sui = SuiMessageBox.new("JediTrials", "emptyCallback") -- No callback
+	sui.setTitle(RankTrials.TEXT[rankData.key].title)
+	sui.setPrompt("You have completed the trials of the " .. rankData.name .. ".")
+	sui.sendTo(pPlayer)
+
+	ForceShrineMenuComponent:recoverRobe(pPlayer)
+end
+
+-- GM tools re-run the Knight unlock to restore a Knight's council, faction and enclave waypoint.
+function JediTrials:unlockJediKnight(pPlayer)
+	return self:unlockRank(pPlayer, "knight")
 end
 
 function JediTrials:emptyCallback(pPlayer)
@@ -503,10 +577,8 @@ function JediTrials:getTrialStateName(pPlayer, number)
 		return nil
 	elseif (self:isOnPadawanTrials(pPlayer)) then
 		return "JediTrial:" .. padawanTrialQuests[number].trialName
-	elseif (self:isOnKnightTrials(pPlayer)) then
-		return "JediTrial:" .. knightTrialQuests[number].trialName
 	else
-		printLuaError("JediTrials:getTrialStateName, player " .. SceneObject(pPlayer):getCustomObjectName() .. " is not currently on padawan or knight trials (trial " .. number .. " sent)")
+		printLuaError("JediTrials:getTrialStateName, player " .. SceneObject(pPlayer):getCustomObjectName() .. " is not currently on padawan trials (trial " .. number .. " sent)")
 		return nil
 	end
 end
@@ -597,14 +669,7 @@ function JediTrials:getTrialsCompleted(pPlayer)
 			return completed
 		end
 	elseif (self:isOnKnightTrials(pPlayer)) then
-		local completed = tonumber(readScreenPlayData(pPlayer, "KnightTrials", "trialsCompleted"))
-
-		if (completed == nil) then
-			writeScreenPlayData(pPlayer, "KnightTrials", "trialsCompleted", 0)
-			return 0
-		else
-			return completed
-		end
+		return #RankTrials:getStepsDone(pPlayer, "knight")
 	else
 		return 0
 	end
@@ -613,8 +678,6 @@ end
 function JediTrials:setTrialsCompleted(pPlayer, num)
 	if (self:isOnPadawanTrials(pPlayer)) then
 		writeScreenPlayData(pPlayer, "PadawanTrials", "trialsCompleted", num)
-	elseif (self:isOnKnightTrials(pPlayer)) then
-		writeScreenPlayData(pPlayer, "KnightTrials", "trialsCompleted", num)
 	end
 end
 
@@ -641,8 +704,6 @@ function JediTrials:getTrialNumByName(pPlayer, name)
 
 	if (self:isOnPadawanTrials(pPlayer)) then
 		trialTable = padawanTrialQuests
-	elseif (self:isOnKnightTrials(pPlayer)) then
-		trialTable = knightTrialQuests
 	else
 		return -1
 	end
@@ -664,9 +725,15 @@ function JediTrials:completePadawanForTesting(pPlayer)
 end
 
 function JediTrials:completeKnightForTesting(pPlayer, councilType)
+	local stepNames = {}
+
+	for _, step in ipairs(rankTrialQuests.knight) do
+		table.insert(stepNames, step.trialName)
+	end
+
 	writeScreenPlayData(pPlayer, "KnightTrials", "startedTrials", 1)
+	writeScreenPlayData(pPlayer, "KnightTrials", "stepsDone", table.concat(stepNames, ","))
 	writeScreenPlayData(pPlayer, "JediTrials", "JediCouncil", councilType)
-	self:setTrialsCompleted(pPlayer, #knightTrialQuests)
 	self:unlockJediKnight(pPlayer)
 
 	local enclaveLoc
