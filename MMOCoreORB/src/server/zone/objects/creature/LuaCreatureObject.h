@@ -124,7 +124,7 @@ namespace creature {
 		int setWounds(lua_State* L);
 		int setShockWounds(lua_State* L);
 		int getForceSensitiveSkillCount(lua_State* L);
-		int villageKnightPrereqsMet(lua_State* L);
+		int jediRankPrereqsMet(lua_State* L);
 		int getDamageDealerList(lua_State* L);
 		int getHealingThreatList(lua_State* L);
 		int getAllThreatsList(lua_State* L);

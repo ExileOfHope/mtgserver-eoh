@@ -155,7 +155,7 @@ Luna<LuaCreatureObject>::RegType LuaCreatureObject::Register[] = {
 		{ "setWounds", &LuaCreatureObject::setWounds },
 		{ "setShockWounds", &LuaCreatureObject::setShockWounds },
 		{ "getForceSensitiveSkillCount", &LuaCreatureObject::getForceSensitiveSkillCount },
-		{ "villageKnightPrereqsMet", &LuaCreatureObject::villageKnightPrereqsMet },
+		{ "jediRankPrereqsMet", &LuaCreatureObject::jediRankPrereqsMet },
 		{ "isOnLeave", &LuaTangibleObject::isOnLeave },
 		{ "isOvert", &LuaTangibleObject::isOvert },
 		{ "isCovert", &LuaTangibleObject::isCovert },
@@ -1213,10 +1213,11 @@ int LuaCreatureObject::getForceSensitiveSkillCount(lua_State* L) {
 	return 1;
 }
 
-int LuaCreatureObject::villageKnightPrereqsMet(lua_State* L) {
+int LuaCreatureObject::jediRankPrereqsMet(lua_State* L) {
+	int rank = lua_tointeger(L, -2);
 	String skillToDrop = lua_tostring(L, -1);
 
-	bool result = SkillManager::instance()->villageKnightPrereqsMet(realObject, skillToDrop);
+	bool result = SkillManager::instance()->jediRankPrereqsMet(realObject, rank, skillToDrop);
 
 	lua_pushboolean(L, result);
 

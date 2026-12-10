@@ -55,7 +55,7 @@ function JediTrials:isEligibleForKnightTrials(pPlayer)
 		return false
 	end
 
-	return CreatureObject(pPlayer):villageKnightPrereqsMet("")
+	return CreatureObject(pPlayer):jediRankPrereqsMet(3, "")
 end
 
 function JediTrials:isOnKnightTrials(pPlayer)

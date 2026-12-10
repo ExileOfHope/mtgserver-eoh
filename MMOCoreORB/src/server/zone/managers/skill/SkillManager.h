@@ -110,7 +110,11 @@ public:
 	 */
 	bool fulfillsSkillPrerequisites(const String& skillName, CreatureObject* creature);
 
-	bool villageKnightPrereqsMet(CreatureObject* creature, const String& skillToDrop);
+	/**
+	 * Checks the Jedi skill-point gate for a rank trial (3 Knight, 4 Guardian, 5 Master).
+	 * @param skillToDrop a box being surrendered, left out of the count ("" for none).
+	 */
+	bool jediRankPrereqsMet(CreatureObject* creature, int rank, const String& skillToDrop);
 
 	int getForceSensitiveSkillCount(CreatureObject* creature, bool includeNoviceMasterBoxes);
 

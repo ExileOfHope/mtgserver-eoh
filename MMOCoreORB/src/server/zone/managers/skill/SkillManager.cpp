@@ -5,6 +5,7 @@
 
 #include "SkillManager.h"
 #include "SkillModManager.h"
+#include "JediRankRequirements.h"
 #include "PerformanceManager.h"
 #include "server/zone/objects/creature/variables/Skill.h"
 #include "server/zone/objects/creature/CreatureObject.h"
@@ -964,37 +965,24 @@ int SkillManager::getForceSensitiveSkillCount(CreatureObject* creature, bool inc
 	return forceSensitiveSkillCount;
 }
 
-bool SkillManager::villageKnightPrereqsMet(CreatureObject* creature, const String& skillToDrop) {
+bool SkillManager::jediRankPrereqsMet(CreatureObject* creature, int rank, const String& skillToDrop) {
+	if (creature == nullptr || rank < static_cast<int>(JediRank::KNIGHT) || rank > static_cast<int>(JediRank::MASTER))
+		return false;
+
 	const SkillList* skillList = creature->getSkillList();
 
-	int fullTrees = 0;
-	int totalJediPoints = 0;
+	Vector<JediSkillEntry> skills;
 
 	for (int i = 0; i < skillList->size(); ++i) {
 		Skill* skill = skillList->get(i);
 
-		String skillName = skill->getSkillName();
-		if (skillName.contains("force_discipline_") &&
-			(skillName.indexOf("0") != -1 || skillName.contains("novice") || skillName.contains("master") )) {
-			totalJediPoints += skill->getSkillPointsRequired();
+		if (skill == nullptr)
+			continue;
 
-			if (skillName.indexOf("4") != -1) {
-				fullTrees++;
-			}
-		}
+		skills.add(JediSkillEntry{skill->getSkillName(), skill->getSkillPointsRequired()});
 	}
 
-	if (!skillToDrop.isEmpty()) {
-		Skill* skillBeingDropped = skillMap.get(skillToDrop.hashCode());
-
-		if (skillToDrop.indexOf("4") != -1) {
-			fullTrees--;
-		}
-
-		totalJediPoints -= skillBeingDropped->getSkillPointsRequired();
-	}
-
-	return fullTrees >= 2 && totalJediPoints >= 206;
+	return meetsJediRankRequirement(static_cast<JediRank>(rank), skills, skillToDrop);
 }
 
 void SkillManager::getPlayerDroidCommands(PlayerObject* ghost, Vector<String>& playerDroidCommands) {
