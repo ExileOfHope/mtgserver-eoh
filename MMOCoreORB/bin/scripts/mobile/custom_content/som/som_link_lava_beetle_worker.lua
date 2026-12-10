@@ -27,6 +27,7 @@ som_link_lava_beetle_worker = Creature:new {
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
 	scale = 1.1,
+	hues = {0, 1, 2, 3, 4, 5, 6, 7},
 	customAiMap = "",
 
 	templates = {
