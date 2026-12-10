@@ -38,6 +38,12 @@ function Player:getFrsCouncil() return 1 end
 function Player:getSlottedObject(slot) return slot == "inventory" and self.inventory or self.slots[slot] end
 function Player:hasSchematic(path) return self.schematics[path] == true end
 
+-- Mirrors SkillManager::abilityMap: addAbility grants only names the server's skills.iff grants.
+ABILITY_MAP = { forceMeditate = true, forceRecovery = true }
+function Player:hasAbility(name) return self.abilities[name] == true end
+function Player:addAbility(name) self.abilityCalls = self.abilityCalls + 1; if ABILITY_MAP[name] then self.abilities[name] = true end end
+function Player:removeAbility(name) self.abilityCalls = self.abilityCalls + 1; self.abilities[name] = nil end
+
 -- Mirrors PlayerObjectImplementation::removeRewardedSchematic: the whole list is rebuilt from held skills.
 local GEN5_BY_SKILL = {
 	force_trial_saber_onehand_gen5 = "object/draft_schematic/weapon/lightsaber/lightsaber_one_hand_gen5.iff",
@@ -112,7 +118,7 @@ local nextId = 100
 local function newPlayer(values)
 	nextId = nextId + 1
 	local player = setmetatable({ id = nextId, skills = { force_rank_light_novice = true }, boxes = {}, data = {}, messages = {}, surrendered = {},
-		slots = {}, schematics = {}, rebuilds = 0, inventory = setmetatable({ items = {} }, Inventory) }, Player)
+		slots = {}, schematics = {}, rebuilds = 0, abilities = {}, abilityCalls = 0, inventory = setmetatable({ items = {} }, Inventory) }, Player)
 	player.data["JediTrials:JediCouncil"] = tostring(values.council or 1)
 
 	for _, key in ipairs(ORDER) do
@@ -350,6 +356,61 @@ local function staleGen5SchematicsRemovedAtLogin()
 	assert(earned.rebuilds == 0, "no rebuild when every gen-5 schematic is earned")
 end
 
+local ENHANCER_SKILL = "force_discipline_enhancements_synergy_04"
+local VISION_SKILL = "force_trial_meditative_discipline"
+
+local function newKnight()
+	return newPlayer({ rank = "knight", points = 125, trials = { "knight" } })
+end
+
+-- Force Synergy IV now grants Force Recovery and the trial reward grants Force Meditate; Core3 keeps each character's
+-- ability list, so login moves the abilities of characters made before the split.
+local function meditationAbilitiesResyncAtLogin()
+	local enhancer = newKnight()
+	enhancer.skills[ENHANCER_SKILL] = true
+	enhancer.abilities.forceMeditate = true
+	JediTrials:onPlayerLoggedIn(enhancer)
+	assert(enhancer:hasAbility("forceRecovery") and not enhancer:hasAbility("forceMeditate"), "Enhancer moves to Force Recovery")
+
+	local holder = newKnight()
+	holder.skills[VISION_SKILL] = true
+	JediTrials:onPlayerLoggedIn(holder)
+	assert(holder:hasAbility("forceMeditate") and not holder:hasAbility("forceRecovery"), "trial holder gets Force Meditate")
+
+	local both = newKnight()
+	both.skills[ENHANCER_SKILL] = true
+	both.skills[VISION_SKILL] = true
+	both.abilities.forceMeditate = true
+	JediTrials:onPlayerLoggedIn(both)
+	assert(both:hasAbility("forceMeditate") and both:hasAbility("forceRecovery"), "holder with Synergy IV keeps both")
+
+	local stray = newKnight()
+	stray.abilities.forceMeditate = true
+	JediTrials:onPlayerLoggedIn(stray)
+	assert(not stray:hasAbility("forceMeditate"), "Force Meditate without the trial reward removed")
+
+	for _, player in ipairs({ enhancer, holder, both, stray }) do
+		local calls = player.abilityCalls
+		JediTrials:onPlayerLoggedIn(player)
+		assert(player.abilityCalls == calls, "second login changes nothing")
+	end
+
+	local plain = newKnight()
+	JediTrials:onPlayerLoggedIn(plain)
+	assert(plain.abilityCalls == 0, "no ability changes for a player with neither skill")
+end
+
+-- Until the server's skills.iff grants forceRecovery, addAbility can't give it, so the Enhancer keeps Force Meditate.
+local function meditationResyncWaitsForForceRecoveryData()
+	ABILITY_MAP.forceRecovery = nil
+	local enhancer = newKnight()
+	enhancer.skills[ENHANCER_SKILL] = true
+	enhancer.abilities.forceMeditate = true
+	JediTrials:onPlayerLoggedIn(enhancer)
+	ABILITY_MAP.forceRecovery = true
+	assert(enhancer:hasAbility("forceMeditate"), "Enhancer keeps Force Meditate until Force Recovery exists")
+end
+
 canLearnRefusesTitlesWithoutTrial()
 refusesDropBelowEachRank()
 loginRevokesUntrialedTitles()
@@ -359,5 +420,7 @@ recoverGivesOnlyMissingRobes()
 robeTemplatesRequireTitles()
 gen5SabersRequireGen5Certs()
 staleGen5SchematicsRemovedAtLogin()
+meditationAbilitiesResyncAtLogin()
+meditationResyncWaitsForForceRecoveryData()
 
 print("Jedi rank gate tests passed")

@@ -21,6 +21,11 @@ JediTrials = ScreenPlay:new {
 	COUNCIL_LIGHT = 1,
 	COUNCIL_DARK = 2,
 
+	-- Force Synergy IV grants Force Recovery (the regen meditation); the Meditative Discipline trial reward grants
+	-- Force Meditate (the visions).
+	ENHANCER_MEDITATION = { skill = "force_discipline_enhancements_synergy_04", ability = "forceRecovery" },
+	VISION_MEDITATION = { skill = "force_trial_meditative_discipline", ability = "forceMeditate" },
+
 	-- Ranks above Padawan: the rank number passed to jediRankPrereqsMet, the title skill the trial grants,
 	-- and the screenplay data namespace that records the trial.
 	RANKS = {
@@ -160,6 +165,34 @@ function JediTrials:removeStaleSaberSchematics(pPlayer)
 	end
 end
 
+-- Ability lists persist, and login doesn't rebuild them, so characters made before the Force Meditate split still
+-- hold Force Meditate from Force Synergy IV. Force Meditate leaves a player without the trial reward only once Force
+-- Recovery is held: until the server's skills.iff grants forceRecovery, addAbility does nothing, and the Enhancer
+-- keeps a regen meditation.
+function JediTrials:resyncMeditationAbilities(pPlayer)
+	local pGhost = CreatureObject(pPlayer):getPlayerObject()
+
+	if (pGhost == nil) then
+		return
+	end
+
+	local enhancer = self.ENHANCER_MEDITATION
+	local vision = self.VISION_MEDITATION
+	local isEnhancer = CreatureObject(pPlayer):hasSkill(enhancer.skill)
+
+	if (isEnhancer and not PlayerObject(pGhost):hasAbility(enhancer.ability)) then
+		PlayerObject(pGhost):addAbility(enhancer.ability)
+	end
+
+	if (CreatureObject(pPlayer):hasSkill(vision.skill)) then
+		if (not PlayerObject(pGhost):hasAbility(vision.ability)) then
+			PlayerObject(pGhost):addAbility(vision.ability)
+		end
+	elseif (PlayerObject(pGhost):hasAbility(vision.ability) and (not isEnhancer or PlayerObject(pGhost):hasAbility(enhancer.ability))) then
+		PlayerObject(pGhost):removeAbility(vision.ability)
+	end
+end
+
 function JediTrials:isOnKnightTrials(pPlayer)
 	if (pPlayer == nil) then
 		return false
@@ -171,6 +204,7 @@ end
 function JediTrials:onPlayerLoggedIn(pPlayer)
 	self:revokeUntrialedTitles(pPlayer)
 	self:removeStaleSaberSchematics(pPlayer)
+	self:resyncMeditationAbilities(pPlayer)
 
 	if (CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_02") and tonumber(readScreenPlayData(pPlayer, "PadawanTrials", "completedTrials")) ~= 1) then
 		writeScreenPlayData(pPlayer, "PadawanTrials", "completedTrials", 1)

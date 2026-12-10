@@ -40,6 +40,9 @@ function Entity:getSlottedObject(slot) return slot == "inventory" and self.inven
 function Entity:isContainerFullRecursive() return false end
 function Entity:jediRankPrereqsMet() return self.eligible ~= false end
 function Entity:hasSchematic() return false end
+function Entity:hasAbility() return false end
+function Entity:addAbility() end
+function Entity:removeAbility() end
 function Entity:getFrsCouncil() return self.council or 0 end
 function Entity:isInRangeWithObject(other, range)
 	return self.zone == other.zone and ((self.x - other.x) ^ 2 + (self.y - other.y) ^ 2) <= range ^ 2
