@@ -151,103 +151,137 @@ padawanTrialQuests = {
 -- dark tables that override any field for that council; journalTask (0-15).
 rankTrialQuests = {}
 
+-- Knight (125 points): proving yourself and choosing a side.
 rankTrialQuests.knight = {
 	{
 		trialName = "tusken_raider",
 		trialType = TRIAL_HUNT,
 		huntTarget = "tusken_raider",
-		huntGoal = 19
+		huntGoal = 19,
+		journalTask = 0
 	},
 	{
 		trialName = "ancient_bull_rancor",
 		trialType = TRIAL_HUNT,
 		huntTarget = "ancient_bull_rancor",
-		huntGoal = 8
+		huntGoal = 8,
+		journalTask = 1
 	},
 	{
 		trialName = "stintaril_prowler",
 		trialType = TRIAL_HUNT,
 		huntTarget = "stintaril_prowler",
-		huntGoal = 8
+		huntGoal = 8,
+		journalTask = 2
 	},
 	{
 		trialName = "blurrg_raptor",
 		trialType = TRIAL_HUNT,
 		huntTarget = "blurrg_raptor",
-		huntGoal = 3
+		huntGoal = 3,
+		journalTask = 3
 	},
 	{
-		trialName = "enraged_kimogila",
-		trialType = TRIAL_HUNT,
-		huntTarget = "enraged_kimogila",
-		huntGoal = 3
-	},
-	{
-		trialName = "peko_peko_albatross",
-		trialType = TRIAL_HUNT,
-		huntTarget = "peko_peko_albatross",
-		huntGoal = 2
-	},
-	{
-		trialName = "graul_marauder",
-		trialType = TRIAL_HUNT,
-		huntTarget = "graul_marauder",
-		huntGoal = 2
+		trialName = "holocrons",
+		trialType = TRIAL_COLLECT,
+		arc = "JediHolocronCollection",
+		journalTask = 4
 	},
 	{
 		trialName = "light_or_dark",
-		trialType = TRIAL_COUNCIL
+		trialType = TRIAL_COUNCIL,
+		journalTask = 5
 	},
 	{
 		trialName = "enemy_soldier",
 		trialType = TRIAL_HUNT_FACTION,
 		rebelTarget = "storm_commando",
 		imperialTarget = "rebel_commando",
-		huntGoal = 47
+		huntGoal = 47,
+		journalTask = 6
 	},
+}
+
+-- Guardian (175 points): securing your faction standing. Steps 4 and 5 are the old Knight steps 10 and 11.
+rankTrialQuests.guardian = {
 	{
 		trialName = "high_general",
 		trialType = TRIAL_HUNT_FACTION,
 		rebelTarget = "imperial_surface_marshal;imperial_high_general;imperial_general",
 		imperialTarget = "rebel_high_general;rebel_surface_marshal;rebel_general",
-		huntGoal = 22
+		huntGoal = 22,
+		journalTask = 3
 	},
 	{
 		trialName = "corvette_officer",
 		trialType = TRIAL_HUNT_FACTION,
 		rebelTarget = "stormtrooper_novatrooper_elite_commander",
 		imperialTarget = "corvette_rebel_rear_admiral",
-		huntGoal = 4
+		huntGoal = 4,
+		journalTask = 4
+	},
+}
+
+-- Master (225 points and a master box): big game and the Jedi legacy. Steps 2-4 are the old Knight steps 5-7
+-- and 12-15.
+rankTrialQuests.master = {
+	{
+		trialName = "enraged_kimogila",
+		trialType = TRIAL_HUNT,
+		huntTarget = "enraged_kimogila",
+		huntGoal = 3,
+		journalTask = 1
+	},
+	{
+		trialName = "peko_peko_albatross",
+		trialType = TRIAL_HUNT,
+		huntTarget = "peko_peko_albatross",
+		huntGoal = 2,
+		journalTask = 2
+	},
+	{
+		trialName = "graul_marauder",
+		trialType = TRIAL_HUNT,
+		huntTarget = "graul_marauder",
+		huntGoal = 2,
+		journalTask = 3
 	},
 	{
 		trialName = "geonosian_bunker_acklay",
 		trialType = TRIAL_HUNT,
 		huntTarget = "geonosian_acklay_bunker_boss",
-		huntGoal = 1
+		huntGoal = 1,
+		journalTask = 4
 	},
 	{
 		trialName = "nightsister_elder",
 		trialType = TRIAL_HUNT,
 		huntTarget = "nightsister_elder",
-		huntGoal = 1
+		huntGoal = 1,
+		journalTask = 5
 	},
 	{
 		trialName = "kiin_dray",
 		trialType = TRIAL_HUNT,
 		huntTarget = "gaping_spider_recluse_giant_kiin_dray",
-		huntGoal = 1
+		huntGoal = 1,
+		journalTask = 6
 	},
 	{
 		trialName = "giant_canyon_krayt",
 		trialType = TRIAL_HUNT,
 		huntTarget = "giant_canyon_krayt_dragon",
-		huntGoal = 1
+		huntGoal = 1,
+		journalTask = 7
 	},
 }
 
-rankTrialQuests.guardian = {}
-
-rankTrialQuests.master = {}
+-- The old 15-step Knight trial, in order, for migrating progress saved as a count of finished steps.
+legacyKnightTrialOrder = {
+	"tusken_raider", "ancient_bull_rancor", "stintaril_prowler", "blurrg_raptor", "enraged_kimogila",
+	"peko_peko_albatross", "graul_marauder", "light_or_dark", "enemy_soldier", "high_general", "corvette_officer",
+	"geonosian_bunker_acklay", "nightsister_elder", "kiin_dray", "giant_canyon_krayt"
+}
 
 trialsCivilizedPlanets = { "corellia", "naboo", "rori", "talus", "tatooine" }
 

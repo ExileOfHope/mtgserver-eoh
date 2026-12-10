@@ -193,6 +193,7 @@ function JediTrials:onPlayerLoggedIn(pPlayer)
 		PadawanTrials:onPlayerLoggedIn(pPlayer)
 	end
 
+	RankTrials:migrateLegacyKnight(pPlayer)
 	RankTrials:onPlayerLoggedIn(pPlayer)
 end
 

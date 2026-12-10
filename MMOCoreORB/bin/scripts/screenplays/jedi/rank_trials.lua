@@ -61,14 +61,27 @@ function RankTrials:getActiveRankKey(pPlayer)
 	return nil
 end
 
-function RankTrials:getStepsDone(pPlayer, rankKey)
-	local done = readScreenPlayData(pPlayer, self:getDataName(rankKey), "stepsDone")
+function RankTrials:getNameList(pPlayer, rankKey, key)
+	local names = readScreenPlayData(pPlayer, self:getDataName(rankKey), key)
 
-	if (done == nil or done == "") then
+	if (names == nil or names == "") then
 		return {}
 	end
 
-	return HelperFuncs:splitString(done, ",")
+	return HelperFuncs:splitString(names, ",")
+end
+
+function RankTrials:addToNameList(pPlayer, rankKey, key, trialName)
+	local names = self:getNameList(pPlayer, rankKey, key)
+
+	if (not HelperFuncs:tableContainsValue(names, trialName)) then
+		table.insert(names, trialName)
+		writeScreenPlayData(pPlayer, self:getDataName(rankKey), key, table.concat(names, ","))
+	end
+end
+
+function RankTrials:getStepsDone(pPlayer, rankKey)
+	return self:getNameList(pPlayer, rankKey, "stepsDone")
 end
 
 function RankTrials:isStepDone(pPlayer, rankKey, trialName)
@@ -76,12 +89,17 @@ function RankTrials:isStepDone(pPlayer, rankKey, trialName)
 end
 
 function RankTrials:markStepDone(pPlayer, rankKey, trialName)
-	local done = self:getStepsDone(pPlayer, rankKey)
+	self:addToNameList(pPlayer, rankKey, "stepsDone", trialName)
+end
 
-	if (not HelperFuncs:tableContainsValue(done, trialName)) then
-		table.insert(done, trialName)
-		writeScreenPlayData(pPlayer, self:getDataName(rankKey), "stepsDone", table.concat(done, ","))
+function RankTrials:findRankOfStep(trialName)
+	for _, rankKey in ipairs(JediTrials.RANK_ORDER) do
+		if (self:findStep(rankKey, trialName) ~= nil) then
+			return rankKey
+		end
 	end
+
+	return nil
 end
 
 function RankTrials:findStep(rankKey, trialName)
@@ -514,6 +532,11 @@ function RankTrials:resetTrial(pPlayer, rankKey)
 	deleteScreenPlayData(pPlayer, dataName, "currentStep")
 	deleteScreenPlayData(pPlayer, dataName, "stepsDone")
 
+	-- Old Knight steps that moved to this trial stay done.
+	for _, trialName in ipairs(self:getNameList(pPlayer, rankKey, "legacyDone")) do
+		self:markStepDone(pPlayer, rankKey, trialName)
+	end
+
 	if (rankKey == "knight") then
 		deleteScreenPlayData(pPlayer, "JediTrials", "JediCouncil")
 	end
@@ -678,6 +701,53 @@ function RankTrials:giveWrongFactionWarning(pPlayer, rankKey)
 		self:sendTrialSui(pPlayer, rankKey, "@jedi_trials:faction_wrong_light") -- To become a Light Jedi, you cannot be a member of the Empire.
 	else
 		self:sendTrialSui(pPlayer, rankKey, "@jedi_trials:faction_wrong_dark") -- To become a Dark Jedi, you cannot be a member of the Rebel Alliance.
+	end
+end
+
+-- The old 15-step Knight trial saved a count of finished steps (KnightTrials trialsCompleted). Each finished old
+-- step is credited by name to the rank that now holds it; steps that moved to the Guardian or Master trial are also
+-- kept in that rank's legacyDone, so a later reset of that trial keeps them. A Knight part-way through resumes at
+-- the first Knight step not done; one offered the trial but not yet begun keeps the shrine start. Runs once:
+-- trialsCompleted is deleted.
+function RankTrials:migrateLegacyKnight(pPlayer)
+	if (pPlayer == nil) then
+		return
+	end
+
+	local oldCount = tonumber(readScreenPlayData(pPlayer, "KnightTrials", "trialsCompleted"))
+
+	if (oldCount == nil or self:hasBegun(pPlayer, "knight")) then
+		return
+	end
+
+	for i = 1, math.min(oldCount, #legacyKnightTrialOrder), 1 do
+		local trialName = legacyKnightTrialOrder[i]
+		local rankKey = self:findRankOfStep(trialName)
+
+		if (rankKey ~= nil) then
+			self:markStepDone(pPlayer, rankKey, trialName)
+
+			if (rankKey ~= "knight") then
+				self:addToNameList(pPlayer, rankKey, "legacyDone", trialName)
+			end
+		end
+	end
+
+	deleteScreenPlayData(pPlayer, "KnightTrials", "trialsCompleted")
+
+	local completed = tonumber(readScreenPlayData(pPlayer, "KnightTrials", "completedTrials")) == 1
+	local begun = oldCount > 0 or (tonumber(readScreenPlayData(pPlayer, "JediTrials", "currentTrial")) or 0) > 0
+
+	if (completed or not begun) then
+		return
+	end
+
+	for _, step in ipairs(rankTrialQuests.knight) do
+		if (not self:isStepDone(pPlayer, "knight", step.trialName)) then
+			writeScreenPlayData(pPlayer, "KnightTrials", "currentStep", step.trialName)
+			CreatureObject(pPlayer):sendSystemMessage("The Jedi Knight trials have changed. Your progress has been kept; meditate at a Force shrine to see your current trial.")
+			return
+		end
 	end
 end
 

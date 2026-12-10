@@ -20,7 +20,7 @@ function readData() return 0 end
 function readScreenPlayData(player, namespace, key) return player.data[namespace .. ":" .. key] or "" end
 function writeScreenPlayData(player, namespace, key, value) player.data[namespace .. ":" .. key] = tostring(value) end
 
-RankTrials = { onPlayerLoggedIn = function() end }
+RankTrials = { onPlayerLoggedIn = function() end, migrateLegacyKnight = function() end }
 PadawanTrials = { onPlayerLoggedIn = function() end }
 
 local THRESHOLDS = { [3] = 125, [4] = 175, [5] = 225 }

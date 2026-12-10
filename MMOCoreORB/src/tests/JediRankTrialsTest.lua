@@ -39,6 +39,8 @@ function Entity:addWaypoint() return 1 end
 function Entity:getSlottedObject(slot) return slot == "inventory" and self.inventory or nil end
 function Entity:isContainerFullRecursive() return false end
 function Entity:jediRankPrereqsMet() return self.eligible ~= false end
+function Entity:hasSchematic() return false end
+function Entity:getFrsCouncil() return self.council or 0 end
 function Entity:isInRangeWithObject(other, range)
 	return self.zone == other.zone and ((self.x - other.x) ^ 2 + (self.y - other.y) ^ 2) <= range ^ 2
 end
@@ -117,6 +119,9 @@ dofile("scripts/screenplays/helperfuncs.lua")
 dofile("scripts/screenplays/jedi/trialData.lua")
 dofile("scripts/screenplays/jedi/jedi_trials.lua")
 dofile("scripts/screenplays/jedi/rank_trials.lua")
+PadawanTrials = { onPlayerLoggedIn = function() end }
+
+local realLists = { knight = rankTrialQuests.knight, guardian = rankTrialQuests.guardian, master = rankTrialQuests.master }
 
 JediTrials.shrinePlanets = { "naboo" }
 JediTrials.forceShrineIds = { naboo = { 101 } }
@@ -321,11 +326,156 @@ local function huntStepsStillWork()
 	assert(lastPrompt() == "@jedi_trials:knight_trials_being_removed")
 end
 
+
+local function useRealLists()
+	for rankKey, list in pairs(realLists) do
+		rankTrialQuests[rankKey] = list
+	end
+	suis, awards = {}, {}
+end
+
+local function names(list)
+	local result = {}
+	for _, step in ipairs(list) do
+		table.insert(result, step.trialName)
+	end
+	return table.concat(result, ",")
+end
+
+local function findStep(rankKey, trialName)
+	for _, step in ipairs(rankTrialQuests[rankKey]) do
+		if (step.trialName == trialName) then return step end
+	end
+end
+
+local function knightListMatchesSpec()
+	useRealLists()
+	assert(names(rankTrialQuests.knight) == "tusken_raider,ancient_bull_rancor,stintaril_prowler,blurrg_raptor,holocrons,light_or_dark,enemy_soldier")
+	local holocrons = findStep("knight", "holocrons")
+	assert(holocrons.trialType == TRIAL_COLLECT and holocrons.arc == "JediHolocronCollection")
+	assert(findStep("knight", "light_or_dark").trialType == TRIAL_COUNCIL)
+	assert(findStep("knight", "tusken_raider").huntGoal == 19 and findStep("knight", "enemy_soldier").huntGoal == 47)
+
+	-- The moved hunts keep their names, targets and counts.
+	assert(names(rankTrialQuests.guardian) == "high_general,corvette_officer")
+	assert(findStep("guardian", "high_general").huntGoal == 22 and findStep("guardian", "high_general").trialType == TRIAL_HUNT_FACTION)
+	assert(findStep("guardian", "corvette_officer").imperialTarget == "corvette_rebel_rear_admiral")
+	assert(names(rankTrialQuests.master) == "enraged_kimogila,peko_peko_albatross,graul_marauder,geonosian_bunker_acklay,nightsister_elder,kiin_dray,giant_canyon_krayt")
+	assert(findStep("master", "enraged_kimogila").huntGoal == 3 and findStep("master", "giant_canyon_krayt").huntTarget == "giant_canyon_krayt_dragon")
+
+	-- Every old Knight step has a home, names are unique, journal tasks fit the 16-row journal.
+	local seen = {}
+	for _, rankKey in ipairs(JediTrials.RANK_ORDER) do
+		local tasks = {}
+		for _, step in ipairs(rankTrialQuests[rankKey]) do
+			assert(seen[step.trialName] == nil, step.trialName)
+			seen[step.trialName] = true
+			assert(step.journalTask ~= nil and step.journalTask >= 0 and step.journalTask <= 15 and tasks[step.journalTask] == nil, step.trialName)
+			tasks[step.journalTask] = true
+		end
+	end
+	assert(#legacyKnightTrialOrder == 15)
+	for _, trialName in ipairs(legacyKnightTrialOrder) do
+		assert(seen[trialName], trialName)
+	end
+end
+
+local function legacyKnight(trialsCompleted, currentTrial, council, faction)
+	local player = newPlayer(council, faction)
+	writeScreenPlayData(player, "KnightTrials", "startedTrials", 1)
+	writeScreenPlayData(player, "KnightTrials", "trialsCompleted", trialsCompleted)
+	writeScreenPlayData(player, "JediTrials", "currentTrial", currentTrial)
+	return player
+end
+
+local function snapshot(player)
+	local copy = {}
+	for key, value in pairs(player.data) do copy[key] = value end
+	return copy
+end
+
+local function sameData(player, copy)
+	for key, value in pairs(player.data) do
+		if (copy[key] ~= value) then return false end
+	end
+	for key, value in pairs(copy) do
+		if (player.data[key] ~= value) then return false end
+	end
+	return true
+end
+
+local function migratesOldKnightProgressByName()
+	useRealLists()
+
+	-- Old progress 9: the four Knight hunts, the three moved hunts, the council and the enemy soldiers.
+	local nine = legacyKnight(9, 10, JediTrials.COUNCIL_LIGHT, FACTIONREBEL)
+	writeScreenPlayData(nine, "JediTrials", "huntTarget", "imperial_surface_marshal;imperial_high_general;imperial_general")
+	writeScreenPlayData(nine, "JediTrials", "huntTargetCount", 5)
+	JediTrials:onPlayerLoggedIn(nine)
+	assert(readScreenPlayData(nine, "KnightTrials", "currentStep") == "holocrons")
+	assert(readScreenPlayData(nine, "KnightTrials", "stepsDone") == "tusken_raider,ancient_bull_rancor,stintaril_prowler,blurrg_raptor,light_or_dark,enemy_soldier")
+	assert(readScreenPlayData(nine, "MasterTrials", "stepsDone") == "enraged_kimogila,peko_peko_albatross,graul_marauder")
+	assert(readScreenPlayData(nine, "GuardianTrials", "stepsDone") == "")
+	assert(readScreenPlayData(nine, "KnightTrials", "trialsCompleted") == "")
+	assert(RankTrials:getCurrentStep(nine).trialName == "holocrons")
+	local afterFirst = snapshot(nine)
+	JediTrials:onPlayerLoggedIn(nine)
+	assert(sameData(nine, afterFirst))
+
+	-- Old progress 12: the generals and corvette officers go to the Guardian, the acklay to the Master.
+	local twelve = legacyKnight(12, 13, JediTrials.COUNCIL_DARK, FACTIONIMPERIAL)
+	JediTrials:onPlayerLoggedIn(twelve)
+	assert(readScreenPlayData(twelve, "GuardianTrials", "stepsDone") == "high_general,corvette_officer")
+	assert(readScreenPlayData(twelve, "MasterTrials", "stepsDone") == "enraged_kimogila,peko_peko_albatross,graul_marauder,geonosian_bunker_acklay")
+	assert(readScreenPlayData(twelve, "KnightTrials", "currentStep") == "holocrons")
+	local afterTwelve = snapshot(twelve)
+	JediTrials:onPlayerLoggedIn(twelve)
+	assert(sameData(twelve, afterTwelve))
+
+	-- Moved credit survives a later reset of that trial.
+	writeScreenPlayData(twelve, "GuardianTrials", "startedTrials", 1)
+	RankTrials:markStepDone(twelve, "guardian", "later_step")
+	RankTrials:resetTrial(twelve, "guardian")
+	assert(readScreenPlayData(twelve, "GuardianTrials", "stepsDone") == "high_general,corvette_officer")
+
+	-- Mid-hunt on a step that stays in the Knight list: same step, same count.
+	local two = legacyKnight(2, 3)
+	writeScreenPlayData(two, "JediTrials", "huntTarget", "stintaril_prowler")
+	writeScreenPlayData(two, "JediTrials", "huntTargetGoal", 8)
+	writeScreenPlayData(two, "JediTrials", "huntTargetCount", 5)
+	JediTrials:onPlayerLoggedIn(two)
+	assert(readScreenPlayData(two, "KnightTrials", "currentStep") == "stintaril_prowler")
+	assert(readScreenPlayData(two, "JediTrials", "huntTargetCount") == "5")
+	assert(observers[two.id].play == "RankTrials")
+
+	-- Offered but not begun: the shrine start stays.
+	local fresh = legacyKnight(0, 0)
+	writeScreenPlayData(fresh, "JediTrials", "trialShrineID", 101)
+	JediTrials:onPlayerLoggedIn(fresh)
+	assert(readScreenPlayData(fresh, "KnightTrials", "currentStep") == "")
+	assert(readScreenPlayData(fresh, "KnightTrials", "trialsCompleted") == "")
+	assert(RankTrials:getActiveRankKey(fresh) == "knight" and not RankTrials:hasBegun(fresh, "knight"))
+
+	-- A Knight who finished the old trial keeps the title and gets credit for the moved hunts.
+	local knight = legacyKnight(15, 15, JediTrials.COUNCIL_LIGHT, FACTIONREBEL)
+	knight.skills.force_title_jedi_rank_03 = true
+	knight.skills.force_rank_light_novice = true
+	knight.council = JediTrials.COUNCIL_LIGHT
+	writeScreenPlayData(knight, "KnightTrials", "completedTrials", 1)
+	JediTrials:onPlayerLoggedIn(knight)
+	assert(readScreenPlayData(knight, "GuardianTrials", "stepsDone") == "high_general,corvette_officer")
+	assert(readScreenPlayData(knight, "MasterTrials", "stepsDone") == "enraged_kimogila,peko_peko_albatross,graul_marauder,geonosian_bunker_acklay,nightsister_elder,kiin_dray,giant_canyon_krayt")
+	assert(readScreenPlayData(knight, "KnightTrials", "currentStep") == "")
+	assert(readScreenPlayData(knight, "KnightTrials", "trialsCompleted") == "")
+end
+
 startsAtFirstStepAndPersistsByName()
 completeStepIgnoresWrongName()
 variantResolvedFromCouncil()
 wrongFactionBlocksPostCouncilSteps()
 lastStepUnlocksRankOnce()
 huntStepsStillWork()
+knightListMatchesSpec()
+migratesOldKnightProgressByName()
 assert(#errors == 0, errors[1])
 print("Jedi rank trial tests passed")
