@@ -31,6 +31,8 @@ xandank = Creature:new {
 	templates = {
 		"object/mobile/som/xandank.iff"
 	},
+	-- NGE creatures.tab hue 1 (xandank): palette indices 0-7
+	hues = { 0, 1, 2, 3, 4, 5, 6, 7 },
 
 	lootGroups = {
 		{
@@ -59,6 +61,8 @@ xandank = Creature:new {
 CreatureTemplates:addCreatureTemplate(xandank, "xandank")
 
 xandank_cobak = deepcopy(xandank)
+-- NGE creatures.tab hue 2 (som_xandank_cobak): palette indices 8-15
+xandank_cobak.hues = { 8, 9, 10, 11, 12, 13, 14, 15 }
 xandank_cobak.lootGroups = {
 	{
 		groups = {

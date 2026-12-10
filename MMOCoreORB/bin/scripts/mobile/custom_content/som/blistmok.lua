@@ -31,6 +31,8 @@ blistmok = Creature:new {
 	templates = {
 		"object/mobile/som/blistmok.iff"
 	},
+	-- NGE creatures.tab hue 1 (som_blistmok): palette indices 0-7
+	hues = { 0, 1, 2, 3, 4, 5, 6, 7 },
 
 	lootGroups = {
 		{
