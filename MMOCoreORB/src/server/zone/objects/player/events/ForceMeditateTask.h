@@ -50,8 +50,11 @@ public:
 		}
 	}
 
-	// One of the three Meditative Discipline buffs; they share a CRC, so this replaces the one before.
+	// One of the three Meditative Discipline visions: it clears the other two (Buff replacement handles its own CRC)
+	// and plays its NGE particle.
 	void applyMeditativeBuff(const MeditativeBuffDef& def) {
+		clearOtherMeditativeBuffs(*player.get(), def.crc);
+
 		ManagedReference<Buff*> buff = new Buff(player, def.crc, def.durationSeconds, BuffType::SKILL);
 
 		Locker buffLocker(buff);
@@ -63,7 +66,8 @@ public:
 			buff->setAttributeModifier(CreatureAttribute::STRENGTH, def.strength);
 
 		player->addBuff(buff);
-		player->sendSystemMessage("Your meditation settles into " + def.name + ".");
+		player->playEffect(def.clientEffect, "");
+		player->sendSystemMessage("Your meditation brings a " + def.name + ".");
 	}
 
 };
