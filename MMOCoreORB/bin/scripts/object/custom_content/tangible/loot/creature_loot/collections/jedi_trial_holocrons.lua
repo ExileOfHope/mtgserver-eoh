@@ -1,0 +1,122 @@
+-- Jedi and Sith trial holocrons for the Knight trials (screenplays/jedi/steps/holocron_collection.lua). Each set
+-- and slot has its own server template, so the item says which piece it is; all use the stock holocron models.
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_1_1 = object_tangible_loot_creature_loot_collections_shared_jedi_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_1_1, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_jedi_1_1.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_1_2 = object_tangible_loot_creature_loot_collections_shared_jedi_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_1_2, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_jedi_1_2.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_1_3 = object_tangible_loot_creature_loot_collections_shared_jedi_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_1_3, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_jedi_1_3.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_1_4 = object_tangible_loot_creature_loot_collections_shared_jedi_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_1_4, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_jedi_1_4.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_1_5 = object_tangible_loot_creature_loot_collections_shared_jedi_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_1_5, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_jedi_1_5.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_2_1 = object_tangible_loot_creature_loot_collections_shared_jedi_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_2_1, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_jedi_2_1.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_2_2 = object_tangible_loot_creature_loot_collections_shared_jedi_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_2_2, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_jedi_2_2.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_2_3 = object_tangible_loot_creature_loot_collections_shared_jedi_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_2_3, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_jedi_2_3.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_2_4 = object_tangible_loot_creature_loot_collections_shared_jedi_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_2_4, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_jedi_2_4.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_2_5 = object_tangible_loot_creature_loot_collections_shared_jedi_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_jedi_2_5, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_jedi_2_5.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_1_1 = object_tangible_loot_creature_loot_collections_shared_sith_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_1_1, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_sith_1_1.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_1_2 = object_tangible_loot_creature_loot_collections_shared_sith_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_1_2, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_sith_1_2.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_1_3 = object_tangible_loot_creature_loot_collections_shared_sith_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_1_3, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_sith_1_3.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_1_4 = object_tangible_loot_creature_loot_collections_shared_sith_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_1_4, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_sith_1_4.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_1_5 = object_tangible_loot_creature_loot_collections_shared_sith_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_1_5, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_sith_1_5.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_2_1 = object_tangible_loot_creature_loot_collections_shared_sith_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_2_1, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_sith_2_1.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_2_2 = object_tangible_loot_creature_loot_collections_shared_sith_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_2_2, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_sith_2_2.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_2_3 = object_tangible_loot_creature_loot_collections_shared_sith_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_2_3, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_sith_2_3.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_2_4 = object_tangible_loot_creature_loot_collections_shared_sith_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_2_4, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_sith_2_4.iff")
+
+object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_2_5 = object_tangible_loot_creature_loot_collections_shared_sith_holocron_01:new {
+	objectMenuComponent = "JediHolocronMenuComponent",
+}
+
+ObjectTemplates:addTemplate(object_tangible_loot_creature_loot_collections_jedi_trial_holocron_sith_2_5, "object/tangible/loot/creature_loot/collections/jedi_trial_holocron_sith_2_5.iff")

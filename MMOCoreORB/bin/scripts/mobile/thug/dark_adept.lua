@@ -34,6 +34,12 @@ dark_adept = Creature:new {
 			groups = {
 				{group = "dark_jedi_tier_4", chance = 10000000}
 			}
+		},
+		{
+			groups = {
+				{group = "holocrons_sith_t2", chance = 10000000}
+			},
+			lootChance = 400000
 		}
 	},
 

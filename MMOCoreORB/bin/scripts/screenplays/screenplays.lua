@@ -263,6 +263,7 @@ includeFile("jedi/trialData.lua")
 includeFile("jedi/jedi_trials.lua")
 includeFile("jedi/shrine_old_man.lua")
 includeFile("jedi/rank_trials.lua")
+includeFile("jedi/steps/holocron_collection.lua")
 includeFile("jedi/knight/knight_trials.lua")
 includeFile("jedi/padawan/padawan_trials.lua")
 includeFile("jedi/padawan/convos/padawan_architect_01_conv_handler.lua")
@@ -292,6 +293,7 @@ includeFile("jedi/padawan/convos/padawan_the_ring_02_conv_handler.lua")
 
 -- Jedi Objects
 includeFile("jedi/components/ForceShrineMenuComponent.lua")
+includeFile("jedi/components/JediHolocronMenuComponent.lua")
 includeFile("jedi/components/TrialsSearchObjectMenuComponent.lua")
 
 -- Events - Bestine Election

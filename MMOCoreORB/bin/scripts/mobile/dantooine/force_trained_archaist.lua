@@ -34,6 +34,12 @@ force_trained_archaist = Creature:new {
 			groups = {
 				{group = "force_tier_3", chance = 10000000}
 			}
+		},
+		{
+			groups = {
+				{group = "holocrons_jedi_t1", chance = 10000000}
+			},
+			lootChance = 200000
 		}
 	},
 

@@ -32,6 +32,12 @@ novice_force_mystic = Creature:new {
 			groups = {
 				{group = "force_tier_2", chance = 10000000}
 			}
+		},
+		{
+			groups = {
+				{group = "holocrons_jedi_t1", chance = 10000000}
+			},
+			lootChance = 200000
 		}
 	},
 

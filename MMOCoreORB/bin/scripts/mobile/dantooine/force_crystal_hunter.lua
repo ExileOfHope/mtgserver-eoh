@@ -34,6 +34,12 @@ force_crystal_hunter = Creature:new {
 			groups = {
 				{group = "kun_tier_4", chance = 10000000}
 			}
+		},
+		{
+			groups = {
+				{group = "holocrons_jedi_t2", chance = 10000000}
+			},
+			lootChance = 400000
 		}
 	},
 

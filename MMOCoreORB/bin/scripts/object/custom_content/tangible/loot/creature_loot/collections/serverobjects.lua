@@ -219,6 +219,7 @@ includeFile("custom_content/tangible/loot/creature_loot/collections/jedi_holocro
 includeFile("custom_content/tangible/loot/creature_loot/collections/jedi_holocron_03.lua")
 includeFile("custom_content/tangible/loot/creature_loot/collections/jedi_holocron_04.lua")
 includeFile("custom_content/tangible/loot/creature_loot/collections/jedi_holocron_05.lua")
+includeFile("custom_content/tangible/loot/creature_loot/collections/jedi_trial_holocrons.lua")
 includeFile("custom_content/tangible/loot/creature_loot/collections/jundank_bone.lua")
 includeFile("custom_content/tangible/loot/creature_loot/collections/kai_tok_feather.lua")
 includeFile("custom_content/tangible/loot/creature_loot/collections/kasha_crystal.lua")

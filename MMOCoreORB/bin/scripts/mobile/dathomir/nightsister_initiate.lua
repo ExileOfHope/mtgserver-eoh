@@ -34,6 +34,12 @@ nightsister_initiate = Creature:new {
 			groups = {
 				{group = "nightsister_tier_2", chance = 10000000}
 			}
+		},
+		{
+			groups = {
+				{group = "holocrons_sith_t1", chance = 10000000}
+			},
+			lootChance = 200000
 		}
 	},
 
