@@ -29,6 +29,13 @@ JediTrials = ScreenPlay:new {
 		master = { rank = 5, title = "force_title_jedi_master", data = "MasterTrials", name = "Jedi Master" },
 	},
 	RANK_ORDER = { "knight", "guardian", "master" },
+
+	-- 5th-generation saber schematics come only from the hidden trial skills.
+	GEN5_SABERS = {
+		{ skill = "force_trial_saber_onehand_gen5", schematic = "object/draft_schematic/weapon/lightsaber/lightsaber_one_hand_gen5.iff" },
+		{ skill = "force_trial_saber_twohand_gen5", schematic = "object/draft_schematic/weapon/lightsaber/lightsaber_two_hand_gen5.iff" },
+		{ skill = "force_trial_saber_polearm_gen5", schematic = "object/draft_schematic/weapon/lightsaber/lightsaber_polearm_gen5.iff" },
+	},
 }
 
 function JediTrials:isPadawanTrialsReady(pPlayer)
@@ -136,6 +143,23 @@ function JediTrials:revokeUntrialedTitles(pPlayer)
 	end
 end
 
+-- Schematic lists persist, and login only adds to them, so gen-5 schematics granted before the trial skills existed
+-- (the old craftSaberAll group) stay until removed. removeRewardedSchematic rebuilds the whole list from the
+-- player's skills, so one call clears every stale entry.
+function JediTrials:removeStaleSaberSchematics(pPlayer)
+	local pGhost = CreatureObject(pPlayer):getPlayerObject()
+
+	if (pGhost == nil) then
+		return
+	end
+
+	for _, saber in ipairs(self.GEN5_SABERS) do
+		if (PlayerObject(pGhost):hasSchematic(saber.schematic) and not CreatureObject(pPlayer):hasSkill(saber.skill)) then
+			PlayerObject(pGhost):removeRewardedSchematic(saber.schematic, true)
+		end
+	end
+end
+
 function JediTrials:isOnKnightTrials(pPlayer)
 	if (pPlayer == nil) then
 		return false
@@ -146,6 +170,7 @@ end
 
 function JediTrials:onPlayerLoggedIn(pPlayer)
 	self:revokeUntrialedTitles(pPlayer)
+	self:removeStaleSaberSchematics(pPlayer)
 
 	if (CreatureObject(pPlayer):hasSkill("force_title_jedi_rank_02") and tonumber(readScreenPlayData(pPlayer, "PadawanTrials", "completedTrials")) ~= 1) then
 		writeScreenPlayData(pPlayer, "PadawanTrials", "completedTrials", 1)

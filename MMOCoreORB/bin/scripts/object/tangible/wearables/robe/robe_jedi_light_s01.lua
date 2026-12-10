@@ -103,7 +103,7 @@ object_tangible_wearables_robe_robe_jedi_light_s01 = object_tangible_wearables_r
 	noTrade = 1,
 
 	objectMenuComponent = "RobeObjectMenuComponent",
-	certificationsRequired = {"force_rank_light_novice"},
+	certificationsRequired = {"force_title_jedi_rank_03", "force_rank_light_novice"},
 	attributeListComponent = "JediRobeAttributeListComponent",
 }
 

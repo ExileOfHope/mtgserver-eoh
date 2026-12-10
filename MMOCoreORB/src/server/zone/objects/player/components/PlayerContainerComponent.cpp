@@ -15,6 +15,7 @@
 #include "server/zone/managers/player/PlayerManager.h"
 #include "server/zone/ZoneServer.h"
 #include "server/zone/managers/visibility/VisibilityManager.h"
+#include "server/zone/objects/tangible/wearables/WearableCertification.h"
 
 int PlayerContainerComponent::canAddObject(SceneObject* sceneObject, SceneObject* object, int containmentType, String& errorDescription) const {
 	CreatureObject* creo = dynamic_cast<CreatureObject*>(sceneObject);
@@ -69,23 +70,11 @@ int PlayerContainerComponent::canAddObject(SceneObject* sceneObject, SceneObject
 			if (tanoData != nullptr) {
 				const Vector<String>& skillsRequired = tanoData->getCertificationsRequired();
 
-				if (skillsRequired.size() > 0) {
-					bool hasSkill = false;
+				// Jedi robes need every listed skill (rank title and council); other wearables need any one.
+				if (!meetsWearableCertifications(skillsRequired, object->isRobeObject(), [creo](const String& skill) { return creo->hasSkill(skill); })) {
+					errorDescription = "@error_message:insufficient_skill"; // You lack the skill to use this item.
 
-					for (int i = 0; i < skillsRequired.size(); i++) {
-						const String& skill = skillsRequired.get(i);
-
-						if (!skill.isEmpty() && creo->hasSkill(skill)) {
-							hasSkill = true;
-							break;
-						}
-					}
-
-					if (!hasSkill) {
-						errorDescription = "@error_message:insufficient_skill"; // You lack the skill to use this item.
-
-						return TransferErrorCode::PLAYERUSEMASKERROR;
-					}
+					return TransferErrorCode::PLAYERUSEMASKERROR;
 				}
 			}
 		}
