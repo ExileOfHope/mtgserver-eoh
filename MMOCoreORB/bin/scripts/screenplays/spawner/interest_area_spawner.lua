@@ -31,7 +31,7 @@ InterestAreaSpawner = ScreenPlay:new {
 		inactiveMin = Minimum amount of time in minutes for spawner to be inactive
 		inactiveMax = Maximum amount of time in minutes for spawner to be inactive
 		{{"spawnsTable1", numToSpawn}, "spawnsTable2"} = Table of possible spawns from spawnGroups and amount to spawn
-		radius = Optional named field: scatter radius in meters, spread over a circle (default about 10). 0 spawns at the exact x, z, y (e.g. on structures)
+		radius = Optional named field: scatter radius in meters: x and y each move by up to that much, a square as in NGE (default about 10). 0 spawns at the exact x, z, y (e.g. on structures)
 		surface = Optional named field: true keeps spawns at the spawner's height z (or the floor, if higher), for a flat surface such as a lava lake
 		stationary = Optional named field: true keeps spawned mobiles in place, facing direction, instead of wandering
 		loiter = Optional named field: true limits idle wandering to short patrols within about 8m of the spawn point
@@ -280,12 +280,10 @@ function InterestAreaSpawner:getSpawnLocation(spawnerNumber, x, y)
 		randomX = x + (getRandomNumber(5, 15) - getRandomNumber(5, 15))
 		randomY = y + (getRandomNumber(5, 15) - getRandomNumber(5, 15))
 	else
-		-- NGE spawning.getRandomLocationInCircle: an even spread over the circle, not its bounding square
-		-- Fine steps keep large circles (NGE has radii up to 200 m) evenly covered
-		local angle = math.rad(getRandomNumber(0, 3599) / 10)
-		local distance = radius * math.sqrt(getRandomNumber(0, 10000) / 10000)
-		randomX = x + distance * math.sin(angle)
-		randomY = y + distance * math.cos(angle)
+		-- NGE spawning.getRandomLocationInCircle: despite its name, x and y each move by rand(-radius, radius),
+		-- an even spread over the square. Fine steps keep large squares (NGE has radii up to 200 m) evenly covered
+		randomX = x + radius * (getRandomNumber(0, 20000) / 10000 - 1)
+		randomY = y + radius * (getRandomNumber(0, 20000) / 10000 - 1)
 	end
 
 	local z = getWorldFloor(randomX, randomY, self.zoneName)
