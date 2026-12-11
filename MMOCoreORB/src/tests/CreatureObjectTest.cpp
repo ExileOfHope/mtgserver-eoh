@@ -107,7 +107,6 @@ TEST(AiScriptDamageImmunityTest, BlocksDamageUntilDisabled) {
 	target->cancelRecoveryEvent();
 }
 
-TEST(AiScriptDamageImmunityTest, LuaHealsPrimaryPoolsWithoutCallerLock) {
 TEST(AiIgnorePlayerTest, PlayersCannotAttackButOtherCreaturesCan) {
 	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
 	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
@@ -145,6 +144,7 @@ TEST(AiIgnorePlayerTest, PlayersCannotAttackButOtherCreaturesCan) {
 	target->cancelRecoveryEvent();
 }
 
+TEST(AiScriptDamageImmunityTest, LuaHealsPrimaryPoolsWithoutCallerLock) {
 	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
 	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
 	Vector<int> baseHAM;
@@ -295,8 +295,8 @@ TEST(ObiwanCrystalBuffTest, HealthOnlyBonusAndNativeExpiryBeforeSecondRound) {
 		function boss:setScriptNonlethalDamage() end
 		function boss:setScriptDamageImmune() end
 		function boss:addDefender() end
-		function boss:setFollowObject() end
 		function boss:equipPrimaryWeapon() end
+		function boss:setFollowObject() end
 		function CreatureObject(p) return p == owner and LuaCreatureObject(p) or p end
 		function AiAgent(p) return p end
 		function getSceneObject() return boss end
@@ -378,10 +378,10 @@ TEST(ObiwanCrystalBuffTest, DamageFactorSurvivesForceRunAndFeignActivationExpiry
 		expiry->run();
 	};
 
-	// Both application orders and both cleanup orders use the native buff path.
 	// Mirrors the crystal multiplier in CombatManager::applyDamageModifiers.
 	const float crystal = 2.0f;
 
+	// Both application orders and both cleanup orders use the native buff path.
 	for (bool crystalFirst : {false, true}) {
 		for (bool crystalExpiresFirst : {false, true}) {
 			SCOPED_TRACE(crystalFirst);

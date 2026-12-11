@@ -55,8 +55,8 @@ Luna<LuaCreatureObject>::RegType LuaCreatureObject::Register[] = {
 		{ "getMaxHAM", &LuaCreatureObject::getMaxHAM },
 		{ "getTargetID", &LuaCreatureObject::getTargetID },
 		{ "clearCombatState", &LuaCreatureObject::clearCombatState },
-		{ "getParent", &LuaSceneObject::getParent },
 		{ "clearDots", &LuaCreatureObject::clearDots },
+		{ "getParent", &LuaSceneObject::getParent },
 		{ "getZoneName", &LuaSceneObject::getZoneName },
 		{ "getObjectID", &LuaSceneObject::getObjectID },
 		{ "getPositionX", &LuaSceneObject::getPositionX },
@@ -601,7 +601,6 @@ int LuaCreatureObject::clearCombatState(lua_State* L) {
 	return 0;
 }
 
-int LuaCreatureObject::getHAM(lua_State* L) {
 int LuaCreatureObject::clearDots(lua_State* L) {
 	Locker locker(realObject);
 
@@ -610,6 +609,7 @@ int LuaCreatureObject::clearDots(lua_State* L) {
 	return 0;
 }
 
+int LuaCreatureObject::getHAM(lua_State* L) {
 	int type = lua_tonumber(L, -1);
 
 	int value = realObject->getHAM(type);
