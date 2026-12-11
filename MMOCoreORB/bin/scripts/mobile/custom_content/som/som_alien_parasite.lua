@@ -24,8 +24,8 @@ som_alien_parasite = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
-	scale = 1,
+	diet = CARNIVORE,
+	scale = 0.2,
 	customAiMap = "",
 
 	templates = {

@@ -1,6 +1,6 @@
 neimoidian = Creature:new {
 	customName = "Neimoidian",
-	socialGroup = "townsperson",
+	socialGroup = "mustafar_miner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

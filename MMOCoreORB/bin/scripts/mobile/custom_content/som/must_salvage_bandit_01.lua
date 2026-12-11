@@ -1,6 +1,6 @@
 must_salvage_bandit_01 = Creature:new {
 	customName = "Salvage Bandit",
-	socialGroup = "townsperson",
+	socialGroup = "must_bandit",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 76,

@@ -25,7 +25,7 @@ must_scout = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.1,
 	customAiMap = "",
 
 	templates = {

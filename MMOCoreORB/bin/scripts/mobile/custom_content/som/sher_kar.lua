@@ -1,8 +1,8 @@
 sher_kar = Creature:new {
 	customName = "Sher Kar",
-	socialGroup = "townsperson",
+	socialGroup = "sherkar",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 135,
 	chanceHit = 4.75,
 	damageMin = 920,
@@ -24,7 +24,7 @@ sher_kar = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER + KILLER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
+	diet = CARNIVORE,
 	scale = 1,
 	customAiMap = "",
 

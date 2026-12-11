@@ -24,7 +24,7 @@ orf_tulrus = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
+	diet = CARNIVORE,
 	scale = 1,
 	customAiMap = "",
 

@@ -1,6 +1,6 @@
 reporter_talper = Creature:new {
 	customName = "Reporter Talper",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

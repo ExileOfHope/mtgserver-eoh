@@ -1,6 +1,6 @@
 vansk_blackguard = Creature:new {
 	customName = "Vansk of the Blackguard",
-	socialGroup = "townsperson",
+	socialGroup = "blackguard",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 140,

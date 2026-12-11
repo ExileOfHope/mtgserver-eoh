@@ -1,6 +1,6 @@
 treasure_hunter_merc = Creature:new {
 	customName = "a treasure hunter mercenary",
-	socialGroup = "townsperson",
+	socialGroup = "treasure_hunter",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 76,

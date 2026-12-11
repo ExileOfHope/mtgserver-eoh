@@ -1,8 +1,8 @@
 deathsting = Creature:new {
 	customName = "Deathsting",
-	socialGroup = "townsperson",
+	socialGroup = "lava_beetle",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 89,
 	chanceHit = 0.85,
 	damageMin = 570,
@@ -24,8 +24,8 @@ deathsting = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
-	scale = 1,
+	diet = CARNIVORE,
+	scale = 1.1,
 	customAiMap = "",
 
 	templates = {

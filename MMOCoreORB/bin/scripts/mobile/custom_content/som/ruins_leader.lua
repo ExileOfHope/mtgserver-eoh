@@ -1,6 +1,6 @@
 ruins_leader = Creature:new {
 	customName = "The Shambler",
-	socialGroup = "townsperson",
+	socialGroup = "ruin_hunter",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 96,

@@ -1,6 +1,6 @@
 treasure_hunter_protector = Creature:new {
 	customName = "a treasure hunter protector",
-	socialGroup = "townsperson",
+	socialGroup = "treasure_hunter",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 76,
@@ -25,7 +25,7 @@ treasure_hunter_protector = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.2,
 	customAiMap = "",
 
 	templates = {

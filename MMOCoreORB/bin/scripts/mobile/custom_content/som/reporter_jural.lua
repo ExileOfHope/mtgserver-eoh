@@ -1,6 +1,6 @@
 reporter_jural = Creature:new {
 	customName = "Reporter Jural",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

@@ -1,6 +1,6 @@
 npc_kweeta = Creature:new {
 	customName = "Kweeta",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

@@ -1,8 +1,8 @@
 som_ancient_guardian_droideka = Creature:new {
 	customName = "Ancient Guardian Droideka",
-	socialGroup = "townsperson",
+	socialGroup = "assassindroid",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_DROID,
 	level = 70,
 	chanceHit = 0.27,
 	damageMin = 550,

@@ -1,6 +1,6 @@
 coyn_trooper = Creature:new {
 	customName = "Coyn Trooper",
-	socialGroup = "townsperson",
+	socialGroup = "coyn",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 76,

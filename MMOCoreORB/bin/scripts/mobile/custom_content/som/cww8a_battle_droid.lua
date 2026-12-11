@@ -1,8 +1,8 @@
 cww8a_battle_droid = Creature:new {
 	customName = "CWW8A Battle Droid",
-	socialGroup = "townsperson",
+	socialGroup = "droid_army",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_DROID,
 	level = 70,
 	chanceHit = 0.27,
 	damageMin = 550,

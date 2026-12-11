@@ -1,6 +1,6 @@
 diskret_stahn = Creature:new {
 	customName = "Diskret Stahn",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

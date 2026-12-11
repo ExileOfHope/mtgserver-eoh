@@ -1,6 +1,6 @@
 naboo_historian = Creature:new {
 	customName = "Historian",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,
@@ -25,7 +25,7 @@ naboo_historian = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.1,
 	customAiMap = "",
 
 	templates = {

@@ -1,8 +1,8 @@
 xandank_onyx_plated = Creature:new {
 	customName = "an Onyx-plated Xandank",
-	socialGroup = "townsperson",
+	socialGroup = "xandank",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 89,
 	chanceHit = 0.85,
 	damageMin = 570,
@@ -24,8 +24,8 @@ xandank_onyx_plated = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
-	scale = 1,
+	diet = CARNIVORE,
+	scale = 2.5,
 	customAiMap = "",
 
 	templates = {

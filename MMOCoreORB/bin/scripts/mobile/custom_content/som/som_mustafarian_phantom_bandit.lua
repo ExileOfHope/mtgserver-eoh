@@ -1,6 +1,6 @@
 som_mustafarian_phantom_bandit = Creature:new {
 	customName = "a Phantoms bandit",
-	socialGroup = "townsperson",
+	socialGroup = "mustafar_miner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 76,

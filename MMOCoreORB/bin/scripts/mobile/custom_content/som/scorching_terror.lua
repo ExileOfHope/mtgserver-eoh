@@ -1,8 +1,8 @@
 scorching_terror = Creature:new {
 	customName = "Scorching Terror",
-	socialGroup = "townsperson",
+	socialGroup = "lava_beetle",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 84,
 	chanceHit = 0.7,
 	damageMin = 535,
@@ -24,8 +24,8 @@ scorching_terror = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
-	scale = 1,
+	diet = CARNIVORE,
+	scale = 2.5,
 	customAiMap = "",
 
 	templates = {

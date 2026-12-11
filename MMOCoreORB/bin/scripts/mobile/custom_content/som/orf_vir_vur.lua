@@ -1,8 +1,8 @@
 orf_vir_vur = Creature:new {
 	customName = "Vir Vur",
-	socialGroup = "townsperson",
+	socialGroup = "vir_vur",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_HERBIVORE,
 	level = 70,
 	chanceHit = 0.27,
 	damageMin = 550,

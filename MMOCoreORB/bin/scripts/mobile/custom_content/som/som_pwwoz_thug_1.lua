@@ -1,6 +1,6 @@
 som_pwwoz_thug_1 = Creature:new {
 	customName = "Hired Thug",
-	socialGroup = "townsperson",
+	socialGroup = "thug",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

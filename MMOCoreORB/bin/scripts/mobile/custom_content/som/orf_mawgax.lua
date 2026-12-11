@@ -24,7 +24,7 @@ orf_mawgax = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = CARNIVORE,
+	diet = HERBIVORE,
 	scale = 1,
 	customAiMap = "",
 

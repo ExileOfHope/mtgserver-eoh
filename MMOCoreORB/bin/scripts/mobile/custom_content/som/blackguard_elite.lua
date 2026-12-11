@@ -1,6 +1,6 @@
 blackguard_elite = Creature:new {
 	customName = "Blackguard Elite",
-	socialGroup = "townsperson",
+	socialGroup = "blackguard",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 76,
@@ -25,7 +25,7 @@ blackguard_elite = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.2,
 	customAiMap = "",
 
 	templates = {

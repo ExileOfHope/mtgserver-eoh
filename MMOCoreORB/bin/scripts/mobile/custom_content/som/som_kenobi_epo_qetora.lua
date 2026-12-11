@@ -1,6 +1,6 @@
 som_kenobi_epo_qetora = Creature:new {
 	customName = "Epo Qetora",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

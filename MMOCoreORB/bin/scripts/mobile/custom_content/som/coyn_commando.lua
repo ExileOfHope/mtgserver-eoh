@@ -1,6 +1,6 @@
 coyn_commando = Creature:new {
 	customName = "Coyn Commando",
-	socialGroup = "townsperson",
+	socialGroup = "coyn",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 76,
@@ -25,7 +25,7 @@ coyn_commando = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.15,
 	customAiMap = "",
 
 	templates = {

@@ -1,8 +1,8 @@
 blistmok_trampler = Creature:new {
 	customName = "a Blistmok Trampler",
-	socialGroup = "townsperson",
+	socialGroup = "blistmok",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 83,
 	chanceHit = 0.85,
 	damageMin = 595,
@@ -24,8 +24,8 @@ blistmok_trampler = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
-	scale = 1,
+	diet = CARNIVORE,
+	scale = 2.1,
 	customAiMap = "",
 
 	templates = {

@@ -1,8 +1,8 @@
 tulrus = Creature:new {
 	customName = "a tulrus",
-	socialGroup = "townsperson",
+	socialGroup = "tulrus",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 81,
 	chanceHit = 0.65,
 	damageMin = 570,
@@ -24,7 +24,7 @@ tulrus = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
+	diet = CARNIVORE,
 	scale = 1,
 	customAiMap = "",
 

@@ -1,6 +1,6 @@
 pei_yi = Creature:new {
 	customName = "Pei Yi",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,
@@ -25,7 +25,7 @@ pei_yi = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 0.85,
 	customAiMap = "",
 
 	templates = {

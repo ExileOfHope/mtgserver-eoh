@@ -1,6 +1,6 @@
 npc_ithes_olok = Creature:new {
 	customName = "Ithes Olok",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

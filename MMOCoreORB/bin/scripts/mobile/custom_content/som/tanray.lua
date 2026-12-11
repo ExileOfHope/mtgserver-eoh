@@ -24,7 +24,7 @@ tanray = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
+	diet = CARNIVORE,
 	scale = 0.18,
 	customAiMap = "",
 

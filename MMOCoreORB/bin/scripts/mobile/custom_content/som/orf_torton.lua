@@ -1,8 +1,8 @@
 orf_torton = Creature:new {
 	customName = "Torton",
-	socialGroup = "townsperson",
+	socialGroup = "torton",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_HERBIVORE,
 	level = 70,
 	chanceHit = 0.27,
 	damageMin = 550,

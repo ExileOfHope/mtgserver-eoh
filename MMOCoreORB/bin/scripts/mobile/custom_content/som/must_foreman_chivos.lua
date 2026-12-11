@@ -1,6 +1,6 @@
 must_foreman_chivos = Creature:new {
 	customName = "Foreman Chivos",
-	socialGroup = "townsperson",
+	socialGroup = "mustafar_miner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

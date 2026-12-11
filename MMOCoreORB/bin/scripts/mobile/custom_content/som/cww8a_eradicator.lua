@@ -1,8 +1,8 @@
 cww8a_eradicator = Creature:new {
 	customName = "CWW8A Eradicator",
-	socialGroup = "townsperson",
+	socialGroup = "droid_army",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_DROID,
 	level = 134,
 	chanceHit = 5.5,
 	damageMin = 795,
@@ -25,7 +25,7 @@ cww8a_eradicator = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.4,
 	customAiMap = "",
 
 	templates = {

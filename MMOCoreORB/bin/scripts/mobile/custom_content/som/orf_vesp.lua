@@ -1,8 +1,8 @@
 orf_vesp = Creature:new {
 	customName = "Vesp",
-	socialGroup = "townsperson",
+	socialGroup = "vesp",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 70,
 	chanceHit = 0.27,
 	damageMin = 550,
@@ -24,7 +24,7 @@ orf_vesp = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
+	diet = CARNIVORE,
 	scale = 1,
 	customAiMap = "",
 

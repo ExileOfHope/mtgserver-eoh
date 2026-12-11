@@ -1,6 +1,6 @@
 som_kenobi_reunite_inquisitorium_hunter = Creature:new {
 	customName = "Inquisitorium Hunter",
-	socialGroup = "townsperson",
+	socialGroup = "imperial",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

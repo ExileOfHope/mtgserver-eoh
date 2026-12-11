@@ -1,8 +1,8 @@
 xandank = Creature:new {
 	customName = "a xandank",
-	socialGroup = "townsperson",
+	socialGroup = "xandank",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_CARNIVORE,
 	level = 73,
 	chanceHit = 0.75,
 	damageMin = 570,
@@ -24,8 +24,8 @@ xandank = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
-	scale = 1,
+	diet = CARNIVORE,
+	scale = 1.25,
 	customAiMap = "",
 
 	templates = {

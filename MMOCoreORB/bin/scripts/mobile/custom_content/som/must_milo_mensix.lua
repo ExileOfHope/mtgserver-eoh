@@ -1,6 +1,6 @@
 must_milo_mensix = Creature:new {
 	customName = "Milo Mensix",
-	socialGroup = "townsperson",
+	socialGroup = "mustafar_miner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

@@ -1,8 +1,8 @@
 ig106 = Creature:new {
 	customName = "IG-106",
-	socialGroup = "townsperson",
+	socialGroup = "mustafar_miner",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_ANDROID,
 	level = 70,
 	chanceHit = 0.27,
 	damageMin = 550,

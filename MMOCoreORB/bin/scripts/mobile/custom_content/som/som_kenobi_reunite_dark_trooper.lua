@@ -1,6 +1,6 @@
 som_kenobi_reunite_dark_trooper = Creature:new {
 	customName = "Inquisitorium Dark Trooper",
-	socialGroup = "townsperson",
+	socialGroup = "imperial",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

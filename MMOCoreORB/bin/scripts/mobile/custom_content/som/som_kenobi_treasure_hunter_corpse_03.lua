@@ -1,6 +1,6 @@
 som_kenobi_treasure_hunter_corpse_03 = Creature:new {
 	customName = "Corpse of a Treasure Hunter",
-	socialGroup = "townsperson",
+	socialGroup = "mustafar_miner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

@@ -1,6 +1,6 @@
 som_kenobi_historian_dark_jedi = Creature:new {
 	customName = "Skar",
-	socialGroup = "townsperson",
+	socialGroup = "dark_jedi",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 95,

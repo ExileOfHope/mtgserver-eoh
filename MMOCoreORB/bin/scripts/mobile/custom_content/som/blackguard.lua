@@ -1,6 +1,6 @@
 blackguard = Creature:new {
 	customName = "Blackguard",
-	socialGroup = "townsperson",
+	socialGroup = "blackguard",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 76,

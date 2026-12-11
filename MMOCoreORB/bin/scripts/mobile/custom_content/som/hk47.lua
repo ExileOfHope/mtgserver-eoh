@@ -1,8 +1,8 @@
 hk47 = Creature:new {
 	customName = "HK-47",
-	socialGroup = "townsperson",
+	socialGroup = "droid_army",
 	faction = "",
-	mobType = MOB_NPC,
+	mobType = MOB_ANDROID,
 	level = 70,
 	chanceHit = 0.27,
 	damageMin = 550,
@@ -25,7 +25,7 @@ hk47 = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.3,
 	customAiMap = "",
 
 	templates = {

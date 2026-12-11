@@ -1,6 +1,6 @@
 lislot_bloodscar = Creature:new {
 	customName = "Lislot Bloodscar",
-	socialGroup = "townsperson",
+	socialGroup = "treasure_hunter",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 96,
@@ -25,7 +25,7 @@ lislot_bloodscar = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.3,
 	customAiMap = "",
 
 	templates = {

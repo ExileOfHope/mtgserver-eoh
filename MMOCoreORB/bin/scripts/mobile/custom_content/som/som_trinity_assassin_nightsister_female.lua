@@ -1,6 +1,6 @@
 som_trinity_assassin_nightsister_female = Creature:new {
 	customName = "Trinity Assassin",
-	socialGroup = "townsperson",
+	socialGroup = "dark_jedi",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

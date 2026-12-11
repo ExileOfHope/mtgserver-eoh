@@ -25,7 +25,7 @@ doc_lu = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 0.9,
 	customAiMap = "",
 
 	templates = {

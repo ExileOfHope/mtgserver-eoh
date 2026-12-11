@@ -1,6 +1,6 @@
 must_salvage_bandit_leader_01 = Creature:new {
 	customName = "Salvage Bandit Leader",
-	socialGroup = "townsperson",
+	socialGroup = "must_bandit",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 76,
@@ -25,7 +25,7 @@ must_salvage_bandit_leader_01 = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.3,
 	customAiMap = "",
 
 	templates = {

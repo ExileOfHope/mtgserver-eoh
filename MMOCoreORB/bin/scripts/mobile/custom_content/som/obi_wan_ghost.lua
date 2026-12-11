@@ -25,7 +25,7 @@ obi_wan_ghost = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.1,
 	customAiMap = "",
 
 	templates = {

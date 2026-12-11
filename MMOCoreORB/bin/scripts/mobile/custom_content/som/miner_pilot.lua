@@ -1,6 +1,6 @@
 miner_pilot = Creature:new {
 	customName = "Miner Pilot",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

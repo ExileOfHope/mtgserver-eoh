@@ -1,6 +1,6 @@
 som_kenobi_reunite_dark_jedi = Creature:new {
 	customName = "Xos",
-	socialGroup = "townsperson",
+	socialGroup = "dark_jedi_kenobi",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 95,

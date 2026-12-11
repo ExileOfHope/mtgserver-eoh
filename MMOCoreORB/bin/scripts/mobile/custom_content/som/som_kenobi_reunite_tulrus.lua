@@ -24,8 +24,8 @@ som_kenobi_reunite_tulrus = Creature:new {
 	pvpBitmask = ATTACKABLE,
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
-	diet = HERBIVORE,
-	scale = 1,
+	diet = CARNIVORE,
+	scale = 1.6,
 	customAiMap = "",
 
 	templates = {

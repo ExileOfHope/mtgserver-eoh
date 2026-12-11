@@ -1,6 +1,6 @@
 must_junk = Creature:new {
 	customName = "Junk Dealer",
-	socialGroup = "townsperson",
+	socialGroup = "mustafar_miner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,

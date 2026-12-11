@@ -1,6 +1,6 @@
 som_mustafarian_computer_technician = Creature:new {
 	customName = "a Computer Technician",
-	socialGroup = "townsperson",
+	socialGroup = "commoner",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 70,
