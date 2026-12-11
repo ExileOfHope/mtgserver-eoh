@@ -63,8 +63,8 @@ mustafar_regions = {
 	{"large_volcano_no_build", 1810, -1853.6667, {CIRCLE, 630}, NOSPAWNAREA + NOBUILDZONEAREA},
 	{"old_republic_no_build", 2109, 3106, {CIRCLE, 30}, NOSPAWNAREA + NOBUILDZONEAREA},
 
-	-- Cities
-	{"@mustafar:mensix", 409.5, -1353.92, {CIRCLE, 400}, CITY + NOSPAWNAREA},
+	-- Cities (NGE's new_mining_facility circle)
+	{"@mustafar:mensix", 210.3333, -1245.6667, {CIRCLE, 272.3333}, CITY + NOSPAWNAREA},
 
 	--Spawns (NGE region spawn lists; lair cap 14 per km2, at least 4)
 	{"mustafar_crystal_flats_main_spawns", -3262, -2984.6667, {RECTANGLE, -1214, -536}, SPAWNAREA, {"mustafar_crystal_flats_main"}, 70},
