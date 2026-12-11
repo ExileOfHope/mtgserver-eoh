@@ -11,9 +11,29 @@
 #include "server/zone/managers/player/PlayerManager.h"
 #include "templates/params/creature/CreatureAttribute.h"
 #include "terrain/manager/TerrainManager.h"
+#include "server/zone/managers/collision/CollisionManager.h"
+#include "server/zone/managers/collision/IntersectionResults.h"
+
+#include <algorithm>
+#include <vector>
 
 namespace {
 const char* const kBurningEffect = "clienteffect/lava_player_burning.cef";
+
+// The solid floor nearest the creature's height: the ground or a collidable object's floor (a bridge, say), as
+// findClosestWorldFloor picks it. Creatures and vehicles are never collidable, so a mount is not its rider's floor.
+float closestSolidFloor(Zone* zone, SceneObject* body, float x, float y, float z, float ground) {
+	IntersectionResults intersections;
+	CollisionManager::getWorldFloorCollisions(x, y, zone, &intersections, body->getCloseObjects());
+
+	std::vector<float> floors;
+	floors.reserve(intersections.size());
+
+	for (int i = 0; i < intersections.size(); ++i)
+		floors.push_back(16384.f - intersections.get(i).getIntersectionDistance());
+
+	return lavaClosestFloor(ground, z, floors);
+}
 }
 
 LavaManager::LavaManager() : Logger("LavaManager") {
@@ -63,7 +83,17 @@ LavaStep LavaManager::evaluate(CreatureObject* creature, float& resistance) {
 	if (objectTemplate != nullptr)
 		resistance = LavaRules::instance()->getResistance(objectTemplate->getFullTemplateString());
 
-	bool inLava = lavaContact(lavaLake, lakeHeight, onRibbon, ribbonHeight, z);
+	// NGE's test: the highest lava surface here must lie above the ground. Above the
+	// surface the creature is in the lava unless a solid floor holds it there; only then is the collision query run.
+	bool lavaHere = lavaLake || onRibbon;
+	float surface = lavaLake && onRibbon ? std::max(lakeHeight, ribbonHeight) : (lavaLake ? lakeHeight : ribbonHeight);
+	float ground = zone->getHeight(x, y);
+	float floorHeight = ground;
+
+	if (lavaNeedsFloorCheck(lavaHere, surface, ground, z))
+		floorHeight = closestSolidFloor(zone, body, x, y, z, ground);
+
+	bool inLava = lavaContact(lavaHere, surface, ground, z, floorHeight);
 
 	return lavaStep(true, true, creature->isDead(), true, inCell, inLava, resistance);
 }
@@ -71,7 +101,11 @@ LavaStep LavaManager::evaluate(CreatureObject* creature, float& resistance) {
 void LavaManager::burn(CreatureObject* creature, float resistance) {
 	const LavaWaterValues& lava = LavaRules::instance()->getLava();
 
-	creature->playEffect(kBurningEffect, "");
+	// NGE's client never shows the burning effect on a rider; the rider still takes the damage.
+	ManagedReference<SceneObject*> parent = creature->getParent().get();
+
+	if (lavaBurningEffect(parent != nullptr && parent->isCreatureObject()))
+		creature->playEffect(kBurningEffect, "");
 
 	float damage = lavaTickDamage(creature->getMaxHAM(CreatureAttribute::HEALTH), lava.percent, resistance);
 	int health = creature->getHAM(CreatureAttribute::HEALTH);

@@ -6,12 +6,40 @@
 #include "terrain/ribbon/ribbon_surface.h"
 
 #include <algorithm>
+#include <cmath>
 
-bool lavaContact(bool lavaLake, float lakeHeight, bool onRibbon, float ribbonHeight, float z) {
-	// Float tolerance: a creature at exactly surface + tolerance is still touching.
-	const float tolerance = kLavaContactTolerance + 1e-4f;
+namespace {
+// Float tolerance: a creature at exactly surface + kLavaContactTolerance is still in the lava.
+const float kInLava = kLavaContactTolerance + 1e-4f;
+}
 
-	return (lavaLake && z <= lakeHeight + tolerance) || (onRibbon && z <= ribbonHeight + tolerance);
+bool lavaContact(bool lavaHere, float surface, float ground, float z, float floorHeight) {
+	if (!lavaHere || surface <= ground)
+		return false;
+
+	if (z <= surface + kInLava)
+		return true;
+
+	return floorHeight <= surface + kInLava;
+}
+
+bool lavaNeedsFloorCheck(bool lavaHere, float surface, float ground, float z) {
+	return lavaHere && surface > ground && z > surface + kInLava;
+}
+
+float lavaClosestFloor(float ground, float z, const std::vector<float>& objectFloors) {
+	float closest = ground;
+
+	for (float floor : objectFloors) {
+		if (std::fabs(floor - z) < std::fabs(closest - z))
+			closest = floor;
+	}
+
+	return closest;
+}
+
+bool lavaBurningEffect(bool riding) {
+	return !riding;
 }
 
 float lavaTickDamage(float maxPool, float percent, float resistance) {

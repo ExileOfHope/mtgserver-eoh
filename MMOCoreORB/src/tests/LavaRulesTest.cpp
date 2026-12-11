@@ -37,13 +37,50 @@ TEST(LavaRulesTest, TickDamage) {
 	EXPECT_FLOAT_EQ(0, lavaTickDamage(2200, 35, 150));
 }
 
-TEST(LavaRulesTest, Contact) {
-	EXPECT_TRUE(lavaContact(true, 37, false, 0, 36.9f));
-	EXPECT_TRUE(lavaContact(true, 37, false, 0, 37.1f));
-	EXPECT_FALSE(lavaContact(true, 37, false, 0, 37.2f));
-	EXPECT_TRUE(lavaContact(false, 0, true, 100, 99));
-	EXPECT_FALSE(lavaContact(false, 0, true, 100, 101));
-	EXPECT_FALSE(lavaContact(false, 0, false, 0, -50));
+// NGE's lava test: the lava must lie over the ground, and a creature above it is in it
+// unless a solid floor holds it there. Arguments: lavaHere, surface, ground, z, floorHeight.
+TEST(LavaContactTest, WadingAndShallowLavaBurn) {
+	EXPECT_TRUE(lavaContact(true, 100, 90, 99.5f, 90));
+	EXPECT_TRUE(lavaContact(true, 100, 99.9f, 99.9f, 99.9f));
+	EXPECT_TRUE(lavaContact(true, 100, 90, 100.1f, 90));
+}
+
+TEST(LavaContactTest, ShoreAtOrAboveTheLavaNeverBurns) {
+	// The old 0.1 m band: ground just above the surface used to burn.
+	EXPECT_FALSE(lavaContact(true, 100, 100.05f, 100.05f, 100.05f));
+	EXPECT_FALSE(lavaContact(true, 100, 100, 100, 100));
+	EXPECT_FALSE(lavaContact(false, 0, -50, -50, -50));
+}
+
+TEST(LavaContactTest, SolidFloorAboveTheLavaNeverBurns) {
+	EXPECT_FALSE(lavaContact(true, 100, 90, 105, 105));
+	EXPECT_FALSE(lavaContact(true, 100, 90, 100.5f, 100.5f));
+}
+
+TEST(LavaContactTest, HoveringMountOverLavaBurns) {
+	// A rider is judged at its mount; a hovering mount has no floor under it but the lava.
+	EXPECT_TRUE(lavaContact(true, 100, 99.5f, 101.5f, 99.5f));
+	EXPECT_TRUE(lavaContact(true, 100, 60, 103, 60));
+}
+
+TEST(LavaContactTest, FloorCheckOnlyAboveLavaOverGround) {
+	EXPECT_TRUE(lavaNeedsFloorCheck(true, 100, 90, 105));
+	EXPECT_FALSE(lavaNeedsFloorCheck(true, 100, 90, 99.5f));
+	EXPECT_FALSE(lavaNeedsFloorCheck(true, 100, 100.05f, 105));
+	EXPECT_FALSE(lavaNeedsFloorCheck(false, 100, 90, 105));
+}
+
+TEST(LavaContactTest, ClosestFloorToTheCreature) {
+	// As findClosestWorldFloor: the floor nearest the creature's height, the ground included.
+	EXPECT_FLOAT_EQ(105, lavaClosestFloor(90, 105.2f, {105, 120}));
+	EXPECT_FLOAT_EQ(90, lavaClosestFloor(90, 92, {110}));
+	EXPECT_FLOAT_EQ(90, lavaClosestFloor(90, 101.5f, {}));
+}
+
+TEST(LavaDecisionTest, RiderSeesNoBurningEffect) {
+	// NGE's client never plays the burning effect on a rider; the damage still applies.
+	EXPECT_FALSE(lavaBurningEffect(true));
+	EXPECT_TRUE(lavaBurningEffect(false));
 }
 
 TEST(LavaDecisionTest, CellParentNeverBurnsRiderUsesMount) {
