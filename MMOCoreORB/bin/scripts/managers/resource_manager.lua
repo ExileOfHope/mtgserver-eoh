@@ -44,7 +44,10 @@ buildInitialResourcesFromScript = 1 -- Use a script to build resource database w
   -- So that during wipes crafters can mantain spreadsheets with calculations
 
 --  These indicate zone names where resources spawn
-activeZones = "corellia,tatooine,lok,naboo,rori,endor,talus,yavin4,dathomir,dantooine"
+activeZones = "corellia,tatooine,lok,naboo,rori,endor,talus,yavin4,dathomir,dantooine,mustafar"
+  -- Mustafar's resource classes come from the NGE rows added to resource_tree.iff in mtg_precu_balance.tre. Its
+  -- natives spawn (so its creatures can be harvested); NGE gave it no solar or wind energy, so the native pool logs
+  -- that it cannot spawn those two each shift. Mustafar is a no-build zone, so no harvester could use them.
 
 averageShiftTime = 7200000 -- In milliseconds
   --  This is the time between each time the Resource Manager schedules
@@ -101,21 +104,28 @@ end
 --  Resources included in the JTL update
 jtlresources = "steel_bicorbantium,steel_arveshian,aluminum_perovskitic,copper_borocarbitic,fiberplast_gravitonic,gas_reactive_organometallic,ore_siliclastic_fermionic,radioactive_polymetric"
 
+--  NGE planet minerals in the resource tree that no pool may draw yet. The minimum, random and fixed pools pick any
+--  leaf under their classes, so without this a Mustafar mineral could take a galaxy-wide slot (e.g. the guaranteed
+--  steel) as a Mustafar-only spawn. Kashyyyk and Taanab are not active zones, so their water vapor would spawn
+--  galaxy-wide.
+mustafarminerals = "steel_mustafar,iron_mustafar,aluminum_mustafar,copper_mustafar,ore_extrusive_mustafar,ore_intrusive_mustafar,armophous_mustafar_1,armophous_mustafar_2,crystalline_mustafar_1,crystalline_mustafar_2,gas_reactive_mustafar,petrochem_fuel_liquid_mustafar,petrochem_fuel_solid_mustafar,radioactive_mustafar"
+inactiveplanetresources = "water_vapor_kashyyyk,water_vapor_taanab"
+
   -- The minimum pool includes is a table of resources and occurrences. A resource will always be in spawn a number of times equal to it's occurrence.
   -- The minimum pool will never include the items in the excludes
 minimumpoolincludes = { {"steel", 1}, {"copper", 1}, {"aluminum", 1}, {"ore_extrusive", 1}, {"ore_intrusive", 1}, {"ore_carbonate", 1}, {"gemstone_crystalline", 1}, {"gemstone_armophous", 1}, {"radioactive_known", 1}, {"fuel_petrochem_solid", 1}, {"fuel_petrochem_liquid", 1}, {"petrochem_inert_polymer", 2}, {"petrochem_inert_lubricating_oil", 2} }
-minimumpoolexcludes = jtlresources
+minimumpoolexcludes = jtlresources..","..mustafarminerals
 
 -- The random pool includes is a table of resources and weights. The higher the weight, the more likely the resource is to be chosen when a random pool resource shifts.
   -- The random pool will never include the items in the excludes
   -- The random pool spawns a total number of resources equal to the size
 randompoolincludes = { {"metal", 32}, {"ore", 13}, {"fuel_petrochem_solid", 6}, {"radioactive", 4}, {"gemstone", 12}, {"gas", 16}, {"water", 2}, {"fuel_petrochem_liquid", 7}, {"petrochem_inert", 8} }
-randompoolexcludes = jtlresources..",iron,fiberplast"
+randompoolexcludes = jtlresources..",iron,fiberplast,"..mustafarminerals..","..inactiveplanetresources
 randompoolsize = 27
 
   -- The fixed pool is a table of resources and occurrences. A resource will always be in spawn a number of times equal to it's occurrence. The function call inserts each JTL resource into the table with an occurrence of 1.
 fixedpoolincludes = InsertJtlIntoTable(jtlresources, { {"iron", 14} })
-fixedpoolexcludes = ""
+fixedpoolexcludes = mustafarminerals
 
   -- The native pool will have one of each of the items listed in the includes spawned on each planet at all times, but planet restricted.
 nativepoolincludes = "milk_domesticated,milk_wild,meat_domesticated,meat_wild,meat_herbivore,meat_carnivore,meat_reptilian,meat_avian,meat_egg,meat_insect,seafood_fish,seafood_crustacean,seafood_mollusk,bone_mammal,bone_avian,bone_horn,hide_wooly,hide_bristley,hide_leathery,hide_scaley,corn_domesticated,corn_wild,rice_domesticated,rice_wild,oats_domesticated,oats_wild,wheat_domesticated,wheat_wild,vegetable_greens,vegetable_beans,vegetable_tubers,vegetable_fungi,fruit_fruits,fruit_berries,fruit_flowers,wood_deciduous,softwood_conifer,softwood_evergreen,energy_renewable_unlimited_solar,energy_renewable_unlimited_wind,fiberplast,water_vapor"
