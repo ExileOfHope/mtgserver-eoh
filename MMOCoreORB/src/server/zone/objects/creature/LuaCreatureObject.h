@@ -118,6 +118,7 @@ namespace creature {
 		int applyObiwanCrystalBuff(lua_State* L);
 		int removeObiwanCrystalBuff(lua_State* L);
 		int applyMustafarFinaleClickBuff(lua_State* L);
+		int applyMustafarDecrepitDebuff(lua_State* L);
 		int healDamage(lua_State* L);
 		int getGroupID(lua_State* L);
 		int enhanceCharacter(lua_State* L);

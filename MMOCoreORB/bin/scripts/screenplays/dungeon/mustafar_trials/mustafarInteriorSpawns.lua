@@ -139,6 +139,14 @@ function MustafarInteriorSpawns:spawnSlot(pNil, slot)
 		MustafarSherKar:onSpawn(pMobile, spawn[1])
 	end
 
+	if (instance.buildingId == MustafarWorkingDroidFactory.buildingId) then
+		MustafarWorkingDroidFactory:watch(pMobile, spawn[1])
+	end
+
+	if (MustafarDecrepitDroidFactory ~= nil and instance.buildingId == MustafarDecrepitDroidFactory.buildingId) then
+		MustafarDecrepitDroidFactory:watch(pMobile, spawn[1])
+	end
+
 	if (instance.buildingId == MustafarWorkingDroidFactory.buildingId and spawn[1] == "working_devistator") then
 		local factory = MustafarWorkingDroidFactory
 		AiAgent(pMobile):setScriptDamageImmune(readData(factory:getStateKey("devistatorDevicesReady")) == 1)

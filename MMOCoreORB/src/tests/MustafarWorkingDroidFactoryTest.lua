@@ -33,7 +33,9 @@ function BuildingObject(object) return object end
 function CreatureObject(object) return object end
 function AiAgent(object) return object end
 function TangibleObject(object) return object end
-function createObserver() end
+local observers = {}
+function createObserver(event, _, method, object) observers[#observers + 1] = { event = event, method = method, object = object } end
+DAMAGERECEIVED = 99
 function playClientEffectLoc(_, effect) effects[#effects + 1] = effect end
 function printLuaError(message) errors[#errors + 1] = message end
 function createEvent(delay, screenplay, method, object, parameter)
@@ -42,7 +44,8 @@ end
 function LuaObjectMenuResponse(response) return response end
 
 WALKIN, AI_STATIONARY, OBJECTDESTRUCTION, STARTCOMBAT, OBJECTDISABLED, ATTACKABLE, AI_FOLLOWING = 1, 1, 1, 2, 3, 1, 4
-MustafarInstances = { resetHandlers = {} }
+MustafarInstances = { resetHandlers = {}, badges = { victory_odf = 147 } }
+function MustafarInstances:awardBadgeToPlayersInside(_, badge) self.awarded = badge end
 MustafarInteriorSpawnData = {
 	working_droid_factory = {
 		buildingId = 700003781,
@@ -73,7 +76,7 @@ local function newObject()
 	function object:setScriptDamageImmune(value) self.immune = value end
 	function object:isInCombat() return self.combat == true end
 	function object:playEffect() end
-	function object:getMaxHAM() return 100 end
+	function object:getMaxHAM() return self.maxHAM or 100 end
 	function object:getHAM() return self.ham or 100 end
 	function object:getPlayersInRange() return self.players or {} end
 	function object:getRootParent() return self.root end
@@ -160,6 +163,7 @@ end
 
 dofile("scripts/screenplays/dungeon/mustafar_trials/mustafarInteriorSpawns.lua")
 dofile("scripts/screenplays/dungeon/mustafar_trials/mustafarWorkingDroidFactory.lua")
+MustafarSherKar = MustafarSherKar or { buildingId = -1, onSpawn = function() end } -- interior spawns only compare building ids
 local factory, interior = MustafarWorkingDroidFactory, MustafarInteriorSpawns
 assert(type(factory.getDevistator) == "function" and type(factory.watchDevistator) == "function"
 	and type(factory.restoreRepair) == "function")
@@ -263,6 +267,7 @@ for id in string.gmatch(readStringData(key("assemblyMobiles")), "%d+") do
 end
 assert(#bombIds == 3)
 local bomb, victim = objects[bombIds[1]], newObject()
+victim.maxHAM = 2200
 victim.player, victim.root = true, building
 bomb.players = { victim }
 local instanceEpoch = readData(key("instanceEpoch"))
@@ -276,7 +281,8 @@ assert(bomb.pvp == 1 and bomb.follow == victim and bomb.flyText == "countdown_3"
 factory:countdownAssemblyBomb(building, bombArgs .. "|2")
 factory:countdownAssemblyBomb(building, bombArgs .. "|1")
 factory:countdownAssemblyBomb(building, bombArgs .. "|0")
-assert(victim.damage == 500 and objects[bomb.id] == nil)
+assert(victim.damage == 57 and objects[bomb.id] == nil)
+assert(effects[#effects] == "clienteffect/combat_grenade_fragmentation.cef") -- a ground effect, so it outlives the bomb
 local stoppedBomb = objects[bombIds[2]]
 stoppedBomb.players = { victim }
 local stoppedArgs = stoppedBomb.id .. "|" .. instanceEpoch
@@ -284,7 +290,7 @@ factory:startAssemblyBombPath(building, stoppedArgs)
 factory:beginAssemblyBomb(building, stoppedArgs)
 stoppedBomb.dead = true
 factory:countdownAssemblyBomb(building, stoppedArgs .. "|2")
-assert(victim.damage == 500 and stoppedBomb.flyText == "detonation_disabled")
+assert(victim.damage == 57 and stoppedBomb.flyText == "detonation_disabled")
 factory:removeAssemblyBomb(building, stoppedArgs)
 assert(objects[stoppedBomb.id] == nil)
 
@@ -356,8 +362,8 @@ MustafarGuardianTerminalMenuComponent:handleObjectMenuSelect(terminal, player, 2
 assert(building.cells.hall2.deny and readData(key("guardianUnlocked")) == 0)
 
 kill(1)
-assert(events[#events].delay == 15000 and events[#events].object == building)
-now = now + 14999
+assert(events[#events].delay == factory.twinRespawnDelay * 1000 and events[#events].object == building)
+now = now + factory.twinRespawnDelay * 1000 - 1
 factory:reconcileTwins(building)
 assert(events[#events].delay == 1 and mobile(1).dead)
 kill(2)
@@ -390,13 +396,13 @@ assert(spawns == count)
 
 -- A late event must not turn a post-deadline second kill into a successful pair.
 kill(1)
-now = now + 15000
+now = now + factory.twinRespawnDelay * 1000
 kill(2)
 assert(readData(key("twinsDefeated")) == 0 and not mobile(1).dead and mobile(2).dead)
 assert(readStringData(key("observed:besh")) ~= "")
 factory:reconcileTwins(building)
 assert(mobile(2).dead)
-now = now + 15000
+now = now + factory.twinRespawnDelay * 1000
 factory:reconcileTwins(building)
 assert(mobile(2) ~= nil)
 
@@ -406,7 +412,7 @@ factory:resetInstance(building, true)
 kill(1)
 factory:reconcileTwins(building)
 assert(mobile(1).dead)
-now = now + 15000
+now = now + factory.twinRespawnDelay * 1000
 factory:reconcileTwins(building)
 assert(mobile(1) ~= nil)
 
@@ -448,7 +454,7 @@ end
 factory:reconcileTwins(building)
 assert(readStringData(key("observed:aurek")):find("|" .. mobile(1).id .. "|", 1, true))
 factory:reconcileTwins(building)
-assert(mobile(1).dead and events[#events].delay == 15000)
+assert(mobile(1).dead and events[#events].delay == factory.twinRespawnDelay * 1000)
 
 -- The engineer's replacement is the loot-bearing boss and alone opens hall13.
 factory:resetInstance(building, true)
@@ -637,5 +643,39 @@ failedCell = building.cells.mainroom27.id
 factory:start()
 assert(not building.cells.hall2.deny and building.cells.mainroom27.deny)
 assert(#errors >= 1)
+
+-- Damage logging: players and mobiles are watched once, every hit is logged and a 5 s summary follows.
+do
+	local before = #observers
+	local watched, other = newObject(), newObject()
+	watched.player, other.ai = true, true
+	factory:watch(watched, "player")
+	factory:watch(watched, "player")
+	factory:watch(other, "working_blastromech")
+	assert(#observers == before + 2 and observers[#observers].event == DAMAGERECEIVED)
+	local key2 = function(name) return factory:getStateKey(name) end
+	errors = {}
+	factory:onDamageLogged(watched, other, 200)
+	factory:onDamageLogged(other, watched, 90)
+	factory:onDamageLogged(other, watched, 0)
+	assert(errors[1] == "MustafarWorkingDroidFactory: hit working_blastromech -> player 200", errors[1])
+	assert(errors[2] == "MustafarWorkingDroidFactory: hit player -> working_blastromech 90" and #errors == 2)
+	assert(readData(key2("logIn")) == 200 and readData(key2("logOut")) == 90)
+	-- The summary needs a player inside; it reports and then clears the totals.
+	local cell = building.cellList[1]
+	cell.contents[#cell.contents + 1] = watched
+	cell.contents[#cell.contents + 1] = other
+	watched.parent = cell.id
+	now = now + 10000
+	errors = {}
+	factory:logTick(building)
+	local summary = errors[#errors]
+	assert(summary and string.find(summary, "fight: out 90 (1 hits, 18/s) in 200 (1 hits, 40/s) player Health 100/100 alive: mobiles 1", 1, true), summary)
+	assert(readData(key2("logIn")) == 0 and readData(key2("logOutHits")) == 0)
+	errors = {}
+	factory:logTick(building)
+	assert(#errors == 0)
+	cell.contents[#cell.contents], cell.contents[#cell.contents - 1] = nil, nil
+end
 
 print("Mustafar Working Droid Factory tests passed")

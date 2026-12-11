@@ -2,9 +2,11 @@
 
 --To Fix
 includeFile("custom_content/som/miner_pilot.lua")
---includeFile("som/neimoidian.lua")	--ToDo Fix tre error
---includeFile("som/som_crazed_mustafarian_hermit.lua")	--ToDo Fix tre error
---includeFile("som/som_trinity_assassin_ithorian_male.lua")	--ToDo Fix tre error
+includeFile("custom_content/som/neimoidian.lua")
+includeFile("custom_content/som/som_crazed_mustafarian_hermit.lua")
+includeFile("custom_content/som/som_decrepit_colonel_or5.lua")
+includeFile("custom_content/som/som_decrepit_guardian.lua")
+includeFile("custom_content/som/som_trinity_assassin_ithorian_male.lua")
 
 
 --Mustafar (som)

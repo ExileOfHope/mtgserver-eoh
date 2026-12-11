@@ -1,7 +1,14 @@
 MustafarWorkingDroidFactory = ScreenPlay:new {
 	planet = "mustafar",
 	buildingId = 700003781,
-	twinRespawnDelay = 15,
+	-- Seconds after the first HK-58 dies for the second to die too, or the first respawns. NGE 15; raised so one player
+	-- can finish both 230k-Health twins (user, 2026-12-08).
+	twinRespawnDelay = 60,
+	bombDamage = 0.026, -- share of each player's maximum Health: NGE 500 of about 19,150, so it tracks the player's Health as in the Uplink cave
+	-- Balance logging for playtests, as in the Uplink cave: every hit of at least logMinDamage goes to lua.log, plus a
+	-- 5 s summary of damage in and out, the first player's Health and what is still alive. Set damageLog false to stop it.
+	damageLog = true,
+	logMinDamage = 1,
 	gatedRooms = { "hall7", "hall13", "centralroom28" },
 	guardianTerminalTemplate = "object/tangible/dungeon/mustafar/decrepit_droid_factory/access_controller.iff",
 	terminals = {
@@ -79,7 +86,82 @@ function MustafarWorkingDroidFactory:start()
 	end
 	if (pBuilding ~= nil) then
 		createEvent(1000, "MustafarWorkingDroidFactory", "watchHKTrigger", pBuilding, "")
+		if (self.damageLog) then
+			createEvent(1000, "MustafarWorkingDroidFactory", "logTick", pBuilding, "")
+		end
 	end
+end
+
+-- Watch an object's damage for the balance log. A flag per object stops duplicate observers when it is watched again.
+function MustafarWorkingDroidFactory:watch(pObject, role)
+	if (not self.damageLog or pObject == nil) then return end
+	local id = SceneObject(pObject):getObjectID()
+	if (readStringData(id .. ":workingLogRole") == "") then
+		createObserver(DAMAGERECEIVED, "MustafarWorkingDroidFactory", "onDamageLogged", pObject)
+	end
+	writeStringData(id .. ":workingLogRole", role)
+end
+
+function MustafarWorkingDroidFactory:onDamageLogged(pObject, pAttacker, damage)
+	if (not self.damageLog or pObject == nil or damage == nil or damage < self.logMinDamage) then
+		return 0
+	end
+	local target = readStringData(SceneObject(pObject):getObjectID() .. ":workingLogRole")
+	local attacker = "unknown"
+	if (pAttacker ~= nil) then
+		attacker = readStringData(SceneObject(pAttacker):getObjectID() .. ":workingLogRole")
+		if (attacker == "") then attacker = "other" end
+	end
+	local direction = target == "player" and "In" or "Out"
+	writeData(self:getStateKey("log" .. direction), readData(self:getStateKey("log" .. direction)) + damage)
+	writeData(self:getStateKey("log" .. direction .. "Hits"), readData(self:getStateKey("log" .. direction .. "Hits")) + 1)
+	printLuaError("MustafarWorkingDroidFactory: hit " .. attacker .. " -> " .. target .. " " .. math.floor(damage))
+	return 0
+end
+
+-- Calls callback(pObject) for everything in the building's cells.
+function MustafarWorkingDroidFactory:forEachObject(pBuilding, callback)
+	local building = BuildingObject(pBuilding)
+	for i = 1, building:getTotalCellNumber(), 1 do
+		local pCell = building:getCell(i)
+		if (pCell ~= nil) then
+			for j = 0, SceneObject(pCell):getContainerObjectsSize() - 1 do
+				local pObject = SceneObject(pCell):getContainerObject(j)
+				if (pObject ~= nil) then callback(pObject) end
+			end
+		end
+	end
+end
+
+-- Every second: watch players that have come in, and every 5 s with traffic log damage out and in, the first player's
+-- Health and how many hostile mobiles are alive.
+function MustafarWorkingDroidFactory:logTick(pBuilding)
+	if (not self.damageLog or pBuilding == nil) then return end
+	createEvent(1000, "MustafarWorkingDroidFactory", "logTick", pBuilding, "")
+	local players, alive, health, maxHealth = 0, 0, 0, 0
+	self:forEachObject(pBuilding, function(pObject)
+		if (SceneObject(pObject):isPlayerCreature()) then
+			players = players + 1
+			self:watch(pObject, "player")
+			if (maxHealth == 0) then
+				health, maxHealth = CreatureObject(pObject):getHAM(0), CreatureObject(pObject):getMaxHAM(0)
+			end
+		elseif (SceneObject(pObject):isAiAgent() and not CreatureObject(pObject):isDead()) then
+			alive = alive + 1
+		end
+	end)
+	local now = getTimestampMilli()
+	if (players == 0 or now < readData(self:getStateKey("logAt"))) then return end
+	writeData(self:getStateKey("logAt"), now + 5000)
+	local out, into = readData(self:getStateKey("logOut")), readData(self:getStateKey("logIn"))
+	local outHits, inHits = readData(self:getStateKey("logOutHits")), readData(self:getStateKey("logInHits"))
+	for _, name in ipairs({ "logOut", "logIn", "logOutHits", "logInHits" }) do
+		writeData(self:getStateKey(name), 0)
+	end
+	if (out == 0 and into == 0) then return end
+	printLuaError("MustafarWorkingDroidFactory fight: out " .. math.floor(out) .. " (" .. outHits .. " hits, "
+		.. math.floor(out / 5) .. "/s) in " .. math.floor(into) .. " (" .. inHits .. " hits, " .. math.floor(into / 5)
+		.. "/s) player Health " .. health .. "/" .. maxHealth .. " alive: mobiles " .. alive)
 end
 
 function MustafarWorkingDroidFactory:setupTerminal(pBuilding, key, terminal)
@@ -660,6 +742,7 @@ function MustafarWorkingDroidFactory:spawnAssemblyWave(pBuilding, args)
 		else
 			local key = self:getStateKey("assemblyMobiles")
 			writeStringData(key, readStringData(key) .. SceneObject(pMobile):getObjectID() .. ",")
+			self:watch(pMobile, wave[1])
 			if (wave[1] == "working_repair_droid") then
 				CreatureObject(pMobile):setPvpStatusBitmask(0)
 				local repairKey = self:getStateKey("assemblyRepairDroids")
@@ -771,10 +854,12 @@ function MustafarWorkingDroidFactory:countdownAssemblyBomb(pBuilding, args)
 		local pRoot = SceneObject(pPlayer):getRootParent()
 		if (pRoot ~= nil and SceneObject(pRoot):getObjectID() == self.buildingId
 			and not CreatureObject(pPlayer):isDead()) then
-			CreatureObject(pPlayer):inflictDamage(pBomb, 0, 500, 1)
+			CreatureObject(pPlayer):inflictDamage(pBomb, 0, math.floor(CreatureObject(pPlayer):getMaxHAM(0) * self.bombDamage), 1)
 		end
 	end
-	SceneObject(pBomb):playEffect("clienteffect/combat_grenade_fragmentation.cef", "")
+	-- A ground effect: one attached to the bomb would vanish with it, as the bomb is destroyed below.
+	local x, z, y = SceneObject(pBomb):getPositionX(), SceneObject(pBomb):getPositionZ(), SceneObject(pBomb):getPositionY()
+	playClientEffectLoc(pBomb, "clienteffect/combat_grenade_fragmentation.cef", self.planet, x, z, y, SceneObject(pBomb):getParentID())
 	deleteData(id .. ":mustafarAssemblyBomb")
 	SceneObject(pBomb):destroyObjectFromWorld()
 end
@@ -877,6 +962,7 @@ function MustafarWorkingDroidFactory:reviveAssemblyDroid(pBuilding, args)
 	end
 	local key = self:getStateKey("assemblyMobiles")
 	writeStringData(key, readStringData(key) .. SceneObject(pRevived):getObjectID() .. ",")
+	self:watch(pRevived, name)
 	deleteStringData(corpseId .. ":mustafarAssemblyType")
 	self:releaseAssemblyRepair(pBuilding, args)
 	corpse:destroyObjectFromWorld()

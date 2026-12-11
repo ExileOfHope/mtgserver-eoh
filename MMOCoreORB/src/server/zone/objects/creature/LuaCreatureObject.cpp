@@ -150,6 +150,7 @@ Luna<LuaCreatureObject>::RegType LuaCreatureObject::Register[] = {
 		{ "applyObiwanCrystalBuff", &LuaCreatureObject::applyObiwanCrystalBuff },
 		{ "removeObiwanCrystalBuff", &LuaCreatureObject::removeObiwanCrystalBuff },
 		{ "applyMustafarFinaleClickBuff", &LuaCreatureObject::applyMustafarFinaleClickBuff },
+		{ "applyMustafarDecrepitDebuff", &LuaCreatureObject::applyMustafarDecrepitDebuff },
 		{ "healDamage", &LuaCreatureObject::healDamage },
 		{ "getGroupID", &LuaCreatureObject::getGroupID },
 		{ "enhanceCharacter", &LuaCreatureObject::enhanceCharacter },
@@ -1114,6 +1115,61 @@ int LuaCreatureObject::removeObiwanCrystalBuff(lua_State* L) {
 	Locker locker(realObject);
 	realObject->removeBuff(STRING_HASHCODE("mustafar_obiwan_crystal_buff"));
 	return 0;
+}
+
+// Decrepit Droid Factory debuffs (NGE buff.tab), mapped to Pre-CU stats (user decision, 2026-12-08):
+//   biological_suppression (trap): -50% of each primary pool's maximum for 180 s (NGE healthPercent/staminaPercent/willpowerPercent -50).
+//   hunted (guardian's target): -100 melee and ranged defense for 60 s (NGE -200).
+//   guardian_taint (guardian area pulse): secondary defense (block, dodge, counterattack, saber block) cut by 35% for 60 s.
+// Values are snapshotted when applied. Reapplying replaces the previous copy. Returns false for an unknown name.
+int LuaCreatureObject::applyMustafarDecrepitDebuff(lua_State* L) {
+	String name = lua_tostring(L, -1);
+	Locker locker(realObject);
+
+	uint32 buffCRC;
+	int duration;
+
+	if (name == "biological_suppression") {
+		buffCRC = STRING_HASHCODE("mustafar_decrepit_biological_suppression");
+		duration = 180;
+	} else if (name == "hunted") {
+		buffCRC = STRING_HASHCODE("mustafar_decrepit_hunted");
+		duration = 60;
+	} else if (name == "guardian_taint") {
+		buffCRC = STRING_HASHCODE("mustafar_decrepit_guardian_taint");
+		duration = 60;
+	} else {
+		lua_pushboolean(L, false);
+		return 1;
+	}
+
+	// Remove first so the snapshot below is taken from the target's own values, not the previous debuff's.
+	realObject->removeBuff(buffCRC);
+
+	Reference<Buff*> buff = new Buff(realObject, buffCRC, duration, BuffType::OTHER);
+	Locker buffLocker(buff);
+
+	if (name == "biological_suppression") {
+		for (int pool = CreatureAttribute::HEALTH; pool <= CreatureAttribute::MIND; pool += 3)
+			buff->setAttributeModifier(pool, -(realObject->getMaxHAM(pool) / 2));
+	} else if (name == "hunted") {
+		buff->setSkillModifier("melee_defense", -100);
+		buff->setSkillModifier("ranged_defense", -100);
+	} else {
+		const char* secondary[] = { "block", "dodge", "counterattack", "saber_block" };
+
+		for (const char* mod : secondary) {
+			int value = realObject->getSkillMod(mod);
+
+			if (value > 0)
+				buff->setSkillModifier(mod, -(value * 35 / 100));
+		}
+	}
+
+	realObject->addBuff(buff);
+
+	lua_pushboolean(L, true);
+	return 1;
 }
 
 int LuaCreatureObject::applyMustafarFinaleClickBuff(lua_State* L) {

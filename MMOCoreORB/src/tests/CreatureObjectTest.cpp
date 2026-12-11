@@ -450,6 +450,77 @@ TEST(ObiwanCrystalBuffTest, DamageFactorSurvivesForceRunAndFeignActivationExpiry
 	EXPECT_EQ(target->getSkillMod("private_attack_accuracy"), 25);
 }
 
+TEST(MustafarDecrepitDebuffTest, MapsNgeDebuffsToPreCuStats) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
+	Vector<int> baseHAM;
+	for (int i = 0; i < 9; ++i)
+		baseHAM.add(1000);
+	templateData->setBaseHAM(baseHAM);
+
+	Reference<CreatureObject*> target = new CreatureObject();
+	{
+		Locker locker(target);
+		target->loadTemplateData(templateData);
+		target->addSkillMod(SkillModManager::PERMANENTMOD, "dodge", 40, false);
+		target->addSkillMod(SkillModManager::PERMANENTMOD, "block", 20, false);
+	}
+
+	Lua lua;
+	lua.init();
+	lua_State* state = lua.getLuaState();
+	lua_pushlightuserdata(state, target.get());
+	LuaCreatureObject player(state);
+
+	lua_pushstring(state, "unknown");
+	player.applyMustafarDecrepitDebuff(state);
+	EXPECT_FALSE(lua_toboolean(state, -1));
+
+	// Trap: half of each primary pool for 180 s; reapplying replaces it instead of halving again.
+	lua_pushstring(state, "biological_suppression");
+	player.applyMustafarDecrepitDebuff(state);
+	EXPECT_TRUE(lua_toboolean(state, -1));
+	Reference<Buff*> suppression = target->getBuff(STRING_HASHCODE("mustafar_decrepit_biological_suppression"));
+	ASSERT_NE(suppression, nullptr);
+	EXPECT_EQ(suppression->getBuffDuration(), 180);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 500);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::ACTION), 500);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::MIND), 500);
+	lua_pushstring(state, "biological_suppression");
+	player.applyMustafarDecrepitDebuff(state);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 500);
+
+	// Guardian: -100 melee and ranged defense for 60 s.
+	lua_pushstring(state, "hunted");
+	player.applyMustafarDecrepitDebuff(state);
+	Reference<Buff*> hunted = target->getBuff(STRING_HASHCODE("mustafar_decrepit_hunted"));
+	ASSERT_NE(hunted, nullptr);
+	EXPECT_EQ(hunted->getBuffDuration(), 60);
+	EXPECT_EQ(target->getSkillMod("melee_defense"), -100);
+	EXPECT_EQ(target->getSkillMod("ranged_defense"), -100);
+
+	// Guardian pulse: secondary defenses lose 35% of their current value; reapplying does not compound.
+	lua_pushstring(state, "guardian_taint");
+	player.applyMustafarDecrepitDebuff(state);
+	EXPECT_EQ(target->getSkillMod("dodge"), 26);
+	EXPECT_EQ(target->getSkillMod("block"), 13);
+	EXPECT_EQ(target->getSkillMod("counterattack"), 0);
+	lua_pushstring(state, "guardian_taint");
+	player.applyMustafarDecrepitDebuff(state);
+	EXPECT_EQ(target->getSkillMod("dodge"), 26);
+	EXPECT_EQ(target->getBuff(STRING_HASHCODE("mustafar_decrepit_guardian_taint"))->getBuffDuration(), 60);
+
+	{
+		Locker locker(target);
+		target->removeBuff(STRING_HASHCODE("mustafar_decrepit_guardian_taint"));
+		target->removeBuff(STRING_HASHCODE("mustafar_decrepit_hunted"));
+		target->removeBuff(STRING_HASHCODE("mustafar_decrepit_biological_suppression"));
+	}
+	EXPECT_EQ(target->getSkillMod("dodge"), 40);
+	EXPECT_EQ(target->getSkillMod("melee_defense"), 0);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 1000);
+}
+
 TEST(MustafarFinaleClickBuffTest, MapsNgeBuffsToHamAndSecondaryDefenseAndExpires) {
 	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
 	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
