@@ -46,10 +46,13 @@ public:
 	void parseFromIffStream(engine::util::IffStream* iffStream, Version<'0001'>) {
 		iffStream->openChunk('DATA');
 
-		var1 = iffStream->getFloat();
-		var2 = iffStream->getFloat();
-		var3 = iffStream->getInt();
-		var4 = iffStream->getInt();
+		// Read only what the chunk holds: most terrains have 16 bytes, otoh_gunga.trn has 12.
+		int size = iffStream->getDataSize();
+
+		var1 = size >= 4 ? iffStream->getFloat() : 0;
+		var2 = size >= 8 ? iffStream->getFloat() : 0;
+		var3 = size >= 12 ? iffStream->getInt() : 0;
+		var4 = size >= 16 ? iffStream->getInt() : 0;
 
 		iffStream->closeChunk('DATA');
 

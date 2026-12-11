@@ -5,7 +5,11 @@
  *      Author: swgemu
  */
 
+#include <cstring>
+#include <string>
+
 #include "terrain/manager/TerrainManager.h"
+#include "terrain/TerrainMaps.h"
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
@@ -59,4 +63,31 @@ TEST_F(TerrainManagerTest, GetHighestHeightDifferenceShouldReturnTheHeightDiffer
 
 }
 }
+}
+
+namespace {
+std::string iffChunk(const std::string& tag, const std::string& contents) {
+	uint32 size = contents.size();
+	std::string result = tag;
+	for (int i = 3; i >= 0; --i)
+		result += static_cast<char>((size >> (8 * i)) & 0xff);
+	return result + contents;
+}
+
+// The baked-map form (0001): a DATA chunk of dataBytes zero bytes and empty water and seed maps.
+bool readBakedMaps(int dataBytes) {
+	std::string data = iffChunk("FORM", "0001" + iffChunk("DATA", std::string(dataBytes, '\0')) + iffChunk("WMAP", "") + iffChunk("SMAP", ""));
+	IffStream stream;
+	if (!stream.parseChunks(reinterpret_cast<uint8*>(&data[0]), data.size(), "maps.trn"))
+		return false;
+	TerrainMaps maps;
+	maps.readObject(&stream);
+	return true;
+}
+}  // namespace
+
+// Most terrains carry 16 bytes of baked-map header; otoh_gunga.trn carries 12. Read what the chunk holds.
+TEST(TerrainMapsTest, ReadsOnlyWhatTheBakedDataHolds) {
+	EXPECT_NO_THROW(EXPECT_TRUE(readBakedMaps(16)));
+	EXPECT_NO_THROW(EXPECT_TRUE(readBakedMaps(12)));
 }
