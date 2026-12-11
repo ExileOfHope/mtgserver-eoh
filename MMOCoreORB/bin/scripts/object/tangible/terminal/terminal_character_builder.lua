@@ -3043,6 +3043,25 @@ object_tangible_terminal_terminal_character_builder = object_tangible_terminal_s
 				"Color Crystal", "color_crystals",
 				"Krayt Pearl", "krayt_pearls"
 			},
+			-- Combat test reference gear (Combat test procedure.md): examined crafted weapons, armor 70, Pikatta Pie 27
+			"Combat Test Kit",
+			{
+				"Power Hammer (swordsman test)", "object/weapon/melee/2h_sword/2h_sword_maul_combat_test.iff",
+				"Geonosian Sonic Blaster (pistoleer test)", "object/weapon/ranged/pistol/pistol_geonosian_sonic_blaster_combat_test.iff",
+				"Pikatta Pie (dodge 27)", "object/tangible/food/crafted/dessert_pikatta_pie.iff",
+				"Composite Armor (70 resists)",
+				{
+					"Composite Left Bicep", "object/tangible/wearables/armor/composite/armor_composite_bicep_l.iff",
+					"Composite Right Bicep", "object/tangible/wearables/armor/composite/armor_composite_bicep_r.iff",
+					"Composite Boots", "object/tangible/wearables/armor/composite/armor_composite_boots.iff",
+					"Composite Left Bracer", "object/tangible/wearables/armor/composite/armor_composite_bracer_l.iff",
+					"Composite Right Bracer", "object/tangible/wearables/armor/composite/armor_composite_bracer_r.iff",
+					"Composite Chest Plate", "object/tangible/wearables/armor/composite/armor_composite_chest_plate.iff",
+					"Composite Gloves", "object/tangible/wearables/armor/composite/armor_composite_gloves.iff",
+					"Composite Helmet", "object/tangible/wearables/armor/composite/armor_composite_helmet.iff",
+					"Composite Leggings", "object/tangible/wearables/armor/composite/armor_composite_leggings.iff"
+				}
+			},
 			--"Attachments",
 			--{
 			--	"Armor Attachment", "object/tangible/gem/armor.iff",

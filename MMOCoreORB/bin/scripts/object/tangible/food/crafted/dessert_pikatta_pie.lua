@@ -47,7 +47,8 @@ object_tangible_food_crafted_dessert_pikatta_pie = object_tangible_food_crafted_
 	useCount = 5,
 	duration = 900,
 	filling = 34,
-	nutrition = 35,
+	-- Blue frog default: 80% of max craft, 16 + 0.8 x (30 - 16) = 27 dodge (the combat test reference). Crafted pies set their own.
+	nutrition = 27,
 
 	effectType = 2,
 

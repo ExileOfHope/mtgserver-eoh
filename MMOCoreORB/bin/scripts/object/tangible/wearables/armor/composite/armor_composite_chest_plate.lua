@@ -105,14 +105,16 @@ object_tangible_wearables_armor_composite_armor_composite_chest_plate = object_t
 	-- LIGHT, MEDIUM, HEAVY
 	rating = LIGHT,
 
-	kinetic = 75,
-	energy = 75,
-	electricity = 80,
+	-- Blue frog defaults: 70 on every non-vulnerable type, the combat test reference armor. Crafted and looted
+	-- pieces reset these from their crafting values.
+	kinetic = 70,
+	energy = 70,
+	electricity = 70,
 	stun = 30,
-	blast = 75,
-	heat = 75,
-	cold = 75,
-	acid = 75,
+	blast = 70,
+	heat = 70,
+	cold = 70,
+	acid = 70,
 	lightSaber = 0,
 
 	numberExperimentalProperties = {1, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 2, 1},
