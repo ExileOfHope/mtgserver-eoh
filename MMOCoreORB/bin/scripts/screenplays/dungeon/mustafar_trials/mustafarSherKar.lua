@@ -277,7 +277,7 @@ function MustafarSherKar:enrage(pBoss, t)
 		end
 	elseif (phase == self.enrageDelay) then
 		writeData(self:key("rageEnd"), t + self.enrageDuration)
-		SceneObject(pBoss):playEffect("clienteffect/combat_special_attacker_aggressive.cef", "")
+		SceneObject(pBoss):playEffect("clienteffect/combat_special_attacker_berserk.cef", "")
 	end
 
 	local rageEnd = readData(self:key("rageEnd"))
