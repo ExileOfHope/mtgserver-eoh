@@ -12,38 +12,38 @@ MustafarMainNwSpawners = InterestAreaSpawner:new {
 	forceDespawn = 3,
 
 	spawnerData = {
-		{-200.66, 19.9804, 2377.76, 0, 20, 60, 10, 90, {{"mustafar/malfosa", 1}}, respawnMin = 10800, respawnMax = 20000}, -- malfosa
+		{-200.66, 19.9804, 2377.76, 0, 20, 60, 10, 90, {{"mustafar/malfosa", 1}}, radius = 200, respawnMin = 10800, respawnMax = 20000}, -- malfosa
 		{152.66, 198.604, 508.921, 166.9, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true, respawnMin = 120, respawnMax = 200}, -- leader_04
 		{170.09, 158.237, 374.526, 38.2, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true, respawnMin = 120, respawnMax = 200}, -- leader_03
 		{147.09, 131.294, 135.689, -63, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true, respawnMin = 120, respawnMax = 200}, -- leader_02
 		{191.01, 118.459, 106.927, 9.6, 20, 60, 10, 90, {{"mustafar/crash_site_salvage_leader", 1}}, radius = 0, stationary = true, respawnMin = 60, respawnMax = 120}, -- leader_01
 		{-1702.87, 48.0588, 2135.67, 260.8, 20, 60, 10, 90, {{"mustafar/xandank_trophy_leader", 1}}, radius = 0, stationary = true, respawnMin = 300, respawnMax = 600}, -- xandank_trophy_packleader
-		{-1705.98, 48.0588, 2128.82, 0, 20, 60, 10, 90, {{"mustafar/xandank_trophy_pack", 6}}, loiter = true, respawnMin = 300, respawnMax = 600}, -- xandank_trophy_pack
-		{226.01, 38.1387, 3112.45, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_04
-		{179.39, 19.9804, 2925.14, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_frenzied_03
-		{178.6, 20.0181, 2936.77, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_03
-		{183.73, 31.7318, 3050.53, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_frenzied_02
-		{179.45, 31.3013, 3044.05, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_02
-		{328.21, 32.9908, 2874.14, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_frenzied_01
-		{332.77, 32.2573, 2863.68, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_01
-		{-2547.06, 123.477, 3179.45, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 5}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_09
+		{-1705.98, 48.0588, 2128.82, 0, 20, 60, 10, 90, {{"mustafar/xandank_trophy_pack", 6}}, radius = 25, loiter = true, respawnMin = 300, respawnMax = 600}, -- xandank_trophy_pack
+		{226.01, 38.1387, 3112.45, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 4}}, radius = 10, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_04
+		{179.39, 19.9804, 2925.14, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, radius = 30, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_frenzied_03
+		{178.6, 20.0181, 2936.77, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, radius = 30, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_03
+		{183.73, 31.7318, 3050.53, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, radius = 30, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_frenzied_02
+		{179.45, 31.3013, 3044.05, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, radius = 30, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_02
+		{328.21, 32.9908, 2874.14, 0, 20, 60, 10, 90, {{"mustafar/ruins_frenzied_hunter", 4}}, radius = 30, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_frenzied_01
+		{332.77, 32.2573, 2863.68, 0, 20, 60, 10, 90, {{"mustafar/ruins_mindless_hunter", 10}}, radius = 30, loiter = true, respawnMin = 600, respawnMax = 601}, -- ruins_mindless_01
+		{-2547.06, 123.477, 3179.45, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 5}}, radius = 20, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_09
 		{-2412.42, 138.652, 3099.65, -79.9, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 3}}, radius = 6, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_05
-		{-2455.02, 114.549, 3174.72, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_08
-		{-2547.14, 114.549, 3114.33, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_07
+		{-2455.02, 114.549, 3174.72, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 4}}, radius = 25, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_08
+		{-2547.14, 114.549, 3114.33, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 4}}, radius = 30, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_07
 		{-2705.34, 112.428, 3193.55, 259.2, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_08
 		{-2755.07, 112.592, 3151.96, -68.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_07
 		{-2569.69, 114.549, 3095.3, -34.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_05
 		{-2543.75, 114.549, 3086.57, -17.7, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_04
 		{-2521.75, 114.859, 3098.29, -82.9, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_commando", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_commando_03
-		{-2490.56, 119.941, 3252.67, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 6}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_06
-		{-2603.55, 113.549, 3263.06, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 8}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_05
-		{-2634.49, 128.275, 3050.07, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 8}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_04
+		{-2490.56, 119.941, 3252.67, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 6}}, radius = 25, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_06
+		{-2603.55, 113.549, 3263.06, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 8}}, radius = 30, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_05
+		{-2634.49, 128.275, 3050.07, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 8}}, radius = 40, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_04
 		{-2539.62, 130.092, 3039.1, -73.7, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 2}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_06
 		{-2561.14, 130.349, 3026.99, -58.5, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 3}}, radius = 6, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_05
 		{-2552.81, 130.55, 3040.76, 223.5, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_captain_starkill", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_captain
 		{-2448.81, 114.067, 3163.64, -6.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_03
 		{-2440.47, 114.721, 3163.77, 0.3, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_02
-		{-2464.06, 130, 3097.35, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 3}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_01
+		{-2464.06, 130, 3097.35, 0, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_trooper", 3}}, radius = 15, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_trooper_01
 		{-2419.15, 265.078, 3038.76, 71.1, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_04
 		{-2419.09, 265.759, 3030.05, 97.5, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_03
 		{-2417.35, 266.864, 3014.67, 3.6, 20, 60, 10, 90, {{"mustafar/jedi_two_coyn_shock", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_two_coyn_shock_02
@@ -56,8 +56,8 @@ MustafarMainNwSpawners = InterestAreaSpawner:new {
 		{-2484.87, 294, 1473.32, 92.8, 20, 60, 10, 90, {{"mustafar/striking_camp_miner_chief", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_chief_03
 		{-2478.03, 294.821, 1472.76, 251, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 2}}, radius = 3, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_07
 		{-2504.48, 295.737, 1450.08, 194.8, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 3}}, radius = 6, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_06
-		{-2504.76, 294, 1465.61, 0, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_06
-		{-2412.95, 316, 1505.38, 0, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 3}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_05
+		{-2504.76, 294, 1465.61, 0, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 4}}, radius = 25, loiter = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_06
+		{-2412.95, 316, 1505.38, 0, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 3}}, radius = 20, loiter = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_05
 		{-2394.03, 316, 1507.46, 72.9, 20, 60, 10, 90, {{"mustafar/striking_camp_miner_chief", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_chief_01
 		{-2393.72, 316, 1512.36, 87.2, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner
 		{-2388.97, 316, 1506.36, 43.6, 20, 60, 10, 90, {{"mustafar/striking_camp_miner", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- striking_camp_miner_03
@@ -69,7 +69,7 @@ MustafarMainNwSpawners = InterestAreaSpawner:new {
 		{-1368.05, 83.3481, 384.301, 124.9, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_merc", 2}}, radius = 2, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_merc_03
 		{-1339.1, 83.3481, 338.911, -3.8, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_protector", 2}}, radius = 2, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_protector_04
 		{-1340.37, 83.3481, 359.215, 173.4, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_col_narl", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_narl
-		{-1386.34, 80.9765, 349.247, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_mix", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_mix_01
+		{-1386.34, 80.9765, 349.247, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_mix", 4}}, radius = 20, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_mix_01
 		{-1376.8, 82.9765, 336.397, 217, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_merc", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_merc_04
 		{-1402.03, 82.9765, 361.986, -31.4, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_merc", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_merc_02
 		{-1558.86, 82.9765, 401.983, 213, 20, 60, 10, 90, {{"mustafar/jedi_one_treasure_hunter_guard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_treasure_guard_04
@@ -84,7 +84,7 @@ MustafarMainNwSpawners = InterestAreaSpawner:new {
 		{-1563.53, 85.4422, 193.512, 129.1, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 2}}, radius = 2, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion_06
 		{-1566.96, 85.4422, 230.104, 181.3, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 2}}, radius = 3, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion
 		{-1567.42, 85.4422, 206.24, 3.8, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 3}}, radius = 3, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_elite_04
-		{-1536.69, 82, 211.288, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_mix", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_mix_02
+		{-1536.69, 82, 211.288, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_mix", 4}}, radius = 20, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_mix_02
 		{-1471, 89.1647, 186.122, 34.7, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_elite_03
 		{-1537.66, 84.7197, 189.359, -62.6, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_wilder_04
 		{-1528.56, 84.5632, 191.783, 245.8, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_wilder_03
@@ -92,17 +92,17 @@ MustafarMainNwSpawners = InterestAreaSpawner:new {
 		{-1503.53, 93.187, 235.719, 151.9, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_elite_02
 		{-1487.83, 92.5683, 237.473, 150.2, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_elite", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_elite_01
 		{-1449.27, 89.1647, 181.98, -7.2, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion_04
-		{-1454.61, 85.0706, 208.516, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion_03
+		{-1454.61, 85.0706, 208.516, 0, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 4}}, radius = 20, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion_03
 		{-1428.69, 85.2347, 196.527, 126.9, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_mix", 3}}, radius = 4, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_mix_01
 		{-1412.72, 77.9979, 236.998, 20.7, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion_02
 		{-1432.87, 77.9059, 238.587, 32.4, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_minion_01
 		{-1501.61, 94.2824, 261.413, 186.4, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_wilder_02
 		{-1494.1, 94.2824, 258.303, 239.7, 20, 60, 10, 90, {{"mustafar/jedi_one_blackguard_wilder", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_wilder_01
 		{-1499.96, 94.2824, 257.434, 177.7, 20, 60, 10, 90, {{"mustafar/jedi_one_sansii_kursk", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_one_blackguard_sansii
-		{134.46, 225.814, 545.392, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 5}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_04
-		{173.78, 156.594, 368.694, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 10}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_03
-		{207.02, 133.925, 229.406, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 10}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_02
-		{141.17, 131.736, 132.503, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 5}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_01
+		{134.46, 225.814, 545.392, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 5}}, radius = 25, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_04
+		{173.78, 156.594, 368.694, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 10}}, radius = 50, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_03
+		{207.02, 133.925, 229.406, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 10}}, radius = 50, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_02
+		{141.17, 131.736, 132.503, 0, 20, 60, 10, 90, {{"mustafar/crash_site_bandit", 5}}, radius = 10, loiter = true, respawnMin = 600, respawnMax = 601}, -- crash_site_bandit_01
 		{195.71, 118.352, 111.562, 230.6, 20, 60, 10, 90, {{"mustafar/crash_site_bandit_leader_guards", 1}}, radius = 0, stationary = true, respawnMin = 60, respawnMax = 61}, -- crash_site_bandit_leader_guard_04
 		{195.65, 118.254, 103.661, -48.2, 20, 60, 10, 90, {{"mustafar/crash_site_bandit_leader_guards", 1}}, radius = 0, stationary = true, respawnMin = 60, respawnMax = 61}, -- crash_site_bandit_leader_guard_03
 		{187.51, 118.649, 103.61, 30.9, 20, 60, 10, 90, {{"mustafar/crash_site_bandit_leader_guards", 1}}, radius = 0, stationary = true, respawnMin = 60, respawnMax = 61}, -- crash_site_bandit_leader_guard_02

@@ -15,7 +15,7 @@ MustafarMainSwSpawners = InterestAreaSpawner:new {
 		{-3125.34, 81.0679, -2931.57, 55.1, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_01
 		{-3135.79, 83.1518, -2916.31, 71.9, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_02
 		{-3148.44, 87.4776, -2906.02, 64, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 3}}, radius = 6, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_03
-		{-3186.6, 81.5297, -2937.28, 0, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 4}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_04
+		{-3186.6, 81.5297, -2937.28, 0, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 4}}, radius = 20, loiter = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_04
 		{-3141.69, 83.8586, -2991.76, -36.1, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_enforcer_01
 		{-3148.58, 83.4331, -2993.08, -4.6, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_enforcer", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_enforcer_02
 		{-3168.73, 79.9986, -2977.07, 62.2, 20, 60, 10, 90, {{"mustafar/crystal_flats_salvage_bandit_thug", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- crystal_flats_bandit_camp_thug_05

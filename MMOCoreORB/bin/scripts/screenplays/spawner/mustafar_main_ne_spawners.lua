@@ -15,25 +15,25 @@ MustafarMainNeSpawners = InterestAreaSpawner:new {
 		{1255.48, 40.8057, 1300.13, 94.1, 20, 60, 10, 90, {{"mustafar/ancient_jundak", 1}}, radius = 0, stationary = true, respawnMin = 120, respawnMax = 121}, -- jundak_ancient
 		{2178, 58.0784, 801, 0, 20, 60, 10, 90, {{"mustafar/elite_lava_lizard", 1}}, radius = 0, loiter = true, respawnMin = 600, respawnMax = 601}, -- elite_lava_lizard_spawner
 		{1792, 58.457, 2310, 0, 20, 60, 10, 90, {{"mustafar/elite_jundak", 1}}, radius = 0, loiter = true, respawnMin = 600, respawnMax = 601}, -- elite_jundak_spawner
-		{3365.21, 128.706, 2795.29, 0, 20, 60, 10, 90, {{"mustafar/som_kenobi_reunite_phantom_bandits", 6}}, loiter = true, respawnMin = 180, respawnMax = 300}, -- som_kenobi_reunite_bandits
-		{992.296, 87.4532, 1071.5, 0, 20, 60, 10, 90, {{"mustafar/som_kenobi_reunite_tulrus", 1}}, loiter = true, respawnMin = 900, respawnMax = 1200}, -- som_kenobi_reunite_tulrus
+		{3365.21, 128.706, 2795.29, 0, 20, 60, 10, 90, {{"mustafar/som_kenobi_reunite_phantom_bandits", 6}}, radius = 30, loiter = true, respawnMin = 180, respawnMax = 300}, -- som_kenobi_reunite_bandits
+		{992.296, 87.4532, 1071.5, 0, 20, 60, 10, 90, {{"mustafar/som_kenobi_reunite_tulrus", 1}}, radius = 30, loiter = true, respawnMin = 900, respawnMax = 1200}, -- som_kenobi_reunite_tulrus
 		{3046.3, 207.622, 1249.79, 84.7, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_touched", 2}}, radius = 3, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_zealot_03
 		{3071.69, 206.706, 1257.7, 10.4, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_18
 		{3075.84, 206.706, 1259.79, -52.2, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_17
 		{3072.03, 206.706, 1261.91, 170.6, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_touched", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_zealot
-		{3187.53, 161.255, 791.647, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 6}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_15
+		{3187.53, 161.255, 791.647, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 6}}, radius = 40, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_15
 		{3191.22, 171.487, 768.307, 69.3, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_guard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_guard_07
 		{3198.42, 171.487, 770.967, 247.2, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_guard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_guard_06
 		{3196.09, 171.487, 765.963, -23.3, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_prophet", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_prophet
-		{3156.21, 135.022, 901.22, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 15}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_14
-		{3037.76, 161.385, 1593.47, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 6}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_13
-		{3035.31, 128.706, 1478.98, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_blistmok", 8}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_blistmok_03
-		{3164.63, 128.706, 1695.51, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_blistmok", 8}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_blistmok_02
-		{3167.73, 129.902, 1340.44, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 8}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_11
+		{3156.21, 135.022, 901.22, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 15}}, radius = 100, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_14
+		{3037.76, 161.385, 1593.47, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 6}}, radius = 30, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_13
+		{3035.31, 128.706, 1478.98, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_blistmok", 8}}, radius = 40, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_blistmok_03
+		{3164.63, 128.706, 1695.51, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_blistmok", 8}}, radius = 40, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_blistmok_02
+		{3167.73, 129.902, 1340.44, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 8}}, radius = 40, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_11
 		{3269.08, 200.549, 1371.03, 122.7, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_10
 		{3276.03, 201.922, 1376.2, 165.4, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_09
 		{3259.42, 217.265, 1392.34, 147.5, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_touched", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_touched_03
-		{3295.66, 168.228, 1115.06, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 5}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_08
+		{3295.66, 168.228, 1115.06, 0, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 5}}, radius = 25, loiter = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_08
 		{3163.28, 207.088, 1061.4, 159.5, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_07
 		{3168.48, 207.088, 1049.05, 235.3, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_06
 		{3192.24, 207.884, 1037.97, -20.6, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_minion", 2}}, radius = 3, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_minion_05
@@ -48,18 +48,18 @@ MustafarMainNeSpawners = InterestAreaSpawner:new {
 		{3063, 264.451, 1136.86, -46, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_guard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_guard_02
 		{3072.15, 264.451, 1140.84, -39.2, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord_guard", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord_guard_01
 		{3074.43, 266.693, 1120.33, -22.5, 20, 60, 10, 90, {{"mustafar/jedi_three_storm_lord", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- jedi_three_storm_lord
-		{1104.88, 133.888, 982.95, 217.1, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_ancient", 3}}, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_ancient_02
-		{1080.56, 107.773, 948.68, 191.9, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_ancient", 5}}, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_ancient_01
-		{991.308, 140.209, 718.781, 95.5, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_bull", 5}}, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_bull
-		{1209.04, 131.362, 515.503, 233.2, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_bull", 4}}, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_bull_02
-		{1236.32, 109.663, 317.14, 247.9, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_bull", 4}}, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_bull_01
-		{1121.89, 84.4911, 193.7, 88.9, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 5}}, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_matriarch_06
-		{1294.45, 116.033, -44.447, -85.1, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 4}}, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_matriarch_05
-		{954.472, 115.816, -89.2219, 100.9, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_matriarch_04
-		{3195.1, 206.706, 1061.67, 0, 20, 60, 10, 90, {{"mustafar/kenobi_historian_scavengers", 6}}, respawnMin = 150, respawnMax = 300}, -- kenobi_historian_scavengers_2
-		{3212.24, 129.902, 1265.93, 0, 20, 60, 10, 90, {{"mustafar/kenobi_historian_scavengers", 6}}, respawnMin = 150, respawnMax = 300}, -- kenobi_historian_scavenger_1
+		{1104.88, 133.888, 982.95, 217.1, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_ancient", 3}}, radius = 20, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_ancient_02
+		{1080.56, 107.773, 948.68, 191.9, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_ancient", 5}}, radius = 30, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_ancient_01
+		{991.308, 140.209, 718.781, 95.5, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_bull", 5}}, radius = 30, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_bull
+		{1209.04, 131.362, 515.503, 233.2, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_bull", 4}}, radius = 25, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_bull_02
+		{1236.32, 109.663, 317.14, 247.9, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_bull", 4}}, radius = 20, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_bull_01
+		{1121.89, 84.4911, 193.7, 88.9, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 5}}, radius = 30, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_matriarch_06
+		{1294.45, 116.033, -44.447, -85.1, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 4}}, radius = 20, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_matriarch_05
+		{954.472, 115.816, -89.2219, 100.9, 20, 60, 10, 90, {{"mustafar/nesting_grounds_tulrus_matriarch", 3}}, radius = 15, stationary = true, respawnMin = 600, respawnMax = 601}, -- nesting_grounds_tulrus_matriarch_04
+		{3195.1, 206.706, 1061.67, 0, 20, 60, 10, 90, {{"mustafar/kenobi_historian_scavengers", 6}}, radius = 20, respawnMin = 150, respawnMax = 300}, -- kenobi_historian_scavengers_2
+		{3212.24, 129.902, 1265.93, 0, 20, 60, 10, 90, {{"mustafar/kenobi_historian_scavengers", 6}}, radius = 20, respawnMin = 150, respawnMax = 300}, -- kenobi_historian_scavenger_1
 		{3045.09, 161.215, 1602.12, 240.2, 20, 60, 10, 90, {{"mustafar/kenobi_historian_dark_jedi", 1}}, radius = 0, stationary = true, respawnMin = 900, respawnMax = 901}, -- som_kenobi_historian_dark_jedi
-		{1660.57, 58.0784, 1869.37, 0, 20, 60, 10, 90, {{"mustafar/xandank_cobak_guard", 5}}, loiter = true, respawnMin = 600, respawnMax = 601}, -- destroyed_jedi_camp_cobak_guard_01
+		{1660.57, 58.0784, 1869.37, 0, 20, 60, 10, 90, {{"mustafar/xandank_cobak_guard", 5}}, radius = 25, loiter = true, respawnMin = 600, respawnMax = 601}, -- destroyed_jedi_camp_cobak_guard_01
 		{1670.81, 58.0933, 1858.05, 134.8, 20, 60, 10, 90, {{"mustafar/xandank_cobak", 1}}, radius = 0, stationary = true, respawnMin = 600, respawnMax = 601}, -- destroyed_jedi_camp_cobak
 	},
 
