@@ -80,7 +80,10 @@ void Layer::parseFromIffStream(engine::util::IffStream* iffStream, Version<'0003
 				if (rule == nullptr) {
 					uint32 type = iffStream->getNextFormType();
 
-					if (type != 'LAYR') {
+					if (type == 'ARIB') {
+						// Ribbons only define water/lava surfaces and do not modify terrain height.
+						iffStream->skipChunks();
+					} else if (type != 'LAYR') {
 						System::out << "Unknown Type:[" << hex << type << "] in Layer parsing detected!!!\n";
 						iffStream->skipChunks();
 					} else {

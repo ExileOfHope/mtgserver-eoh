@@ -105,7 +105,7 @@ void ProceduralTerrainAppearance::parseFromIffStream(engine::util::IffStream* if
 	// known terrain versions
 	case '0013': // old test-style
 	case '0014': // normal zones
-	//case '0015': // Post-CU zones: TODO: add these
+	case '0015': // Post-CU zones (e.g. Mustafar)
 		parseFromIffStream(iffStream, version);
 		break;
 	default:
@@ -174,7 +174,8 @@ void ProceduralTerrainAppearance::parseFromIffStream(engine::util::IffStream* if
 	radialFarTileBorder = iffStream->getFloat();
 	radialFarSeed = iffStream->getUnsignedInt();
 
-	// TODO: 0015 -- extra byte here
+	if (version == '0015')
+		iffStream->getByte(); // legacy-map flag: 0 on Mustafar; read, not acted on
 
 	iffStream->closeChunk('DATA');
 
@@ -182,7 +183,7 @@ void ProceduralTerrainAppearance::parseFromIffStream(engine::util::IffStream* if
 
 	terrainMaps->readObject(iffStream);
 
-	// TODO: some other stuff down here for version 0015 (everything else is the same)
+	// 0015 appends PIMP/PFPM static flora maps; they do not affect terrain height and are not read.
 }
 
 bool ProceduralTerrainAppearance::hasWaterType(int waterType) const {

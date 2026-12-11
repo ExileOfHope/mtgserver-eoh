@@ -123,10 +123,22 @@ class AffectorRoad : public ProceduralRule<'AROA'>, public AffectorProceduralRul
 	int featheringShader;
 	float featheringShaderDistance;
 
+	// 0006 roads may store one height per control point and ramp between them.
+	bool hasFixedHeights;
+	Vector<float> pointsX;
+	Vector<float> pointsY;
+	Vector<float> fixedHeights;
+	float fixedHalfWidth;
+	float minX, minY, maxX, maxY;
+
 	static const int OUT_OF_RANGE = 500;
 
+	void parseRoadData(engine::util::IffStream* iffStream, bool hasHeightList);
+	void processFixedHeights(float x, float y, float transformValue, float& baseValue) const;
+
 public:
-	AffectorRoad() : coordinateCount(0), width(0.f), familyID(0), featheringType(0), featheringAmount(0), featheringShader(0), featheringShaderDistance(0.5f) {
+	AffectorRoad() : coordinateCount(0), width(0.f), familyID(0), featheringType(0), featheringAmount(0), featheringShader(0), featheringShaderDistance(0.5f),
+		hasFixedHeights(false), fixedHalfWidth(0.f), minX(0.f), minY(0.f), maxX(0.f), maxY(0.f) {
 		affectorType = HEIGHTROAD;
 	}
 
@@ -146,6 +158,7 @@ public:
 
 	void parseFromIffStream(engine::util::IffStream* iffStream);
 	void parseFromIffStream(engine::util::IffStream* iffStream, Version<'0005'>);
+	void parseFromIffStream(engine::util::IffStream* iffStream, Version<'0006'>);
 	void addNewRectangle(float x1, float y1, float x2, float y2);
 	void generateRectangles();
 	void sendDebugMessage(String message);

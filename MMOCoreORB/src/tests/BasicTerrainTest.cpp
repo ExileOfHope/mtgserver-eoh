@@ -5,6 +5,15 @@
  *      Author: victor
  */
 
+#include <cmath>
+#include <cstdlib>
+#include <fstream>
+#include <iterator>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <vector>
+
 #include "gtest/gtest.h"
 #include "gmock/gmock.h"
 
@@ -12,6 +21,128 @@
 #include "terrain/ProceduralTerrainAppearance.h"
 #include "terrain/SpaceTerrainAppearance.h"
 #include "conf/ConfigManager.h"
+// AffectorRoad.h reaches PerlinNoise.h, whose B and N macros break headers included after it: keep these last.
+#include "terrain/layer/boundaries/BoundaryPolygon.h"
+#include "terrain/layer/boundaries/BoundaryRectangle.h"
+#include "terrain/layer/affectors/AffectorRoad.h"
+
+namespace {
+// NGE's Mustafar terrain, its re-centred copy and a CSV of NGE's road heights (one row per test point: id, road,
+// kind, x and z in NGE's frame and the live one, base, expected, weight, nearest, terrain_height, status) are not in
+// the archives: the tests that need them read these variables and skip when they are unset.
+const char* const kNgeTerrain = "MUSTAFAR_NGE_TRN";
+const char* const kCandidateTerrain = "MUSTAFAR_CANDIDATE_TRN";
+const char* const kRoadHeights = "MUSTAFAR_ROAD_HEIGHTS_CSV";
+
+std::string envPath(const char* name) {
+	const char* value = std::getenv(name);
+	return value == nullptr ? "" : value;
+}
+
+std::string readFile(const std::string& path) {
+	std::ifstream in(path, std::ios::binary);
+	return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+}
+
+std::string archiveFile(const String& path) {
+	int size = 0;
+	byte* data = DataArchiveStore::instance()->getData(path, size);
+	std::string bytes = data == nullptr || size <= 0 ? "" : std::string(reinterpret_cast<char*>(data), size);
+	delete [] data;
+	return bytes;
+}
+
+bool isNgeTerrain(const std::string& bytes) {
+	return bytes.size() > 24 && bytes.compare(8, 4, "PTAT") == 0 && bytes.compare(20, 4, "0015") == 0;
+}
+
+bool loadTerrain(const std::string& bytes, const char* name, ProceduralTerrainAppearance& terrain) {
+	std::string data = bytes;
+	IffStream stream;
+	return !data.empty() && stream.parseChunks(reinterpret_cast<uint8*>(&data[0]), data.size(), name) && terrain.load(&stream);
+}
+
+// Every FORM of this type in an IFF file, as standalone records in file order.
+std::vector<std::string> formsOfType(const std::string& bytes, const char* type) {
+	std::vector<std::string> out;
+	for (size_t pos = bytes.find(type); pos != std::string::npos; pos = bytes.find(type, pos + 1)) {
+		if (pos < 8 || bytes.compare(pos - 8, 4, "FORM") != 0)
+			continue;
+		const uint8* size = reinterpret_cast<const uint8*>(bytes.data() + pos - 4);
+		out.push_back(bytes.substr(pos - 8, 8 + ((size[0] << 24) | (size[1] << 16) | (size[2] << 8) | size[3])));
+	}
+	return out;
+}
+
+template<class T>
+std::unique_ptr<T> readRecord(const std::string& record) {
+	std::unique_ptr<T> object(new T());
+	std::string data = record;
+	IffStream stream;
+	if (stream.parseChunks(reinterpret_cast<uint8*>(&data[0]), data.size(), "record.trn"))
+		object->readObject(&stream);
+	return object;
+}
+
+struct RoadRow {
+	int road;
+	std::string kind, status;
+	float x[2], z[2];  // [0] NGE's frame, [1] the live frame
+	float base, expected, terrainHeight;
+};
+
+std::vector<RoadRow> readRoadRows(const std::string& path) {
+	std::vector<RoadRow> rows;
+	std::ifstream in(path);
+	std::string line;
+	std::getline(in, line);
+	while (std::getline(in, line)) {
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		std::vector<std::string> f;
+		std::stringstream fields(line);
+		for (std::string cell; std::getline(fields, cell, ',');)
+			f.push_back(cell);
+		if (f.size() < 13)
+			continue;
+		RoadRow row;
+		row.road = std::atoi(f[1].c_str());
+		row.kind = f[2];
+		row.x[0] = std::atof(f[3].c_str());
+		row.z[0] = std::atof(f[4].c_str());
+		row.x[1] = std::atof(f[5].c_str());
+		row.z[1] = std::atof(f[6].c_str());
+		row.base = std::atof(f[7].c_str());
+		row.expected = std::atof(f[8].c_str());
+		row.terrainHeight = f[11].empty() ? NAN : std::atof(f[11].c_str());
+		row.status = f[12];
+		rows.push_back(row);
+	}
+	return rows;
+}
+
+// Kind A rows: the road height in the core, through the whole terrain. B: the feather band. C: just outside.
+char rowKind(const RoadRow& row) {
+	if (row.status.compare(0, 5, "final") == 0)
+		return 'A';
+	return row.status == "depends on base" ? 'B' : (row.status == "untouched" ? 'C' : '?');
+}
+
+// One point inside a polygon: its vertex centroid if inside, else the first of a grid over its bounds.
+bool pointInside(const BoundaryPolygon& polygon, float& x, float& y) {
+	const Vector<Point2D*>& vertices = polygon.getVertices();
+	x = y = 0;
+	for (int i = 0; i < vertices.size(); ++i) {
+		x += vertices.get(i)->x / vertices.size();
+		y += vertices.get(i)->y / vertices.size();
+	}
+	for (int i = 0; i <= 64 * 64 && !polygon.containsPoint(x, y); ++i) {
+		x = polygon.getMinX() + (polygon.getMaxX() - polygon.getMinX()) * ((i % 64) + 0.5f) / 64;
+		y = polygon.getMinY() + (polygon.getMaxY() - polygon.getMinY()) * ((i / 64) + 0.5f) / 64;
+	}
+	return polygon.containsPoint(x, y);
+}
+}  // namespace
 
 class BasicTerrainTest : public ::testing::Test {
 public:
@@ -66,4 +197,149 @@ TEST_F(BasicTerrainTest, LoadTestSpaceTerrain) {
 	SpaceTerrainAppearance terrain;
 
 	terrain.readObject(stream);
+}
+
+// PTAT 0015 (NGE's Mustafar, re-centred): the fixed-height roads at four control points and the Mensix plain away
+// from the roads. Reads MUSTAFAR_CANDIDATE_TRN if set, else the installed terrain/mustafar.trn; skips until that is
+// NGE's file.
+TEST_F(BasicTerrainTest, LoadMustafarPostCUTerrain) {
+	std::string candidate = envPath(kCandidateTerrain);
+	std::string bytes = candidate.empty() ? archiveFile("terrain/mustafar.trn") : readFile(candidate);
+
+	if (!isNgeTerrain(bytes))
+		GTEST_SKIP() << "terrain/mustafar.trn is not PTAT 0015 yet; set " << kCandidateTerrain;
+
+	ProceduralTerrainAppearance terrain;
+	ASSERT_TRUE(loadTerrain(bytes, "terrain/mustafar.trn", terrain));
+
+	const float fixedRoadPoints[][3] = {
+		{314.f, -1321.f, 220.f}, {965.f, -2212.f, 203.f}, {431.5f, -2105.f, 110.f}, {-2421.f, 1769.f, 280.f}
+	};
+
+	for (const auto& point : fixedRoadPoints)
+		EXPECT_NEAR(terrain.getHeight(point[0], point[1]), point[2], 0.01) << point[0] << ", " << point[1];
+
+	EXPECT_NEAR(terrain.getHeight(409.5f, -1353.92f), 101.24, 0.1);
+}
+
+// The CSV's 1,344 kind A rows, through the whole terrain, within 0.01 m: on NGE's file in NGE's frame and on the
+// re-centred copy in the live frame.
+TEST_F(BasicTerrainTest, MustafarRoadHeightsThroughTheTerrain) {
+	const std::string csv = envPath(kRoadHeights);
+	const std::string files[2] = {envPath(kNgeTerrain), envPath(kCandidateTerrain)};
+
+	if (csv.empty() || (files[0].empty() && files[1].empty()))
+		GTEST_SKIP() << "set " << kRoadHeights << " and " << kNgeTerrain << " or " << kCandidateTerrain;
+
+	std::vector<RoadRow> rows = readRoadRows(csv);
+	int kindA = 0;
+	for (const RoadRow& row : rows)
+		kindA += rowKind(row) == 'A';
+	ASSERT_EQ(1344, kindA);
+
+	for (int frame = 0; frame < 2; ++frame) {
+		if (files[frame].empty())
+			continue;
+
+		std::string bytes = readFile(files[frame]);
+		ASSERT_TRUE(isNgeTerrain(bytes)) << files[frame];
+		ProceduralTerrainAppearance terrain;
+		ASSERT_TRUE(loadTerrain(bytes, "terrain/mustafar.trn", terrain)) << files[frame];
+
+		int over = 0;
+		float largest = 0;
+		for (const RoadRow& row : rows) {
+			if (rowKind(row) != 'A')
+				continue;
+			float difference = std::fabs(terrain.getHeight(row.x[frame], row.z[frame]) - row.terrainHeight);
+			largest = std::max(largest, difference);
+			if (difference > 0.01f && over++ < 5)
+				ADD_FAILURE() << files[frame] << ": road " << row.road << " " << row.kind << " off by " << difference;
+		}
+		EXPECT_EQ(0, over) << files[frame] << ": largest difference " << largest;
+	}
+}
+
+// Kinds B (the feather band, 0.02 m) and C (just outside, unchanged) on the road function alone, given the CSV's
+// base height. The CSV numbers the roads in file order; each is read from its own AROA record. Kind A (the core,
+// 0.01 m, whatever the base) runs on the function too, which also checks that numbering.
+TEST_F(BasicTerrainTest, MustafarRoadHeightsOnTheFunction) {
+	const std::string csv = envPath(kRoadHeights);
+	const std::string files[2] = {envPath(kNgeTerrain), envPath(kCandidateTerrain)};
+
+	if (csv.empty() || (files[0].empty() && files[1].empty()))
+		GTEST_SKIP() << "set " << kRoadHeights << " and " << kNgeTerrain << " or " << kCandidateTerrain;
+
+	std::vector<RoadRow> rows = readRoadRows(csv);
+
+	for (int frame = 0; frame < 2; ++frame) {
+		if (files[frame].empty())
+			continue;
+
+		std::vector<std::unique_ptr<AffectorRoad>> roads;
+		for (const std::string& record : formsOfType(readFile(files[frame]), "AROA"))
+			roads.push_back(readRecord<AffectorRoad>(record));
+		ASSERT_EQ(22u, roads.size()) << files[frame];
+
+		int counted[3] = {0, 0, 0}, failed = 0;
+		for (const RoadRow& row : rows) {
+			char kind = rowKind(row);
+			ASSERT_TRUE(kind == 'A' || kind == 'B' || kind == 'C') << row.status;
+			ASSERT_TRUE(row.road >= 1 && row.road <= 22) << row.road;
+			float height = row.base;
+			roads[row.road - 1]->process(row.x[frame], row.z[frame], 1, height, nullptr);
+			bool ok = kind == 'C' ? height == row.base : std::fabs(height - row.expected) <= (kind == 'A' ? 0.01f : 0.02f);
+			counted[kind - 'A']++;
+			if (!ok && failed++ < 5)
+				ADD_FAILURE() << files[frame] << ": road " << row.road << " " << row.kind << " gave " << height << ", expected " << row.expected;
+		}
+		EXPECT_EQ(1344, counted[0]);
+		EXPECT_EQ(442, counted[1]);
+		EXPECT_EQ(136, counted[2]);
+		EXPECT_EQ(0, failed) << files[frame];
+	}
+}
+
+// BPOL 0007 and BREC 0004 keep NGE's water type: 88 lava polygons and 12 lava rectangles in the candidate. At a
+// point inside each lava polygon the lava lake surface is the same on the candidate as on the installed terrain.
+TEST_F(BasicTerrainTest, MustafarLavaBoundariesKeepTheWaterType) {
+	const std::string candidatePath = envPath(kCandidateTerrain);
+
+	if (candidatePath.empty())
+		GTEST_SKIP() << "set " << kCandidateTerrain;
+
+	std::string bytes = readFile(candidatePath);
+	ASSERT_TRUE(isNgeTerrain(bytes)) << candidatePath;
+
+	std::vector<std::unique_ptr<BoundaryPolygon>> lavaPolygons;
+	int polygons = 0, rectangles = 0, lavaRectangles = 0;
+	for (const std::string& record : formsOfType(bytes, "BPOL")) {
+		polygons++;
+		std::unique_ptr<BoundaryPolygon> polygon = readRecord<BoundaryPolygon>(record);
+		if (polygon->getWaterType() == 1)
+			lavaPolygons.push_back(std::move(polygon));
+	}
+	for (const std::string& record : formsOfType(bytes, "BREC")) {
+		rectangles++;
+		lavaRectangles += readRecord<BoundaryRectangle>(record)->getWaterType() == 1;
+	}
+	EXPECT_EQ(172, polygons);
+	EXPECT_EQ(88u, lavaPolygons.size());
+	EXPECT_EQ(103, rectangles);
+	EXPECT_EQ(12, lavaRectangles);
+
+	ProceduralTerrainAppearance candidate, live;
+	ASSERT_TRUE(loadTerrain(bytes, "terrain/mustafar.trn", candidate));
+	ASSERT_TRUE(loadTerrain(archiveFile("terrain/mustafar.trn"), "terrain/mustafar.trn", live));
+
+	for (const auto& polygon : lavaPolygons) {
+		float x = 0, y = 0, onCandidate = NAN, onLive = NAN;
+		ASSERT_TRUE(pointInside(*polygon, x, y));
+		bool foundCandidate = candidate.getWaterSurface(x, y, 1, onCandidate);
+		bool foundLive = live.getWaterSurface(x, y, 1, onLive);
+		EXPECT_EQ(foundLive, foundCandidate) << x << ", " << y;
+		if (foundLive && foundCandidate) {
+			EXPECT_EQ(onLive, onCandidate) << x << ", " << y;
+		}
+	}
 }

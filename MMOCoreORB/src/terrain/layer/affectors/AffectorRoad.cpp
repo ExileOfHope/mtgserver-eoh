@@ -6,6 +6,7 @@
  */
 
 #include "AffectorRoad.h"
+#include "../../ProceduralTerrainAppearance.h"
 #include "../../TerrainGenerator.h"
 
 #include "../ProceduralRule.h"
@@ -18,6 +19,11 @@ void AffectorRoad::process(float x, float y, float transformValue, float& baseVa
 	StringBuffer msg;
 	msg << "process function called for location X: " << x << " Y: " << y << " transformValue: " << transformValue << " baseValue: " << baseValue << endl;
 #endif
+
+	if (hasFixedHeights) {
+		processFixedHeights(x, y, transformValue, baseValue);
+		return;
+	}
 
 	// not a height type
 	if (type != 'HDTA' || transformValue == 0)
@@ -93,6 +99,9 @@ void AffectorRoad::parseFromIffStream(engine::util::IffStream* iffStream) {
 		case '0005':
 			parseFromIffStream(iffStream, Version<'0005'>());
 			break;
+		case '0006':
+			parseFromIffStream(iffStream, Version<'0006'>());
+			break;
 		default:
 			Logger::console.error() << "unknown AffectorRoad version 0x" << hex << version << endl;
 			break;
@@ -102,6 +111,14 @@ void AffectorRoad::parseFromIffStream(engine::util::IffStream* iffStream) {
 }
 
 void AffectorRoad::parseFromIffStream(engine::util::IffStream* iffStream, Version<'0005'>) {
+	parseRoadData(iffStream, false);
+}
+
+void AffectorRoad::parseFromIffStream(engine::util::IffStream* iffStream, Version<'0006'>) {
+	parseRoadData(iffStream, true);
+}
+
+void AffectorRoad::parseRoadData(engine::util::IffStream* iffStream, bool hasHeightList) {
 	informationHeader.readObject(iffStream);
 
 	iffStream->openForm('DATA');
@@ -155,12 +172,24 @@ void AffectorRoad::parseFromIffStream(engine::util::IffStream* iffStream, Versio
 		}
 	}
 
-	width = iffStream->getFloat() * 0.7f;
+	if (hasHeightList) {
+		int heightCount = iffStream->getInt();
+
+		for (int i = 0; i < heightCount; ++i)
+			fixedHeights.add(iffStream->getFloat());
+	}
+
+	float rawWidth = iffStream->getFloat();
+	fixedHalfWidth = rawWidth * 0.5f;
+	width = rawWidth * 0.7f;
 	familyID = iffStream->getInt();
 	featheringType = iffStream->getInt();
 	featheringAmount = Math::clamp(0.f, iffStream->getFloat(), 1.f);
 	featheringShader = iffStream->getInt();
 	featheringShaderDistance = Math::clamp(0.f, iffStream->getFloat(), 1.f);
+
+	if (hasHeightList)
+		hasFixedHeights = iffStream->getInt() != 0 && fixedHeights.size() == coordinateCount && coordinateCount > 1;
 
 #ifdef DEBUG_AFFECTOR_ROAD
 	sendDebugMessage(msg.toString());
@@ -170,8 +199,76 @@ void AffectorRoad::parseFromIffStream(engine::util::IffStream* iffStream, Versio
 
 	iffStream->closeForm('DATA');
 
+	if (hasFixedHeights) {
+		pointsX.add(startPoint.x);
+		pointsY.add(startPoint.y);
+
+		for (int i = 0; i < midPositions.size(); ++i) {
+			pointsX.add(midPositions.get(i)->x);
+			pointsY.add(midPositions.get(i)->y);
+		}
+
+		pointsX.add(endPoint.x);
+		pointsY.add(endPoint.y);
+
+		minX = maxX = pointsX.get(0);
+		minY = maxY = pointsY.get(0);
+
+		for (int i = 1; i < pointsX.size(); ++i) {
+			minX = Math::min(minX, pointsX.get(i));
+			maxX = Math::max(maxX, pointsX.get(i));
+			minY = Math::min(minY, pointsY.get(i));
+			maxY = Math::max(maxY, pointsY.get(i));
+		}
+
+		return;
+	}
+
 	// Generate rectangles for roadways
 	generateRectangles();
+}
+
+// NGE's rule for a road with fixed heights: the layer amount must be above 0 and is otherwise not a factor.
+void AffectorRoad::processFixedHeights(float x, float y, float transformValue, float& baseValue) const {
+	if (transformValue <= 0 || fixedHalfWidth <= 0)
+		return;
+
+	if (x < minX - fixedHalfWidth || x > maxX + fixedHalfWidth || y < minY - fixedHalfWidth || y > maxY + fixedHalfWidth)
+		return;
+
+	float nearestDistSq = FLT_MAX;
+	float roadHeight = 0;
+
+	for (int i = 0; i < pointsX.size() - 1; ++i) {
+		float x0 = pointsX.get(i), y0 = pointsY.get(i);
+		float dx = pointsX.get(i + 1) - x0, dy = pointsY.get(i + 1) - y0;
+		float lengthSq = dx * dx + dy * dy;
+
+		float t = lengthSq > 0 ? Math::clamp(0.f, ((x - x0) * dx + (y - y0) * dy) / lengthSq, 1.f) : 0.f;
+
+		float px = x0 + t * dx - x;
+		float py = y0 + t * dy - y;
+		float distSq = px * px + py * py;
+
+		if (distSq < nearestDistSq) {
+			nearestDistSq = distSq;
+			roadHeight = fixedHeights.get(i) + t * (fixedHeights.get(i + 1) - fixedHeights.get(i));
+		}
+	}
+
+	float distance = Math::sqrt(nearestDistSq);
+
+	if (distance > fixedHalfWidth)
+		return;
+
+	// Full road height inside the unfeathered core, then blend out towards the edge.
+	float innerHalfWidth = fixedHalfWidth * (1.f - featheringAmount);
+	float weight = 1.f;
+
+	if (distance > innerHalfWidth)
+		weight = ProceduralTerrainAppearance::calculateFeathering((fixedHalfWidth - distance) / (fixedHalfWidth - innerHalfWidth), featheringType);
+
+	baseValue += (roadHeight - baseValue) * weight;
 }
 
 void AffectorRoad::generateRectangles() {

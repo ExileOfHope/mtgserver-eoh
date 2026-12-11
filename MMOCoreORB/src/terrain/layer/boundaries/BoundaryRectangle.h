@@ -23,6 +23,7 @@ class BoundaryRectangle : public Boundary {
 	int localWaterTableEnabled;
 	float localWaterTableHeight;
 	float shaderSize;
+	int waterType;
 	String shaderName;
 
 	float newX0, newX1, newY0, newY1;
@@ -37,12 +38,12 @@ class BoundaryRectangle : public Boundary {
 
 public:
 	BoundaryRectangle() : Boundary('BREC'), x0(0), y0(0), x1(0), y1(0), var7(0), localWaterTableEnabled(0), localWaterTableHeight(0),
-		shaderSize(0), newX0(0), newX1(0), newY0(0), newY1(0) {
+		shaderSize(0), waterType(0), newX0(0), newX1(0), newY0(0), newY1(0) {
 		//ruleType = BOUNDARYRECTANGLE;
 	}
 
 	BoundaryRectangle(float x0, float y0, float x1, float y1) : Boundary('BREC'), var7(0), localWaterTableEnabled(0), localWaterTableHeight(0),
-			shaderSize(0), newX0(0), newX1(0), newY0(0), newY1(0)  {
+			shaderSize(0), waterType(0), newX0(0), newX1(0), newY0(0), newY1(0)  {
 		this->x0 = x0;
 		this->x1 = x1;
 		this->y0 = y0;
@@ -83,6 +84,9 @@ public:
 		iffStream->openForm(version);
 
 		switch (version) {
+		case '0004':
+			parseFromIffStream(iffStream, Version<'0004'>());
+			break;
 		case '0003':
 			parseFromIffStream(iffStream, Version<'0003'>());
 			break;
@@ -119,7 +123,16 @@ public:
 		initialize();
 	}
 
+	void parseFromIffStream(engine::util::IffStream* iffStream, Version<'0004'>) {
+		parseVersion3Data(iffStream, true);
+	}
+
 	void parseFromIffStream(engine::util::IffStream* iffStream, Version<'0003'>) {
+		parseVersion3Data(iffStream, false);
+	}
+
+	// 0004 appends the local water type (0 water, 1 lava) after the shader name.
+	void parseVersion3Data(engine::util::IffStream* iffStream, bool hasWaterType) {
 		informationHeader.readObject(iffStream);
 
 		iffStream->openChunk('DATA');
@@ -143,6 +156,8 @@ public:
 		shaderSize = iffStream->getFloat();
 		iffStream->getString(shaderName);
 
+		waterType = hasWaterType ? iffStream->getInt() : 0;
+
 		iffStream->closeChunk('DATA');
 
 		initialize();
@@ -150,6 +165,10 @@ public:
 
 	float getLocalWaterTableHeight() const final {
 		return localWaterTableHeight;
+	}
+
+	int getWaterType() const final {
+		return waterType;
 	}
 
 	float checkInfluence(float x, float y) const final {

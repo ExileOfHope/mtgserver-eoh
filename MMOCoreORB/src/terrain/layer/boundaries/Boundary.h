@@ -51,7 +51,7 @@ public:
 		return -16000;
 	}
 
-	// NGE's water type for a water boundary: 0 water, 1 lava. Only BPOL 0006 carries it.
+	// NGE's water type for a water boundary: 0 water, 1 lava. BPOL 0006 and 0007 and BREC 0004 carry it.
 	virtual int getWaterType() const {
 		return 0;
 	}

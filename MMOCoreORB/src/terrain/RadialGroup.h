@@ -30,6 +30,14 @@ public:
 		case '0003':
 			parseFromIffStream(iffStream, Version<'0003'>());
 			break;
+		case '0004':
+			// NGE's layout: radial flora is not used server-side and 0004 families are not decoded, so only an
+			// empty group (Mustafar's) is accepted.
+			if (int families = iffStream->getRemainingSubChunksNumber()) {
+				System::out << "RGRP version 0004 with radial families is not supported; they are skipped" << endl;
+				iffStream->skipChunks(families);
+			}
+			break;
 		default:
 			System::out << "unknown RGRP version " << version << endl;
 			break;

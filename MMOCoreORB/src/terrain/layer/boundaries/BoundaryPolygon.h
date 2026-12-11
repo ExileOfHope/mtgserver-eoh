@@ -286,6 +286,9 @@ public:
 		case '0006':
 			parseFromIffStream(iffStream, Version<'0006'>());
 			break;
+		case '0007':
+			parseFromIffStream(iffStream, Version<'0007'>());
+			break;
 		default:
 			System::out << "unknown BoundaryPolygon version 0x" << hex << version << endl;
 			break;
@@ -298,8 +301,13 @@ public:
 		parseData(iffStream, false);
 	}
 
-	// 0006 is 0005 with NGE's water type (0 water, 1 lava) after the shader size (LAVA_DAMAGE_DESIGN.md 6.1).
+	// 0006 is 0005 with NGE's water type (0 water, 1 lava) after the shader size.
 	void parseFromIffStream(engine::util::IffStream* iffStream, Version<'0006'>) {
+		parseData(iffStream, true);
+	}
+
+	// 0007, NGE's own version, has the 0006 layout.
+	void parseFromIffStream(engine::util::IffStream* iffStream, Version<'0007'>) {
 		parseData(iffStream, true);
 	}
 

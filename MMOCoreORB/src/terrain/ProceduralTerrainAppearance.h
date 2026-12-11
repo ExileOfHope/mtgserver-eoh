@@ -70,7 +70,6 @@ class ProceduralTerrainAppearance : public TemplateVariable<'PTAT'>, public Logg
 	Vector<TerrainGenerator*> customTerrain;
 
 protected:
-	static float calculateFeathering(float value, int featheringType);
 	float processTerrain(const Layer* layer, float x, float y, float& baseValue, float affectorTransformValue, int affectorType) const;
 	Layer* getLayerRecursive(float x, float y, Layer* rootParent) const;
 	Layer* getLayer(float x, float y) const;
@@ -79,6 +78,8 @@ protected:
 	void setHeight(Layer* layer, float height);
 
 public:
+	static float calculateFeathering(float value, int featheringType);
+
 	ProceduralTerrainAppearance();
 	~ProceduralTerrainAppearance();
 
