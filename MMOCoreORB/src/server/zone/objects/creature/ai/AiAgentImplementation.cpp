@@ -87,9 +87,30 @@
 #include "server/zone/objects/transaction/TransactionLog.h"
 #include "server/chat/ChatManager.h"
 #include "server/zone/objects/intangible/tasks/PetControlDeviceStoreTask.h"
+#include "server/zone/objects/creature/ai/LavaLakeFloat.h"
+#include "terrain/manager/TerrainManager.h"
 
 // #define DEBUG
 // #define DEBUG_AI_WEAPONS
+
+namespace {
+// An outdoor height at (x, y), raised to float on a Mustafar lava lake (LavaLakeFloat.h)
+float floatOnLavaLake(Zone* zone, float x, float y, float floorHeight, float swimHeight) {
+	if (zone == nullptr)
+		return floorHeight;
+
+	PlanetManager* planetManager = zone->getPlanetManager();
+	TerrainManager* terrainManager = planetManager != nullptr ? planetManager->getTerrainManager() : nullptr;
+
+	if (terrainManager == nullptr || !terrainManager->hasLava())
+		return floorHeight;
+
+	float lakeHeight = 0.f;
+	bool lavaLake = terrainManager->getLavaLakeHeight(x, y, lakeHeight);
+
+	return lavaLakeFloatHeight(lavaLake, lakeHeight, floorHeight, swimHeight);
+}
+} // namespace
 // #define DEBUG_AI_HEAL
 
 // #define DEBUG_PATHING
@@ -2850,6 +2871,9 @@ bool AiAgentImplementation::findNextPosition(float maxDistance, bool walk) {
 		newPosition.setZ(nextMovementPosition.getZ());
 	}
 
+	if (currentParent == nullptr && nextMovementCell == nullptr)
+		newPosition.setZ(floatOnLavaLake(getZoneUnsafe(), newPosition.getX(), newPosition.getY(), newPosition.getZ(), swimHeight));
+
 	nextMovementPosition.setX(newPosition.getX());
 	nextMovementPosition.setY(newPosition.getY());
 	nextMovementPosition.setZ(newPosition.getZ());
@@ -3195,6 +3219,7 @@ bool AiAgentImplementation::generatePatrol(int num, float dist) {
 
 		for (int i = 0; i < num; i++) {
 			if (PathFinderManager::instance()->getSpawnPointInArea(sphere, zone, result, true)) {
+				result.setZ(floatOnLavaLake(zone, result.getX(), result.getY(), result.getZ(), swimHeight));
 				PatrolPoint point(result);
 
 				if (point.getPositionX() == currentPosition.getX() && point.getPositionY() == currentPosition.getY())
@@ -3238,6 +3263,7 @@ bool AiAgentImplementation::generatePatrol(int num, float dist) {
 				CollisionManager::getWorldFloorCollisions(newPoint.getPositionX(), newPoint.getPositionY(), zone, &intersections, closeObjects);
 
 				newPoint.setPositionZ(planetManager->findClosestWorldFloor(newPoint.getPositionX(), newPoint.getPositionY(), newPoint.getPositionZ(), this->getSwimHeight(), &intersections, (CloseObjectsVector*) this->getCloseObjects()));
+				newPoint.setPositionZ(floatOnLavaLake(zone, newPoint.getPositionX(), newPoint.getPositionY(), newPoint.getPositionZ(), swimHeight));
 			}
 
 			addPatrolPoint(newPoint);

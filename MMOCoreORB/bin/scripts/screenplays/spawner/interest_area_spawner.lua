@@ -31,7 +31,8 @@ InterestAreaSpawner = ScreenPlay:new {
 		inactiveMin = Minimum amount of time in minutes for spawner to be inactive
 		inactiveMax = Maximum amount of time in minutes for spawner to be inactive
 		{{"spawnsTable1", numToSpawn}, "spawnsTable2"} = Table of possible spawns from spawnGroups and amount to spawn
-		radius = Optional named field: scatter radius in meters (default about 10). 0 spawns at the exact x, z, y (e.g. on structures)
+		radius = Optional named field: scatter radius in meters, spread over a circle (default about 10). 0 spawns at the exact x, z, y (e.g. on structures)
+		surface = Optional named field: true keeps spawns at the spawner's height z (or the floor, if higher), for a flat surface such as a lava lake
 		stationary = Optional named field: true keeps spawned mobiles in place, facing direction, instead of wandering
 		loiter = Optional named field: true limits idle wandering to short patrols within about 8m of the spawn point
 		respawnMin, respawnMax = Optional named fields: this spawner's respawn delay range in seconds, instead of respawnTimer
@@ -279,11 +280,22 @@ function InterestAreaSpawner:getSpawnLocation(spawnerNumber, x, y)
 		randomX = x + (getRandomNumber(5, 15) - getRandomNumber(5, 15))
 		randomY = y + (getRandomNumber(5, 15) - getRandomNumber(5, 15))
 	else
-		randomX = x + (getRandomNumber(0, radius * 2) - radius)
-		randomY = y + (getRandomNumber(0, radius * 2) - radius)
+		-- NGE spawning.getRandomLocationInCircle: an even spread over the circle, not its bounding square
+		-- Fine steps keep large circles (NGE has radii up to 200 m) evenly covered
+		local angle = math.rad(getRandomNumber(0, 3599) / 10)
+		local distance = radius * math.sqrt(getRandomNumber(0, 10000) / 10000)
+		randomX = x + distance * math.sin(angle)
+		randomY = y + distance * math.cos(angle)
 	end
 
-	return randomX, getWorldFloor(randomX, randomY, self.zoneName), randomY
+	local z = getWorldFloor(randomX, randomY, self.zoneName)
+
+	if (spawn ~= nil and spawn.surface) then
+		-- A flat surface such as a Mustafar lava lake: keep the spawner's height, as the floor below is the lake bed
+		z = math.max(spawn[2], z)
+	end
+
+	return randomX, z, randomY
 end
 
 function InterestAreaSpawner:deactivateSpawner(pSpawner)
