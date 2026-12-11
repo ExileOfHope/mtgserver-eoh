@@ -13,6 +13,7 @@
 #include "gmock/gmock.h"
 #endif
 #include "TerrainCache.h"
+#include "terrain/ribbon/ribbon_surface.h"
 
 class ProceduralTerrainAppearance;
 
@@ -22,6 +23,12 @@ class TerrainManager : public Logger, public Object {
 	TerrainCache* heightCache;
 
 	float min, max;
+
+	// Mustafar lava (LAVA_DAMAGE_DESIGN.md 6.2): the ribbon and pool surface, and whether any lake is lava.
+	RibbonSurface ribbonSurface;
+	bool lavaLakes = false;
+
+	void loadRibbons(const String& terrainFile);
 
 protected:
 	void clearCache(TerrainGenerator* generator);
@@ -34,6 +41,26 @@ public:
 
 	inline bool getWaterHeight(float x, float y, float& waterHeight) const {
 		return terrainData->getWater(x, y, waterHeight);
+	}
+
+	// The water height and NGE's water type (0 water, 1 lava). Ribbons are not water.
+	inline bool getWaterHeightAndType(float x, float y, float& waterHeight, int& waterType) const {
+		return terrainData->getWater(x, y, waterHeight, waterType);
+	}
+
+	// The highest lava lake surface at (x, y) (NGE water type 1). Mustafar's lava sea contains most other lakes.
+	inline bool getLavaLakeHeight(float x, float y, float& height) const {
+		return terrainData->getWaterSurface(x, y, 1, height);
+	}
+
+	// The lava surface of a ribbon or pool at (x, y); false off the ribbons or with no ribbon data.
+	inline bool getRibbonSurface(float x, float y, float& height) const {
+		return ribbonSurface.surfaceAt(x, y, height);
+	}
+
+	// Ribbons loaded, or a lava lake: the zone needs lava checks.
+	inline bool hasLava() const {
+		return lavaLakes || !ribbonSurface.empty();
 	}
 
 	/**

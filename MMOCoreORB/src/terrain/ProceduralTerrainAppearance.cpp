@@ -185,14 +185,34 @@ void ProceduralTerrainAppearance::parseFromIffStream(engine::util::IffStream* if
 	// TODO: some other stuff down here for version 0015 (everything else is the same)
 }
 
-bool ProceduralTerrainAppearance::getWater(float x, float y, float& waterHeight) const {
+bool ProceduralTerrainAppearance::hasWaterType(int waterType) const {
 	ReadLocker locker(&guard);
+
+	for (int i = 0; i < waterBoundaries.size(); ++i) {
+		if (waterBoundaries.get(i)->getWaterType() == waterType)
+			return true;
+	}
+
+	return false;
+}
+
+bool ProceduralTerrainAppearance::getWater(float x, float y, float& waterHeight) const {
+	int waterType = 0;
+
+	return getWater(x, y, waterHeight, waterType);
+}
+
+bool ProceduralTerrainAppearance::getWater(float x, float y, float& waterHeight, int& waterType) const {
+	ReadLocker locker(&guard);
+
+	waterType = 0;
 
 	for (int i = 0; i < waterBoundaries.size(); ++i) {
 		const Boundary* boundary = waterBoundaries.get(i);
 
 		if (boundary->containsPoint(x, y)) {
 			waterHeight = boundary->getLocalWaterTableHeight();
+			waterType = boundary->getWaterType();
 			return true;
 		}
 	}
@@ -203,6 +223,28 @@ bool ProceduralTerrainAppearance::getWater(float x, float y, float& waterHeight)
 	}
 
 	return false;
+}
+
+bool ProceduralTerrainAppearance::getWaterSurface(float x, float y, int waterType, float& height) const {
+	ReadLocker locker(&guard);
+
+	bool found = false;
+
+	for (int i = 0; i < waterBoundaries.size(); ++i) {
+		const Boundary* boundary = waterBoundaries.get(i);
+
+		if (boundary->getWaterType() != waterType || !boundary->containsPoint(x, y))
+			continue;
+
+		float surface = boundary->getLocalWaterTableHeight();
+
+		if (!found || surface > height)
+			height = surface;
+
+		found = true;
+	}
+
+	return found;
 }
 
 Layer* ProceduralTerrainAppearance::getLayerRecursive(float x, float y, Layer* rootParent) const {

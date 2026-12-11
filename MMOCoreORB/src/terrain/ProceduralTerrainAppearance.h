@@ -93,6 +93,9 @@ public:
 
 	void getWaterBoundariesInAABB(const AABB& bounds, Vector<const Boundary*>* boundariesOut) const;
 
+	// Whether any water boundary has this NGE water type (0 water, 1 lava).
+	bool hasWaterType(int waterType) const;
+
 	/**
 	 * Returns the size of the terrain.
 	 * @return float The size of the terrain.
@@ -102,6 +105,8 @@ public:
 	}
 
 	bool getWater(float x, float y, float& waterHeight) const override;
+	bool getWater(float x, float y, float& waterHeight, int& waterType) const override;
+	bool getWaterSurface(float x, float y, int waterType, float& height) const override;
 	float getHeight(float x, float y) const override;
 	int getEnvironmentID(float x, float y) const;
 

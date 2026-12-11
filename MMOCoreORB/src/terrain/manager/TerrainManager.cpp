@@ -10,6 +10,8 @@
 #include "terrain/ProceduralTerrainAppearance.h"
 #include "terrain/TerrainGenerator.h"
 #include "terrain/SpaceTerrainAppearance.h"
+#include "terrain/ribbon/RibbonLoad.h"
+#include "templates/manager/DataArchiveStore.h"
 
 #define USE_CACHED_HEIGHT
 
@@ -39,6 +41,8 @@ bool TerrainManager::initialize(const String& terrainFile) {
 
 	delete iffStream;
 
+	loadRibbons(terrainFile);
+
 	if (heightCache != nullptr) {
 		delete heightCache;
 	}
@@ -49,6 +53,31 @@ bool TerrainManager::initialize(const String& terrainFile) {
 	max = getMax();
 
 	return val;
+}
+
+void TerrainManager::loadRibbons(const String& terrainFile) {
+	auto procedural = dynamic_cast<ProceduralTerrainAppearance*>(terrainData.get());
+	lavaLakes = procedural != nullptr && procedural->hasWaterType(1);
+
+	String path = ribbonTreePath(terrainFile.toCharArray()).c_str();
+
+	if (path.isEmpty())
+		return;
+
+	int size = 0;
+	byte* data = DataArchiveStore::instance()->getData(path, size);
+
+	if (data == nullptr || size <= 0) {
+		delete [] data;
+		return;
+	}
+
+	if (loadRibbonSurface(data, size, terrainFile, ribbonSurface))
+		info(true) << "Loaded lava ribbon surface " << path;
+	else
+		error() << "Could not use the lava ribbon data " << path;
+
+	delete [] data;
 }
 
 /**
@@ -159,7 +188,11 @@ float TerrainManager::getUnCachedHeight(float x, float y) const {
 		return 0.f;
 	}
 
-	return terrainData->getHeight(x, y);
+	float height = terrainData->getHeight(x, y);
+	float surface = 0;
+	bool onRibbon = ribbonSurface.surfaceAt(x, y, surface);
+
+	return ribbonFloor(height, onRibbon, surface);
 }
 
 float TerrainManager::getCachedHeight(float x, float y) {

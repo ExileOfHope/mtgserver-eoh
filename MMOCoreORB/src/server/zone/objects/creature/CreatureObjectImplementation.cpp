@@ -97,6 +97,7 @@
 #include "server/zone/objects/tangible/Instrument.h"
 #include "server/zone/managers/director/ScreenPlayObserver.h"
 #include "server/zone/objects/player/events/SpawnHelperDroidTask.h"
+#include "server/zone/objects/creature/lava/LavaManager.h"
 
 float CreatureObjectImplementation::DEFAULTRUNSPEED = 5.376f;
 
@@ -3123,10 +3124,12 @@ void CreatureObjectImplementation::notifySelfPositionUpdate() {
 
 			if (terrainManager != nullptr) {
 				float waterHeight;
+				int waterType = 0;
 
 				CreatureObject* creature = asCreatureObject();
 
-				if (parent == nullptr && terrainManager->getWaterHeight(getPositionX(), getPositionY(), waterHeight)) {
+				// Water puts fire out; lava (NGE water type 1) never does.
+				if (parent == nullptr && terrainManager->getWaterHeightAndType(getPositionX(), getPositionY(), waterHeight, waterType) && waterType != 1) {
 					if ((getPositionZ() + getSwimHeight() - waterHeight < 0.2)) {
 						Reference<CreatureObject*> strongRef = asCreatureObject();
 
@@ -3141,6 +3144,9 @@ void CreatureObjectImplementation::notifySelfPositionUpdate() {
 			}
 		}
 	}
+
+	// Mustafar lava: start or stop this creature's burning (LAVA_DAMAGE_DESIGN.md 6.2).
+	LavaManager::instance()->update(asCreatureObject());
 
 	if (cooldownTimerMap->isPast("groupMFDUpdate")) {
 		cooldownTimerMap->updateToCurrentAndAddMili("groupMFDUpdate", 2000);

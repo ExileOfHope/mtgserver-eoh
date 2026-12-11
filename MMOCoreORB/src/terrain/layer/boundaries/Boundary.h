@@ -51,6 +51,11 @@ public:
 		return -16000;
 	}
 
+	// NGE's water type for a water boundary: 0 water, 1 lava. Only BPOL 0006 carries it.
+	virtual int getWaterType() const {
+		return 0;
+	}
+
 	virtual float process(float x, float y) const = 0;
 
 	inline int getFeatheringType() const {

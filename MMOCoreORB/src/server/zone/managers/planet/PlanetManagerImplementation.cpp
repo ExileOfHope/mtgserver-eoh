@@ -40,6 +40,7 @@
 #include "PlanetTravelPoint.h"
 #include "server/zone/managers/structure/StructureManager.h"
 #include "server/zone/managers/collision/NavMeshManager.h"
+#include "server/zone/objects/creature/lava/LavaDamage.h"
 
 //#define DEBUG_REGIONS
 //#define DEBUG_TRAVEL
@@ -1345,6 +1346,18 @@ bool PlanetManagerImplementation::isSpawningPermittedAt(float x, float y, float 
 
 	if (isInWater(x, y)) {
 		return false;
+	}
+
+	// Mustafar lava: no spawns on the ribbons or in any lava lake. isInWater sees only the first water boundary, and
+	// the lava sea (0 m) contains 40 higher lakes (LAVA_DAMAGE_DESIGN.md 9).
+	if (terrainManager->hasLava()) {
+		float ribbonHeight = 0;
+		float lakeHeight = 0;
+		bool onRibbon = terrainManager->getRibbonSurface(x, y, ribbonHeight);
+		bool lavaLake = terrainManager->getLavaLakeHeight(x, y, lakeHeight);
+
+		if (lavaBlocksSpawn(onRibbon, lavaLake, lakeHeight, zone->getHeight(x, y)))
+			return false;
 	}
 
 	if (terrainManager->getHighestHeightDifference(x - 10, y - 10, x + 10, y + 10) > 15.0)

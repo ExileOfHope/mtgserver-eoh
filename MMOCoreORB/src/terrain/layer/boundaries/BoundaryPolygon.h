@@ -25,6 +25,7 @@ class BoundaryPolygon : public Boundary {
 	int localWaterTableEnabled;
 	float localWaterTableHeight;
 	float shaderSize;
+	int waterType;
 	String shaderName;
 
 	float minX, minY, maxX, maxY;
@@ -34,7 +35,7 @@ public:
 		return vertices;
 	}
 
-	BoundaryPolygon() : Boundary('BPOL'), localWaterTableEnabled(0), localWaterTableHeight(0), shaderSize(0) {
+	BoundaryPolygon() : Boundary('BPOL'), localWaterTableEnabled(0), localWaterTableHeight(0), shaderSize(0), waterType(0) {
 		//ruleType = BOUNDARYPOLYGON;
 
 		minX = 800000000;
@@ -282,6 +283,9 @@ public:
 		case '0005':
 			parseFromIffStream(iffStream, Version<'0005'>());
 			break;
+		case '0006':
+			parseFromIffStream(iffStream, Version<'0006'>());
+			break;
 		default:
 			System::out << "unknown BoundaryPolygon version 0x" << hex << version << endl;
 			break;
@@ -291,6 +295,15 @@ public:
 	}
 
 	void parseFromIffStream(engine::util::IffStream* iffStream, Version<'0005'>) {
+		parseData(iffStream, false);
+	}
+
+	// 0006 is 0005 with NGE's water type (0 water, 1 lava) after the shader size (LAVA_DAMAGE_DESIGN.md 6.1).
+	void parseFromIffStream(engine::util::IffStream* iffStream, Version<'0006'>) {
+		parseData(iffStream, true);
+	}
+
+	void parseData(engine::util::IffStream* iffStream, bool hasWaterType) {
 		informationHeader.readObject(iffStream);
 
 		iffStream->openChunk('DATA');
@@ -310,6 +323,7 @@ public:
 		localWaterTableEnabled = iffStream->getInt(); // local water table enabled?
 		localWaterTableHeight = iffStream->getFloat(); // water height
 		shaderSize = iffStream->getFloat();
+		waterType = hasWaterType ? iffStream->getInt() : 0;
 		iffStream->getString(shaderName);
 
 		iffStream->closeChunk('DATA');
@@ -319,6 +333,10 @@ public:
 
 	float getLocalWaterTableHeight() const final {
 		return localWaterTableHeight;
+	}
+
+	int getWaterType() const final {
+		return waterType;
 	}
 
 	float getMinX() const final {

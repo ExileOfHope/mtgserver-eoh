@@ -46,6 +46,7 @@
 #include "SpaceZoneLoadManagersTask.h"
 #include "ZoneLoadManagersTask.h"
 #include "ShutdownTask.h"
+#include "server/zone/objects/creature/lava/LavaRules.h"
 
 ZoneServerImplementation::ZoneServerImplementation(ConfigManager* config) :
 		ManagedServiceImplementation(), Logger("ZoneServer") {
@@ -322,6 +323,9 @@ void ZoneServerImplementation::startManagers() {
 
 	//Loads the FactionManager LUA Config.
 	FactionManager::instance()->loadData();
+
+	// Mustafar lava damage and immunity: NGE's water tables (LAVA_DAMAGE_DESIGN.md 6.2).
+	LavaRules::instance()->loadFromArchive();
 
 	//Start global screen plays
 	DirectorManager::instance()->loadPersistentEvents();

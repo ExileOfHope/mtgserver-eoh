@@ -340,7 +340,7 @@ lok = {
 }
 
 mustafar = {
-	weatherEnabled = 0,
+	weatherEnabled = 1,
 	gcwEnabled = 0,
 
 	planetTravelPoints = {
