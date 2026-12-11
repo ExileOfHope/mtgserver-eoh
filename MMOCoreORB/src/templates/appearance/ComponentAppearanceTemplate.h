@@ -82,6 +82,14 @@ public:
 				meshFile = "appearance/" + meshFile;
 			}
 
+			// Particle effects (e.g. the glow on lit lamps) are client-only and have no collision geometry;
+			// TemplateManager builds nothing for them, so skip them without reporting them as missing.
+			if (meshFile.toLowerCase().endsWith(".prt")) {
+				iffStream->closeChunk('PART');
+
+				continue;
+			}
+
 			AppearanceTemplate* templ = TemplateManager::instance()->getAppearanceTemplate(meshFile);
 
 			if (templ == nullptr) {
