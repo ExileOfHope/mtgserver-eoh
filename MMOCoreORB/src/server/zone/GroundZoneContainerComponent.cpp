@@ -9,6 +9,7 @@
 
 #include "server/zone/GroundZone.h"
 #include "server/zone/objects/building/BuildingObject.h"
+#include "conf/ConfigManager.h"
 #include "server/zone/managers/planet/PlanetManager.h"
 #include "templates/building/SharedBuildingObjectTemplate.h"
 #include "server/zone/objects/intangible/TheaterObject.h"
@@ -217,7 +218,7 @@ bool GroundZoneContainerComponent::transferObject(SceneObject* sceneObject, Scen
 	zone->insert(object);
 
 	// Update the in range objects
-	zone->inRange(object, zone->getZoneObjectRange());
+	zone->inRange(object, ConfigManager::instance()->getGroundVisibilityRange());
 
 	TangibleObject* tanoObject = object->asTangibleObject();
 

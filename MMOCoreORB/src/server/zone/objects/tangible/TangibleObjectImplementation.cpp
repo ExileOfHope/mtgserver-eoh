@@ -18,6 +18,8 @@
 #include "server/zone/packets/tangible/UpdatePVPStatusMessage.h"
 #include "server/zone/objects/area/ActiveArea.h"
 #include "server/zone/objects/creature/CreatureObject.h"
+#include "server/zone/objects/building/BuildingObject.h"
+#include "conf/ConfigManager.h"
 #include "server/zone/objects/creature/ai/AiAgent.h"
 #include "server/zone/objects/factorycrate/FactoryCrate.h"
 #include "server/zone/objects/tangible/threat/ThreatMap.h"
@@ -544,6 +546,9 @@ void TangibleObjectImplementation::removeOutOfRangeObjects() {
 	uint64 thisObjectID = getObjectID();
 	uint64 rangeCheckObjectId = rangeCheckObject->getObjectID();
 
+	// Players keep player-placed buildings out to the player building range (see QuadTree::safeInRange)
+	float playerBuildingRange = isPlayerCreature() ? ConfigManager::instance()->getPlayerBuildingRange() : 0.f;
+
 	for (int i = closeObjects.size() - 1; i >= 0; i--) {
 		ManagedReference<SceneObject*> covObject = static_cast<SceneObject*>(closeObjects.getUnsafe(i));
 
@@ -580,6 +585,13 @@ void TangibleObjectImplementation::removeOutOfRangeObjects() {
 		float deltaY = ourY - objectWorldPos.getY();
 
 		float outOfRangeDistance = Math::max(covObject->getOutOfRangeDistance(thisObjectID), rangeCheckObject->getOutOfRangeDistance(covObject->getObjectID()));
+
+		if (playerBuildingRange > 0 && covObject->isBuildingObject()) {
+			auto building = covObject->asBuildingObject();
+
+			if (building != nullptr && !building->isStaticBuilding())
+				outOfRangeDistance = Math::max(outOfRangeDistance, playerBuildingRange);
+		}
 		float outOfRangeSqr = Math::sqr(outOfRangeDistance);
 		float deltaDistance = 0.f;
 

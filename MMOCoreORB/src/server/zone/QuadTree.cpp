@@ -31,10 +31,41 @@ Distribution of this file for usage outside of Core3 is prohibited.
 
 #include "QuadTree.h"
 #include "server/zone/objects/scene/SceneObject.h"
+#include "server/zone/objects/creature/CreatureObject.h"
+#include "server/zone/objects/building/BuildingObject.h"
+#include "conf/ConfigManager.h"
 
 #define NO_ENTRY_REF_COUNTING
 
 using namespace server::zone;
+
+namespace {
+	// Objects whose close object list is sent to a client: players, and mounts or vehicles carrying one
+	bool isClientViewer(TreeEntry* entry) {
+		auto scno = static_cast<SceneObject*>(entry);
+
+		if (scno->isPlayerCreature())
+			return true;
+
+		if (!scno->isVehicleObject() && !scno->isMount())
+			return false;
+
+		auto creo = scno->asCreatureObject();
+
+		return creo != nullptr && creo->hasRidingCreature();
+	}
+
+	bool isPlayerBuilding(TreeEntry* entry) {
+		auto scno = static_cast<SceneObject*>(entry);
+
+		if (!scno->isBuildingObject())
+			return false;
+
+		auto building = scno->asBuildingObject();
+
+		return building != nullptr && !building->isStaticBuilding();
+	}
+}
 
 bool QuadTree::logTree = false;
 
@@ -469,6 +500,11 @@ void QuadTree::safeInRange(TreeEntry* obj, float range) {
 	float x = obj->getPositionX();
 	float y = obj->getPositionY();
 
+	// Player buildings use the longer player building range, but only between them and players
+	float playerBuildingRange = ConfigManager::instance()->getPlayerBuildingRange();
+	bool objIsViewer = playerBuildingRange > 0 && isClientViewer(obj);
+	bool objIsPlayerBuilding = playerBuildingRange > 0 && !objIsViewer && isPlayerBuilding(obj);
+
 #ifdef NO_ENTRY_REF_COUNTING
 	SortedVector<TreeEntry*> inRangeObjects(500, 250);
 #else
@@ -489,7 +525,12 @@ void QuadTree::safeInRange(TreeEntry* obj, float range) {
 			float deltaY = y - o->getPositionY();
 
 			try {
-				float outOfRangeSqr = Math::sqr(Math::max(range, o->getOutOfRangeDistance()));
+				float addRange = Math::max(range, o->getOutOfRangeDistance());
+
+				if ((objIsViewer && isPlayerBuilding(o)) || (objIsPlayerBuilding && isClientViewer(o)))
+					addRange = Math::max(addRange, playerBuildingRange);
+
+				float outOfRangeSqr = Math::sqr(addRange);
 
 				if (deltaX * deltaX + deltaY * deltaY <= outOfRangeSqr) {
 					CloseObjectsVector* objCloseObjects = obj->getCloseObjects();

@@ -28,6 +28,7 @@
 #include "server/zone/objects/building/tasks/RevokePaidAccessTask.h"
 #include "tasks/EjectObjectEvent.h"
 #include "server/zone/managers/gcw/GCWManager.h"
+#include "conf/ConfigManager.h"
 
 #include "server/zone/objects/installation/InstallationObject.h"
 #include "server/zone/managers/creature/CreatureManager.h"
@@ -2000,7 +2001,8 @@ float BuildingObjectImplementation::getOutOfRangeDistance(uint64 specialRangeID)
 #ifdef COV_BUILDING_QUAD_RANGE
 	return ZoneServer::CLOSEOBJECTRANGE * 4;
 #else // COV_BUILDING_QUAD_RANGE
-	return ZoneServer::CLOSEOBJECTRANGE + getBoundingRadius();
+	// Player buildings get their longer range only towards players (QuadTree::safeInRange, removeOutOfRangeObjects)
+	return ConfigManager::instance()->getGroundVisibilityRange() + getBoundingRadius();
 #endif // COV_BUILDING_QUAD_RANGE
 }
 

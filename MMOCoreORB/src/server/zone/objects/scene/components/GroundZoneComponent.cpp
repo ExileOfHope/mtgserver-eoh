@@ -7,6 +7,7 @@
 #include "server/zone/objects/scene/SceneObject.h"
 #include "server/zone/objects/area/ActiveArea.h"
 #include "server/zone/objects/building/BuildingObject.h"
+#include "conf/ConfigManager.h"
 #include "server/zone/Zone.h"
 #include "server/zone/packets/object/DataTransform.h"
 #include "server/zone/packets/object/DataTransformWithParent.h"
@@ -126,7 +127,7 @@ void GroundZoneComponent::updateZone(SceneObject* sceneObject, bool lightUpdate,
 			zoneUnlocked = true;
 
 			try {
-				zone->inRange(sceneObject, zone->getZoneObjectRange());
+				zone->inRange(sceneObject, ConfigManager::instance()->getGroundVisibilityRange());
 			} catch (Exception& e) {
 				sceneObject->error(e.getMessage());
 				e.printStackTrace();
@@ -427,7 +428,11 @@ void GroundZoneComponent::removeObjectFromZone(SceneObject* sceneObject, Zone* z
 		sceneObject->info("Null closeobjects vector in GroundZoneComponent::destroyObjectFromWorld with template: " + templateName + " and OID: " + String::valueOf(sceneObject->getObjectID()), true);
 #endif
 
-		zone->getInRangeObjects(sceneObject->getPositionX(), sceneObject->getPositionZ(), sceneObject->getPositionY(), zone->getZoneObjectRange() + 64, &closeSceneObjects, false);
+		// Objects can hold this one in their COV out to the visibility / player building range
+		ConfigManager* config = ConfigManager::instance();
+		float clearRange = Math::max(Math::max(config->getGroundVisibilityRange(), config->getPlayerBuildingRange()), sceneObject->getOutOfRangeDistance());
+
+		zone->getInRangeObjects(sceneObject->getPositionX(), sceneObject->getPositionZ(), sceneObject->getPositionY(), clearRange + 64, &closeSceneObjects, false);
 
 		for (int i = 0; i < closeSceneObjects.size(); ++i) {
 			TreeEntry* obj = closeSceneObjects.getUnsafe(i);

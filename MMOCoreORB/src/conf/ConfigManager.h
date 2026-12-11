@@ -804,6 +804,37 @@ namespace conf {
 			return cachedSpaceSpawnRange;
 		}
 
+		// Ground range at which objects are sent to clients. Gameplay ranges (chat, spawns, broadcasts)
+		// stay on ZoneServer::CLOSEOBJECTRANGE. Clamped to 192 (stock) .. 768 (the quadtree gather cap).
+		inline float getGroundVisibilityRange() {
+			static uint32 cachedVersion = 0;
+			static float cachedValue;
+
+			if (configVersion.get() > cachedVersion) {
+				Locker guard(&mutex);
+				float range = getFloat("Core3.Zone.visibilityRange", 192.f);
+				cachedValue = range < 192.f ? 192.f : (range > 768.f ? 768.f : range);
+				cachedVersion = configVersion.get();
+			}
+
+			return cachedValue;
+		}
+
+		// Range at which player-placed (non-static) buildings are sent to players. 0 = off (stock behaviour).
+		inline float getPlayerBuildingRange() {
+			static uint32 cachedVersion = 0;
+			static float cachedValue;
+
+			if (configVersion.get() > cachedVersion) {
+				Locker guard(&mutex);
+				float range = getFloat("Core3.Zone.playerBuildingRange", 0.f);
+				cachedValue = range <= 0.f ? 0.f : (range > 2048.f ? 2048.f : range);
+				cachedVersion = configVersion.get();
+			}
+
+			return cachedValue;
+		}
+
 		inline bool getLootDebugAttributes() {
 			static uint32 cachedVersion = 0;
 			static bool cachedValue;

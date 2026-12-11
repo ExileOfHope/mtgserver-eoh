@@ -4,6 +4,7 @@ Distribution of this file for usage outside of Core3 is prohibited.
 */
 
 #include <autogen/server/zone/ZoneServer.h>
+#include "conf/ConfigManager.h"
 #include "server/zone/TreeEntry.h"
 #include "server/zone/TreeNode.h"
 #include "server/zone/objects/scene/SceneObject.h"
@@ -386,7 +387,8 @@ uint64 TreeEntryImplementation::getDirtyObjectID() {
 }
 
 float TreeEntryImplementation::getOutOfRangeDistance(uint64 specialRangeID) {
-	float closeRange = ZoneServer::CLOSEOBJECTRANGE;
+	// Visibility range (config, default CLOSEOBJECTRANGE); space objects override this
+	float closeRange = ConfigManager::instance()->getGroundVisibilityRange();
 
 	if (radius > (closeRange * 0.5f)) {
 		return closeRange + radius;
