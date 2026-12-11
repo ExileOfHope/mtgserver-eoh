@@ -8,7 +8,6 @@ mustafar_item_tow_duster_03_01 = {
 	customizationValues = {},
 	skillMods = {
 		{"camouflage", 20},
-		{"constitution_modified", 18},
 	},
 }
 

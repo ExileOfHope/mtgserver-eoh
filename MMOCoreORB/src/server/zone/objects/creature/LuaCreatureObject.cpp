@@ -8,6 +8,7 @@
 #include "LuaCreatureObject.h"
 #include "server/zone/objects/creature/CreatureObject.h"
 #include "server/zone/objects/creature/buffs/Buff.h"
+#include "server/zone/objects/creature/buffs/BuffCRC.h"
 #include "server/zone/objects/creature/buffs/BuffType.h"
 #include "templates/params/creature/CreatureAttribute.h"
 #include "server/zone/objects/creature/ai/DroidObject.h"
@@ -1119,10 +1120,55 @@ int LuaCreatureObject::applyMustafarFinaleClickBuff(lua_State* L) {
 	String name = lua_tostring(L, -1);
 	Locker locker(realObject);
 
-	// NGE crystal_buff_drained / towCrystalUberDs mapped to Pre-CU: HAM is 1:1, glancing/luck/agility become secondary defense.
-	// The lair crystal's damage bonus is applied in CombatManager.
+	if (name == "sprint_stim") {
+		// NGE burstRun click buff: 60s at the Pre-CU burst run speed, with no HAM cost and independent of the burstrun cooldown timer.
+		if (realObject->isRidingMount()) {
+			realObject->sendSystemMessage("@cbt_spam:no_burst");
+			lua_pushboolean(L, false);
+			return 1;
+		}
+
+		if (realObject->hasBuff(STRING_HASHCODE("gallop")) || realObject->hasBuff(STRING_HASHCODE("burstrun")) || realObject->hasBuff(STRING_HASHCODE("retreat"))
+				|| realObject->hasBuff(BuffCRC::JEDI_FORCE_RUN_1) || realObject->hasBuff(BuffCRC::JEDI_FORCE_RUN_2) || realObject->hasBuff(BuffCRC::JEDI_FORCE_RUN_3)) {
+			realObject->sendSystemMessage("@combat_effects:burst_run_no");
+			lua_pushboolean(L, false);
+			return 1;
+		}
+
+		Zone* zone = realObject->getZone();
+
+		if (zone != nullptr && zone->getZoneName() == "dungeon1") {
+			realObject->sendSystemMessage("@combat_effects:burst_run_space_dungeon");
+			lua_pushboolean(L, false);
+			return 1;
+		}
+
+		Reference<Buff*> run = new Buff(realObject, STRING_HASHCODE("burstrun"), 60, BuffType::SKILL);
+		Locker runLocker(run);
+		run->setSpeedMultiplierMod(1.822f);
+		run->setAccelerationMultiplierMod(1.822f);
+
+		StringIdChatParameter startMessage("cbt_spam", "burstrun_start_single");
+		StringIdChatParameter endMessage("cbt_spam", "burstrun_stop_single");
+		StringIdChatParameter startSpam("cbt_spam", "burstrun_start");
+		StringIdChatParameter endSpam("cbt_spam", "burstrun_stop");
+		run->setStartMessage(startMessage);
+		run->setEndMessage(endMessage);
+		run->setStartSpam(startSpam);
+		run->setEndSpam(endSpam);
+		run->setBroadcastSpam(true);
+
+		realObject->addBuff(run);
+
+		lua_pushboolean(L, true);
+		return 1;
+	}
+
+	// NGE click buffs mapped to Pre-CU: HAM is 1:1, glancing/luck/agility become secondary defense.
+	// The lair crystal's damage bonus is applied in CombatManager. The cooling spray lasts 120s (source 30s) because
+	// Core3 fire ticks every 10s; its fire absorption follows the item description.
 	uint32 buffCRC;
-	int duration, health, action, center, saberBlock;
+	int duration, health = 0, action = 0, center, saberBlock, fireAbsorption = 0;
 
 	if (name == "lair_crystal") {
 		buffCRC = STRING_HASHCODE("mustafar_finale_lair_crystal_buff");
@@ -1138,6 +1184,12 @@ int LuaCreatureObject::applyMustafarFinaleClickBuff(lua_State* L) {
 		action = 400;
 		center = 19;
 		saberBlock = 3;
+	} else if (name == "cooling_spray") {
+		buffCRC = STRING_HASHCODE("mustafar_foreman_cooling_spray_buff");
+		duration = 120;
+		center = 4;
+		saberBlock = 1;
+		fireAbsorption = 50;
 	} else {
 		lua_pushboolean(L, false);
 		return 1;
@@ -1147,9 +1199,17 @@ int LuaCreatureObject::applyMustafarFinaleClickBuff(lua_State* L) {
 
 	Reference<Buff*> buff = new Buff(realObject, buffCRC, duration, BuffType::OTHER);
 	Locker buffLocker(buff);
-	buff->setAttributeModifier(CreatureAttribute::HEALTH, health);
-	buff->setAttributeModifier(CreatureAttribute::ACTION, action);
+
+	if (health > 0)
+		buff->setAttributeModifier(CreatureAttribute::HEALTH, health);
+
+	if (action > 0)
+		buff->setAttributeModifier(CreatureAttribute::ACTION, action);
+
 	buff->setSkillModifier("private_center_of_being", center);
+
+	if (fireAbsorption > 0)
+		buff->setSkillModifier("absorption_fire", fireAbsorption);
 
 	// Lightsaber defenders ricochet instead of rolling secondary defense, so Jedi and FRS members get the equivalent saber_block percentage.
 	PlayerObject* ghost = realObject->getPlayerObject();

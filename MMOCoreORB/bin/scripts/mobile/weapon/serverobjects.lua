@@ -170,4 +170,5 @@ includeFile("weapon/groups/wookiee_ranged.lua")
 -- Custom Groups
 includeFile("weapon/custom_groups/general_grievous_weapons.lua")
 includeFile("weapon/custom_groups/nk3_weapons.lua")
+includeFile("weapon/custom_groups/storm_lord_weapons.lua")
 includeFile("weapon/custom_groups/wookiee_weapons.lua")

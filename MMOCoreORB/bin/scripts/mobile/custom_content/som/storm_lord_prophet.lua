@@ -1,6 +1,6 @@
 storm_lord_prophet = Creature:new {
 	customName = "Prophet of the Storm Lord",
-	socialGroup = "townsperson",
+	socialGroup = "storm_lord",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 107,
@@ -25,7 +25,7 @@ storm_lord_prophet = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.1,
 	customAiMap = "",
 
 	templates = {

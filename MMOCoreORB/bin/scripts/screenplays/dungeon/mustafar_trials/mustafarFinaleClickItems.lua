@@ -1,7 +1,7 @@
--- NGE item_stats.tab: both finale click items use a 900 s reuse time. The Shard of Retaliation is in cool_down_group
--- long_reuse_4 and the Lair Crystal in tow_finale; neither group is shared with any item on this server, so each
--- item keeps its own per-player timer. The timer is stored as an absolute os.time() so it survives relog and restart.
--- The buff is the Pre-CU mapping of the source towCrystalUberDs / crystal_buff_drained (see CreatureObject Lua applyMustafarFinaleClickBuff).
+-- Mustafar click items (NGE item_stats.tab). The Shard of Retaliation (900s), Sprint Enhancement Stim and Cooling Spray
+-- Unit (1800s) are in cool_down_group long_reuse_4 and share one per-player timer, set by whichever was used. The Lair
+-- Crystal (900s) is in tow_finale. The timer is stored as an absolute os.time() so it survives relog and restart.
+-- The buffs are the Pre-CU mappings (see CreatureObject Lua applyMustafarFinaleClickBuff).
 MustafarFinaleClickItems = {
 	items = {
 		["object/tangible/loot/generic/usable/jedi_relic_01_generic.iff"] = {
@@ -15,6 +15,16 @@ MustafarFinaleClickItems = {
 			buff = "lair_crystal",
 			cooldown = 900,
 			effect = "clienteffect/mustafar/som_force_crystal_buff.cef",
+		},
+		["object/tangible/loot/generic/usable/mustafar_foreman_sprint_stim.iff"] = {
+			group = "long_reuse_4",
+			buff = "sprint_stim",
+			cooldown = 1800,
+		},
+		["object/tangible/loot/generic/usable/mustafar_foreman_cooling_spray.iff"] = {
+			group = "long_reuse_4",
+			buff = "cooling_spray",
+			cooldown = 1800,
 		},
 	},
 }
@@ -45,7 +55,11 @@ function MustafarFinaleClickItems:use(pItem, pPlayer)
 	end
 
 	writeScreenPlayData(pPlayer, "MustafarFinaleClickItems", item.group, tostring(os.time() + item.cooldown))
-	SceneObject(pPlayer):playEffect(item.effect, "")
+
+	-- The foreman consumables have no client effect in the source rows.
+	if (item.effect ~= nil) then
+		SceneObject(pPlayer):playEffect(item.effect, "")
+	end
 end
 
 MustafarFinaleClickItemMenuComponent = {}

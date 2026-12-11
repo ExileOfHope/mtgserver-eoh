@@ -16,6 +16,7 @@
 #include "server/zone/objects/creature/LuaCreatureObject.h"
 #include "server/zone/objects/creature/ai/AiAgent.h"
 #include "server/zone/objects/creature/ai/LuaAiAgent.h"
+#include "server/zone/objects/creature/buffs/BuffCRC.h"
 #include "server/zone/objects/creature/buffs/BuffDurationEvent.h"
 #include "server/zone/objects/creature/buffs/PrivateSkillMultiplierBuff.h"
 #include "server/zone/objects/creature/buffs/SingleUseBuff.h"
@@ -518,6 +519,134 @@ TEST(MustafarFinaleClickBuffTest, MapsNgeBuffsToHamAndSecondaryDefenseAndExpires
 	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 1700);
 	EXPECT_EQ(target->getSkillMod("private_center_of_being"), 19);
 	EXPECT_EQ(target->getSkillMod("saber_block"), 3);
+}
+
+namespace {
+Reference<CreatureObject*> createConsumableTestCreature() {
+	Reference<SharedCreatureObjectTemplate*> templateData = new SharedCreatureObjectTemplate();
+	Vector<int> baseHAM;
+	for (int i = 0; i < 9; ++i)
+		baseHAM.add(100);
+	templateData->setBaseHAM(baseHAM);
+
+	Reference<CreatureObject*> creature = new CreatureObject();
+	Locker locker(creature);
+	creature->loadTemplateData(templateData);
+	return creature;
+}
+
+bool applyClickBuff(CreatureObject* creature, const char* name) {
+	Lua lua;
+	lua.init();
+	lua_State* state = lua.getLuaState();
+	lua_pushlightuserdata(state, creature);
+	LuaCreatureObject player(state);
+	lua_pushstring(state, name);
+	player.applyMustafarFinaleClickBuff(state);
+	return lua_toboolean(state, -1);
+}
+
+void expireBuff(CreatureObject* creature, uint32 crc) {
+	Reference<Buff*> buff = creature->getBuff(crc);
+	ASSERT_NE(buff, nullptr);
+	Reference<BuffDurationEvent*> expiry = new BuffDurationEvent(creature, buff);
+	expiry->run();
+}
+}
+
+TEST(MustafarForemanConsumableBuffTest, CoolingSpray) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<CreatureObject*> target = createConsumableTestCreature();
+	const uint32 crc = STRING_HASHCODE("mustafar_foreman_cooling_spray_buff");
+
+	{
+		Locker locker(target);
+		target->addSkillMod(SkillModManager::TEMPORARYMOD, "absorption_fire", 20, false);
+	}
+
+	EXPECT_TRUE(applyClickBuff(target, "cooling_spray"));
+	Reference<Buff*> spray = target->getBuff(crc);
+	ASSERT_NE(spray, nullptr);
+	EXPECT_EQ(spray->getBuffDuration(), 120);
+	EXPECT_EQ(target->getSkillMod("absorption_fire"), 70);
+	EXPECT_EQ(target->getSkillMod("private_center_of_being"), 4);
+	EXPECT_EQ(target->getSkillMod("saber_block"), 0);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::HEALTH), 100);
+	EXPECT_EQ(target->getMaxHAM(CreatureAttribute::ACTION), 100);
+
+	expireBuff(target, crc);
+	EXPECT_EQ(target->getSkillMod("absorption_fire"), 20);
+	EXPECT_EQ(target->getSkillMod("private_center_of_being"), 0);
+
+	Reference<PlayerObject*> ghost = new PlayerObject();
+	{
+		Locker locker(target);
+		ghost->initializeContainerObjectsMap();
+		target->setContainerComponent("ContainerComponent");
+		target->initializeContainerObjectsMap();
+		target->getSlottedObjects()->put("ghost", ghost.get());
+		ghost->setJediState(4, false);
+	}
+
+	EXPECT_TRUE(applyClickBuff(target, "cooling_spray"));
+	EXPECT_EQ(target->getSkillMod("saber_block"), 1);
+	expireBuff(target, crc);
+	EXPECT_EQ(target->getSkillMod("saber_block"), 0);
+	EXPECT_EQ(target->getSkillMod("absorption_fire"), 20);
+}
+
+TEST(MustafarForemanConsumableBuffTest, SprintStim) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	Reference<CreatureObject*> target = createConsumableTestCreature();
+	const uint32 crc = STRING_HASHCODE("burstrun");
+
+	{
+		Locker locker(target);
+		target->updateCooldownTimer("burstrun", 100000);
+	}
+
+	EXPECT_TRUE(applyClickBuff(target, "sprint_stim"));
+	Reference<Buff*> run = target->getBuff(crc);
+	ASSERT_NE(run, nullptr);
+	EXPECT_EQ(run->getBuffDuration(), 60);
+	EXPECT_NEAR(target->getSpeedMultiplierMod(), 1.822f, 0.0025f);
+	EXPECT_NEAR(target->getAccelerationMultiplierMod(), 1.822f, 0.0025f);
+	EXPECT_FALSE(target->checkCooldownRecovery("burstrun"));
+	EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), 100);
+	EXPECT_EQ(target->getHAM(CreatureAttribute::ACTION), 100);
+	EXPECT_EQ(target->getHAM(CreatureAttribute::MIND), 100);
+	EXPECT_FALSE(applyClickBuff(target, "sprint_stim"));
+	expireBuff(target, crc);
+	EXPECT_FLOAT_EQ(target->getSpeedMultiplierMod(), 1.f);
+
+	Reference<CreatureObject*> rested = createConsumableTestCreature();
+	EXPECT_TRUE(applyClickBuff(rested, "sprint_stim"));
+	EXPECT_TRUE(rested->checkCooldownRecovery("burstrun"));
+
+	const uint32 blockers[] = {STRING_HASHCODE("gallop"), STRING_HASHCODE("retreat"),
+		BuffCRC::JEDI_FORCE_RUN_1, BuffCRC::JEDI_FORCE_RUN_2, BuffCRC::JEDI_FORCE_RUN_3};
+
+	for (uint32 blocker : blockers) {
+		SCOPED_TRACE(blocker);
+		Reference<CreatureObject*> blocked = createConsumableTestCreature();
+		Reference<Buff*> buff = new Buff(blocked, blocker, 30, BuffType::SKILL);
+		{
+			Locker locker(blocked);
+			Locker buffLocker(buff);
+			blocked->addBuff(buff);
+		}
+		EXPECT_FALSE(applyClickBuff(blocked, "sprint_stim"));
+		EXPECT_FALSE(blocked->hasBuff(crc));
+	}
+
+	Reference<CreatureObject*> mounted = createConsumableTestCreature();
+	{
+		Locker locker(mounted);
+		mounted->setState(CreatureState::RIDINGMOUNT, false);
+	}
+	ASSERT_TRUE(mounted->isRidingMount());
+	EXPECT_FALSE(applyClickBuff(mounted, "sprint_stim"));
+	EXPECT_FALSE(mounted->hasBuff(crc));
 }
 
 namespace {

@@ -1,6 +1,6 @@
 storm_lord = Creature:new {
 	customName = "Storm Lord",
-	socialGroup = "townsperson",
+	socialGroup = "storm_lord",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 265,
@@ -25,7 +25,7 @@ storm_lord = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 0.9,
 	customAiMap = "",
 
 	templates = {
@@ -37,19 +37,19 @@ storm_lord = Creature:new {
 			groups = {
 				{group = "mustafar_storm_lord_roll", chance = 10000000}
 			},
-			lootChance = 8333333
+			lootChance = 10000000
 		},
 		{
 			groups = {
 				{group = "mustafar_storm_lord_roll", chance = 10000000}
 			},
-			lootChance = 8333333
+			lootChance = 10000000
 		},
 		{
 			groups = {
 				{group = "mustafar_storm_lord_roll", chance = 10000000}
 			},
-			lootChance = 8333333
+			lootChance = 10000000
 		}
 	},
 

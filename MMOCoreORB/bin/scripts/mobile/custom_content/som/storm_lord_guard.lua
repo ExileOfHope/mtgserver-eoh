@@ -1,6 +1,6 @@
 storm_lord_guard = Creature:new {
 	customName = "a storm lord guard",
-	socialGroup = "townsperson",
+	socialGroup = "storm_lord",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 86,
@@ -25,7 +25,7 @@ storm_lord_guard = Creature:new {
 	creatureBitmask = PACK + STALKER,
 	optionsBitmask = AIENABLED,
 	diet = HERBIVORE,
-	scale = 1,
+	scale = 1.2,
 	customAiMap = "",
 
 	templates = {

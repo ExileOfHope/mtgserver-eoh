@@ -1,6 +1,6 @@
 storm_lord_minion = Creature:new {
 	customName = "a storm lord minion",
-	socialGroup = "townsperson",
+	socialGroup = "storm_lord",
 	faction = "",
 	mobType = MOB_NPC,
 	level = 86,

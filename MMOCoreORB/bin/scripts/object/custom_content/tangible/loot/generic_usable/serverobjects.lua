@@ -35,6 +35,8 @@ includeFile("custom_content/tangible/loot/generic_usable/scope_weapon_generic.lu
 includeFile("custom_content/tangible/loot/generic_usable/scroll_generic.lua")
 includeFile("custom_content/tangible/loot/generic_usable/selonian_psg.lua")
 includeFile("custom_content/tangible/loot/generic_usable/slave_collar_generic.lua")
+includeFile("custom_content/tangible/loot/generic_usable/mustafar_foreman_cooling_spray.lua")
+includeFile("custom_content/tangible/loot/generic_usable/mustafar_foreman_sprint_stim.lua")
 includeFile("custom_content/tangible/loot/generic_usable/mustafar_synaptic_stimulation_collar.lua")
 includeFile("custom_content/tangible/loot/generic_usable/software_module_generic.lua")
 includeFile("custom_content/tangible/loot/generic_usable/speaker_generic.lua")

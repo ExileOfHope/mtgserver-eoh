@@ -1357,7 +1357,7 @@ TEST_F(LuaMobileTest, MustafarOutdoorBossLootTest) {
 	ASSERT_EQ(collections->count(), 3);
 	for (int i = 0; i < collections->count(); ++i) {
 		auto collection = collections->get(i);
-		EXPECT_NEAR(collection->getLootChance(), 8333333, 1);
+		EXPECT_EQ(collection->getLootChance(), 10000000);
 		auto groups = collection->getLootGroups();
 		ASSERT_EQ(groups->count(), 1);
 		EXPECT_EQ(groups->get(0)->getLootGroupName(), String("mustafar_storm_lord_roll"));
@@ -1366,11 +1366,12 @@ TEST_F(LuaMobileTest, MustafarOutdoorBossLootTest) {
 
 	auto group = lootGroupMap->getLootGroupTemplate("mustafar_storm_lord_roll");
 	ASSERT_NE(group, nullptr);
-	ASSERT_EQ(group->size(), 4);
+	ASSERT_EQ(group->size(), 5);
 	int cumulative = 0;
 	for (int i = 0; i < group->size(); ++i) {
 		auto name = group->getLootGroupEntryAt(i);
-		int weight = name.beginsWith("mustafar_cube_") ? 3000000 : 2000000;
+		int weight = name.beginsWith("mustafar_cube_") ? 2500000 :
+			name == "mustafar_item_tow_ring_03_01" ? 1666666 : 1666667;
 		EXPECT_EQ(group->getLootGroupIntEntryForRoll(cumulative + 1), i);
 		cumulative += weight;
 		EXPECT_EQ(group->getLootGroupIntEntryForRoll(cumulative), i);
@@ -1628,8 +1629,8 @@ TEST_F(LuaMobileTest, MustafarDynamicBossRewardsTest) {
 		{"mustafar_foreman_polearm", "object/weapon/melee/polearm/som_lance_obsidian_generic.iff"},
 		{"mustafar_foreman_armorsmith_ring", "object/tangible/wearables/ring/ring_s01.iff"},
 		{"mustafar_foreman_weaponsmith_ring", "object/tangible/wearables/ring/ring_s02.iff"},
-		{"mustafar_foreman_cooling_spray", "object/tangible/loot/generic/usable/large_dispersal_unit_generic_lt_4.iff"},
-		{"mustafar_foreman_sprint_stim", "object/tangible/loot/generic/usable/stim_a_generic_lt_4.iff"},
+		{"mustafar_foreman_cooling_spray", "object/tangible/loot/generic/usable/mustafar_foreman_cooling_spray.iff"},
+		{"mustafar_foreman_sprint_stim", "object/tangible/loot/generic/usable/mustafar_foreman_sprint_stim.iff"},
 		{"mustafar_cube_3b", "object/tangible/loot/mustafar/cube_loot/cube_loot_3b.iff"},
 		{"mustafar_item_tow_schematic_vehicle_02_01", "object/tangible/deed/vehicle_deed/landspeeder_lava_skiff_deed.iff"}
 	};
