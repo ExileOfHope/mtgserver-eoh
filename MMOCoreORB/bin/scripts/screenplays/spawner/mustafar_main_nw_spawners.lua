@@ -184,7 +184,7 @@ MustafarMainNwSpawners = InterestAreaSpawner:new {
 			"coyn_trooper", -- som_coyn_trooper
 		},
 		["mustafar/malfosa"] = {
-			"sher_kar", -- som_sherkar_consort
+			"sherkar_consort", -- som_sherkar_consort
 		},
 		["mustafar/ruins_frenzied_hunter"] = {
 			"ruins_aqualish", -- som_ruins_stalker
