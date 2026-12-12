@@ -10,6 +10,7 @@ import server.zone.Zone;
 import server.zone.objects.creature.CreatureObject;
 import server.zone.managers.weather.events.WeatherChangeEvent;
 include server.zone.managers.weather.weathermaps.WeatherMap;
+include server.zone.managers.weather.weathermaps.WeatherSchedule;
 import system.util.Vector;
 
 @dirty
@@ -34,6 +35,9 @@ class WeatherManager extends ManagedService implements Logger {
 	private transient boolean hasDamagingSandstorms;
 
 	private transient WeatherMap currentMap;
+
+	@dereferenced
+	private transient WeatherSchedule weatherSchedule;
 	
 	@dereferenced
 	private transient Vector<float> windX;

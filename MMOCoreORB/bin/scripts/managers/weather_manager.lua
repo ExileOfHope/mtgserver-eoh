@@ -211,9 +211,14 @@ mustafar = {
 
 	defaultWeather = 0, -- Sunny
 
-	averageWeatherDuration = 3600, -- In seconds
+	-- NGE's planet weather: the whole planet has one level from 0 to 3 at a time, and it changes one level per step.
+	weatherChances = {70, 15, 10, 5}, -- Percent, for the level that clear weather heads for next
+	weatherDurations = {{1200, 2400}, {240, 480}, {120, 300}, {120, 300}}, -- Shortest and longest time at each level, in seconds. Half on the way to another level
 
-	weatherStability = 70, -- Range 0 - 100, Higher = Less weather changes, Overall better weather
+	-- Used only if the two tables above are missing or wrong
+	averageWeatherDuration = 2100, -- In seconds
+
+	weatherStability = 100, -- Range 0 - 100, Higher = Less weather changes, Overall better weather
 }
 
 -----------------

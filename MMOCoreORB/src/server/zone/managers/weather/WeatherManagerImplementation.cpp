@@ -73,6 +73,10 @@ bool WeatherManagerImplementation::loadLuaConfig() {
 	if(weatherStability > 100)
 		weatherStability = 100;
 
+	//Planet-wide weather with its own odds and durations, where the planet has them.
+	if (!weatherSchedule.readObject(luaObject))
+		error("weatherChances and weatherDurations are wrong, using weatherStability and averageWeatherDuration");
+
 	hasDamagingSandstorms = luaObject.getByteField("hasDamagingSandstorms");
 
 	if(hasDamagingSandstorms) {
@@ -97,6 +101,7 @@ void WeatherManagerImplementation::loadDefaultValues() {
 	//Transition times.
 	averageWeatherDuration = 3600; //seconds. 1 hour
 	weatherStability = 80; // Pretty Stable
+	weatherSchedule = WeatherSchedule();
 
 	hasDamagingSandstorms = false;
 }
@@ -105,20 +110,28 @@ void WeatherManagerImplementation::createNewWeatherPattern() {
 
 	Locker weatherManagerLocker(_this.getReferenceUnsafeStaticCast());
 
-	int roll = System::random(100);
+	int duration = 0;
 
-	for(int i = 0; i < 5; ++i) {
-		float value = ((float)weatherStability + (i * ((100.f - (float)weatherStability) / (1.f + i))));
-		value += (100.f - ((float)weatherStability + (4 * ((100.f - (float)weatherStability) / (5.f)))));
+	if (weatherSchedule.isEnabled()) {
+		duration = weatherSchedule.next([](int low, int high) { return low + (int)System::random(high - low); });
+		baseWeather = weatherSchedule.getLevel();
+		currentMap = nullptr;
+	} else {
+		int roll = System::random(100);
 
-		if(roll <  value) {
-			baseWeather = i;
-			break;
+		for(int i = 0; i < 5; ++i) {
+			float value = ((float)weatherStability + (i * ((100.f - (float)weatherStability) / (1.f + i))));
+			value += (100.f - ((float)weatherStability + (4 * ((100.f - (float)weatherStability) / (5.f)))));
+
+			if(roll <  value) {
+				baseWeather = i;
+				break;
+			}
 		}
-	}
 
-	int duration = (System::random(averageWeatherDuration) + (averageWeatherDuration / 2)) / (baseWeather + 1);
-	currentMap = new WeatherMap(weatherStability, zone->getMinX(), zone->getMaxX(), zone->getMinY(), zone->getMaxY(), duration);
+		duration = (System::random(averageWeatherDuration) + (averageWeatherDuration / 2)) / (baseWeather + 1);
+		currentMap = new WeatherMap(weatherStability, zone->getMinX(), zone->getMaxX(), zone->getMinY(), zone->getMaxY(), duration);
+	}
 
 	if(weatherChangeEvent != nullptr) {
 		if(weatherChangeEvent->isScheduled())
