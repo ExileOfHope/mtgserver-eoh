@@ -1201,8 +1201,8 @@ int LuaCreatureObject::applyMustafarFinaleClickBuff(lua_State* L) {
 
 		Reference<Buff*> run = new Buff(realObject, STRING_HASHCODE("burstrun"), 60, BuffType::SKILL);
 		Locker runLocker(run);
-		run->setSpeedMultiplierMod(1.822f);
-		run->setAccelerationMultiplierMod(1.822f);
+		run->setSpeedMultiplierMod(1.75f);
+		run->setAccelerationMultiplierMod(1.75f);
 
 		StringIdChatParameter startMessage("cbt_spam", "burstrun_start_single");
 		StringIdChatParameter endMessage("cbt_spam", "burstrun_stop_single");

@@ -34,6 +34,10 @@ void VehicleDeedImplementation::initializeTransientMembers() {
 	DeedImplementation::initializeTransientMembers();
 
 	setLoggingName("VehicleDeed");
+
+	// Deeds saved without usable hit points
+	if (hitPoints <= 1)
+		hitPoints = VehicleObject::DEFAULTHITPOINTS;
 }
 
 void VehicleDeedImplementation::updateCraftingValues(CraftingValues* values, bool firstUpdate) {
@@ -44,6 +48,10 @@ void VehicleDeedImplementation::updateCraftingValues(CraftingValues* values, boo
 	 */
 
 	hitPoints = (int) values->getCurrentValue("hit_points");
+
+	// Looted and generated deeds have no hit points of their own
+	if (hitPoints <= 1)
+		hitPoints = VehicleObject::DEFAULTHITPOINTS;
 }
 
 void VehicleDeedImplementation::fillObjectMenuResponse(ObjectMenuResponse* menuResponse, CreatureObject* player) {

@@ -54,6 +54,11 @@ class VehicleDeed extends Deed {
 	public native void updateCraftingValues(CraftingValues values, boolean firstUpdate);
 
 	@dirty
+	public int getHitPoints() {
+		return hitPoints;
+	}
+
+	@dirty
 	public boolean isVehicleDeedObject() {
 		return true;
 	}

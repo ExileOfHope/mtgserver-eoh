@@ -27,6 +27,9 @@ class VehicleObject extends CreatureObject {
 	*/
 	public static final int PAINTCHARGES = 999;
 
+	// NGE's default, also given to a deed or vehicle without usable hit points
+	public static final int DEFAULTHITPOINTS = 1500;
+
 	public VehicleObject() {
 		vehicleType = SceneObjectType.HOVERVEHICLE;
 		paintCount = 0;
@@ -82,6 +85,15 @@ class VehicleObject extends CreatureObject {
 	 * @param zone Zone object where this object will be inserted
 	 */
 	public native void notifyInsertToZone(Zone zone);
+
+	/**
+	 * Gets a called vehicle ready to spawn: movement values come from the template again (they are saved with the object),
+	 * and a vehicle made without hit points gets the default ones
+	 * @pre { this object is locked }
+	 * @post { this object is locked }
+	 */
+	@preLocked
+	public native void prepareForSpawn();
 
 	/**
 	 * Sets a new posture

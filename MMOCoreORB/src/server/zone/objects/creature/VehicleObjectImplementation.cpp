@@ -16,6 +16,7 @@
 #include "server/zone/objects/region/CityRegion.h"
 #include "server/zone/objects/region/Region.h"
 #include "server/zone/objects/creature/sui/RepairVehicleSuiCallback.h"
+#include "templates/creature/SharedCreatureObjectTemplate.h"
 #include "templates/customization/AssetCustomizationManagerTemplate.h"
 
 
@@ -26,7 +27,7 @@ void VehicleObjectImplementation::fillObjectMenuResponse(ObjectMenuResponse* men
 	menuResponse->addRadialMenuItem(205, 1, "@pet/pet_menu:menu_enter_exit");
 	menuResponse->addRadialMenuItem(61, 3, "");
 
-	if (player->getPlayerObject()->isPrivileged() || (checkInRangeGarage() && !isDisabled()))
+	if (player->getPlayerObject()->isPrivileged() || checkInRangeGarage())
 		menuResponse->addRadialMenuItem(62, 3, "@pet/pet_menu:menu_repair_vehicle"); //Repair Vehicle
 }
 
@@ -130,6 +131,34 @@ void VehicleObjectImplementation::notifyInsertToZone(Zone* zone) {
 	}
 }
 
+void VehicleObjectImplementation::prepareForSpawn() {
+	auto vehicleTemplate = dynamic_cast<SharedCreatureObjectTemplate*>(getObjectTemplate());
+
+	if (vehicleTemplate != nullptr) {
+		const auto& speed = vehicleTemplate->getSpeed();
+
+		if (speed.size() > 1) {
+			runSpeed = speed.get(0);
+			walkSpeed = speed.get(1);
+		}
+
+		const auto& acceleration = vehicleTemplate->getAcceleration();
+
+		if (acceleration.size() > 1) {
+			runAcceleration = acceleration.get(0);
+			walkAcceleration = acceleration.get(1);
+		}
+
+		updateSlopeMods(false);
+	}
+
+	if (getMaxCondition() <= 1) {
+		setMaxCondition(DEFAULTHITPOINTS, false);
+		setConditionDamage(0, false);
+		clearOptionBit(OptionBitmask::DISABLED, false);
+	}
+}
+
 bool VehicleObjectImplementation::checkInRangeGarage() {
 	Reference<SceneObject*> garage = StructureManager::instance()->getInRangeParkingGarage(_this.getReferenceUnsafeStaticCast());
 
@@ -192,12 +221,6 @@ void VehicleObjectImplementation::repairVehicle(CreatureObject* player) {
 		// Check for Garage in Range
 		if (!checkInRangeGarage()) {
 			player->sendSystemMessage("@pet/pet_menu:repair_unrecognized_garages"); //Your vehicle does not recognize any local garages. Try again in a garage repair zone.
-			return;
-		}
-
-		// Check if Vehicle is Disabled
-		if (isDisabled()) {
-			player->sendSystemMessage("@pet/pet_menu:cannot_repair_disabled"); //You may not repair a disabled vehicle.
 			return;
 		}
 

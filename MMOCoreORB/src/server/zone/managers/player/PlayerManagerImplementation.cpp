@@ -6428,8 +6428,8 @@ bool PlayerManagerImplementation::doBurstRun(CreatureObject* player, float hamMo
 
 	Locker locker(buff);
 
-	buff->setSpeedMultiplierMod(1.822f);
-	buff->setAccelerationMultiplierMod(1.822f);
+	buff->setSpeedMultiplierMod(1.75f);
+	buff->setAccelerationMultiplierMod(1.75f);
 
 	if (cooldownModifier == 0.f)
 		buff->setStartMessage(startStringId);

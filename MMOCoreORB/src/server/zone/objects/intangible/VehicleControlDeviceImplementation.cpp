@@ -9,7 +9,6 @@
 #include "server/zone/objects/intangible/VehicleControlObserver.h"
 #include "server/zone/objects/creature/CreatureObject.h"
 #include "server/zone/objects/creature/VehicleObject.h"
-#include "server/zone/objects/creature/events/VehicleDecayTask.h"
 #include "server/zone/packets/scene/AttributeListMessage.h"
 #include "server/zone/ZoneServer.h"
 #include "server/zone/Zone.h"
@@ -156,13 +155,10 @@ void VehicleControlDeviceImplementation::spawnObject(CreatureObject* player) {
 		vehicle->setControlDevice(_this.getReferenceUnsafeStaticCast());
 	}
 
+	if (controlledObject->isVehicleObject())
+		cast<VehicleObject*>(controlledObject.get())->prepareForSpawn();
+
 	zone->transferObject(controlledObject, -1, true);
-
-	Reference<VehicleDecayTask*> decayTask = new VehicleDecayTask(controlledObject);
-
-	if (decayTask != nullptr) {
-		decayTask->execute();
-	}
 
 	if (vehicle != nullptr && controlledObject->getServerObjectCRC() == 0x32F87A54) { // Jetpack
 		controlledObject->setCustomizationVariable("/private/index_hover_height", 40, true);				  // Illusion of flying.
@@ -210,13 +206,6 @@ void VehicleControlDeviceImplementation::storeObject(CreatureObject* player, boo
 	}
 
 	Locker crossLocker(controlledObject, player);
-
-	Reference<Task*> decayTask = controlledObject->getPendingTask("decay");
-
-	if (decayTask != nullptr) {
-		decayTask->cancel();
-		controlledObject->removePendingTask("decay");
-	}
 
 	controlledObject->destroyObjectFromWorld(true);
 

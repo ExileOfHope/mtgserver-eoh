@@ -43,13 +43,24 @@ which carries forward this exception.
 --]]
 
 --appearance filename, run speed, gallop speed multiplier, gallop duration (in seconds), gallop cooldown (in seconds)
+-- NGE's speeds (mount_movement_speeds.tab, by the species' skeleton). The gallop multiplier is NGE's gallop speed / run speed.
+-- Every appearance that can be trained as a mount (datatables/mount/valid_scale_range.iff) needs a row: without one, the
+-- mount has its wild speed and /gallop does nothing.
 mountSpeedData = {
-	{"appearance/bantha_hue.sat", 7, 1.286, 165, 680},
-	{"appearance/bol_hue.sat", 7.5, 1.3, 180, 660},
-	{"appearance/brackaset_hue.sat", 7.5, 1.133, 300, 780},
-	{"appearance/carrion_spat_hue.sat", 7.5, 1.533, 120, 600},
-	{"appearance/cu_pa_hue.sat", 6.8, 1.544, 125, 600},
-	{"appearance/dewback_hue.sat", 7.5, 1.3, 180, 660},
-	{"appearance/falumpaset_hue.sat", 7.5, 1.133, 300, 780},
-	{"appearance/kaadu_hue.sat", 7.5, 1.533, 120, 600},
+	{"appearance/bantha_hue.sat", 12, 1.333, 180, 680},
+	{"appearance/bol_hue.sat", 12.5, 1.26, 180, 660},
+	{"appearance/bolotaur.sat", 12.5, 1.26, 180, 660},
+	{"appearance/brackaset_hue.sat", 12.5, 1.24, 300, 780},
+	{"appearance/carrion_spat_hue.sat", 12.5, 1.32, 180, 600},
+	{"appearance/cu_pa_hue.sat", 11.8, 1.314, 180, 600},
+	{"appearance/dewback_hue.sat", 12.5, 1.26, 180, 660},
+	{"appearance/falumpaset_hue.sat", 12.5, 1.24, 300, 780},
+	{"appearance/gronda_hue.sat", 12, 1.333, 180, 680},
+	{"appearance/kaadu_hue.sat", 12.5, 1.32, 180, 600},
+	{"appearance/kashyyyk_bantha.sat", 12, 1.333, 180, 680},
+	{"appearance/nerf_hue.sat", 12.5, 1.28, 180, 680},
+	{"appearance/snorbal_hue.sat", 12, 1.333, 180, 680},
+	{"appearance/tauntaun_hue.sat", 11.8, 1.314, 180, 600},
+	{"appearance/thune_hue.sat", 12, 1.333, 180, 680},
+	{"appearance/varactyl.sat", 13.5, 1.222, 180, 600},
 }

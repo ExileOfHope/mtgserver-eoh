@@ -680,8 +680,8 @@ TEST(MustafarForemanConsumableBuffTest, SprintStim) {
 	Reference<Buff*> run = target->getBuff(crc);
 	ASSERT_NE(run, nullptr);
 	EXPECT_EQ(run->getBuffDuration(), 60);
-	EXPECT_NEAR(target->getSpeedMultiplierMod(), 1.822f, 0.0025f);
-	EXPECT_NEAR(target->getAccelerationMultiplierMod(), 1.822f, 0.0025f);
+	EXPECT_NEAR(target->getSpeedMultiplierMod(), 1.75f, 0.0025f);
+	EXPECT_NEAR(target->getAccelerationMultiplierMod(), 1.75f, 0.0025f);
 	EXPECT_FALSE(target->checkCooldownRecovery("burstrun"));
 	EXPECT_EQ(target->getHAM(CreatureAttribute::HEALTH), 100);
 	EXPECT_EQ(target->getHAM(CreatureAttribute::ACTION), 100);
