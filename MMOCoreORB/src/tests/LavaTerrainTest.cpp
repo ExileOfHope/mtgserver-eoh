@@ -1,4 +1,5 @@
-// Terrain records: water types on lake boundaries, NGE's fixed-height roads, the other roads, rivers, filters, and the ribbon surface.
+// Terrain records: water types on lake boundaries, NGE's fixed-height roads, the other roads, rivers, terraces, noise, filters,
+// and the ribbon surface.
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -11,9 +12,11 @@
 #include "gtest/gtest.h"
 #include "terrain/manager/TerrainManager.h" // before PerlinNoise.h, whose macros break gmock
 #include "terrain/ProceduralTerrainAppearance.h"
+#include "terrain/PerlinNoise.h"
 #include "terrain/RadialGroup.h"
 #include "terrain/layer/affectors/AffectorRiver.h"
 #include "terrain/layer/affectors/AffectorRoad.h"
+#include "terrain/layer/affectors/AffectorHeightTerrace.h" // needs the base class from the two above
 #include "terrain/layer/boundaries/BoundaryPolygon.h"
 #include "terrain/layer/boundaries/BoundaryRectangle.h"
 #include "terrain/layer/filters/FilterBitmap.h"
@@ -649,6 +652,47 @@ TEST(RiverTest, TheTerrainRunsIt) {
 	EXPECT_TRUE(affector.isHeightTypeAffector());
 	EXPECT_FALSE(affector.isEnvoronmentTypeAffector());
 	EXPECT_TRUE(affector.isEnabled());
+}
+
+// A terrace (AHTR 0004) with 40 m steps; flatRatio is the flat share of each step.
+float terraceHeight(float flatRatio, float base) {
+	AffectorHeightTerrace terrace;
+	readRecord(form("AHTR", form("0004", header("terrace") + chunk("DATA", floatBytes(flatRatio) + floatBytes(40)))), terrace);
+	terrace.process(0, 0, 1, base, nullptr);
+	return base;
+}
+
+TEST(TerraceTest, GroundAboveZeroTakesTheStepUnderneath) {
+	EXPECT_FLOAT_EQ(40, terraceHeight(0.5f, 50));
+	EXPECT_FLOAT_EQ(70, terraceHeight(0.5f, 75));
+	EXPECT_FLOAT_EQ(40, terraceHeight(1, 75));
+}
+
+// Below 0 m too, the step is the one underneath, not the one above.
+TEST(TerraceTest, GroundBelowZeroTakesTheStepUnderneath) {
+	EXPECT_FLOAT_EQ(-60, terraceHeight(0.5f, -50));
+	EXPECT_FLOAT_EQ(-10, terraceHeight(0.5f, -5));
+	EXPECT_FLOAT_EQ(-80, terraceHeight(1, -50));
+}
+
+TEST(TerraceTest, GroundAtZeroStays) {
+	EXPECT_FLOAT_EQ(0, terraceHeight(0.5f, 0));
+	EXPECT_FLOAT_EQ(0, terraceHeight(1, 0));
+}
+
+// The game adds 4096 to a noise position in single precision, which rounds the position to 1/2048.
+TEST(PerlinNoiseTest, PositionsAreRoundedLikeTheGames) {
+	trn::ptat::Random random;
+	random.setSeed(1234);
+	PerlinNoise noise(&random);
+	noise.init();
+
+	double nearZero[] = {0.0001f, 0}, position[] = {12.3456f, -7.6543f}, rounded[] = {25284 / 2048., -15676 / 2048.};
+	EXPECT_EQ(0, noise.noise2(nearZero));
+	EXPECT_NE(0, noise.noise2(position));
+	EXPECT_EQ(noise.noise2(rounded), noise.noise2(position));
+	EXPECT_EQ(0, noise.noise1(0.0001f));
+	EXPECT_EQ(noise.noise1(rounded[0]), noise.noise1(position[0]));
 }
 
 // FBIT 0001 adds a gain after the maximum. How NGE applies it is not decoded, and every one on Mustafar is 0, so

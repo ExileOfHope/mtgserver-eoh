@@ -243,26 +243,14 @@ TEST_F(BasicTerrainTest, MustafarProfileRoadsMatchTheClient) {
 		EXPECT_NEAR(terrain.getHeight(point[0], point[1]), point[2], 0.02) << point[0] << ", " << point[1];
 }
 
-// The other planets' roads and Dathomir's two rivers. The expected heights are the client's, at road cores, road edge
-// bands, river beds and river banks; the last Dathomir point is just outside a river.
-TEST_F(BasicTerrainTest, RoadsAndRiversMatchTheClient) {
-	struct Planet {
-		const char* name;
-		std::vector<Vector3> points;  // x, y, height
-	};
-	const std::vector<Planet> planets = {
-		{"corellia", {{-3280.6201f, 2870.9677f, 58.445564f}, {-3442.487f, 3341.7532f, 78.f}}},
-		{"dantooine", {{-602.4573f, 2511.5043f, 3.f}, {-681.1817f, 2323.7348f, 2.551754f}}},
-		{"dathomir", {{263.4211f, 4732.3667f, 347.101562f}, {3132.4549f, 1623.9871f, 86.87072f},
-			{3623.1053f, 1554.0789f, 77.481667f}, {3614.915f, 1561.4219f, 85.783104f}, {3009.3333f, 1332.6667f, 65.626991f},
-			{3006.691f, 1342.3112f, 70.237984f}, {3614.1704f, 1562.0895f, 87.824722f}}},
-		{"endor", {{-3027.45f, 5099.f, 136.999054f}, {3611.25f, 4804.f, 79.556f}}},
-		{"naboo", {{5182.3572f, -1498.6892f, 344.637726f}, {4802.1075f, -1484.8572f, 336.496796f}}},
-		{"tatooine", {{-12.4092f, -5480.0639f, 30.f}, {-909.4934f, -3834.2609f, 19.314688f}}},
-		{"yavin4", {{-2720.8177f, -3772.8141f, 67.253136f}, {-2719.5166f, -3769.5111f, 75.480728f}}}
-	};
+namespace {
+struct PlanetHeights {
+	const char* name;
+	std::vector<Vector3> points;  // x, y, height
+};
 
-	for (const Planet& planet : planets) {
+void expectHeights(const std::vector<PlanetHeights>& planets) {
+	for (const PlanetHeights& planet : planets) {
 		const std::string path = std::string("terrain/") + planet.name + ".trn";
 		std::string bytes = archiveFile(path.c_str());
 
@@ -275,6 +263,34 @@ TEST_F(BasicTerrainTest, RoadsAndRiversMatchTheClient) {
 		for (const Vector3& point : planet.points)
 			EXPECT_NEAR(terrain.getHeight(point.getX(), point.getY()), point.getZ(), 0.02) << planet.name << " " << point.getX() << ", " << point.getY();
 	}
+}
+}  // namespace
+
+// The other planets' roads and Dathomir's two rivers. The expected heights are the client's, at road cores, road edge
+// bands, river beds and river banks; the last Dathomir point is just outside a river.
+TEST_F(BasicTerrainTest, RoadsAndRiversMatchTheClient) {
+	expectHeights({
+		{"corellia", {{-3280.6201f, 2870.9677f, 58.445564f}, {-3442.487f, 3341.7532f, 78.f}}},
+		{"dantooine", {{-602.4573f, 2511.5043f, 3.f}, {-681.1817f, 2323.7348f, 2.551754f}}},
+		{"dathomir", {{263.4211f, 4732.3667f, 347.101562f}, {3132.4549f, 1623.9871f, 86.87072f},
+			{3623.1053f, 1554.0789f, 77.481667f}, {3614.915f, 1561.4219f, 85.783104f}, {3009.3333f, 1332.6667f, 65.626991f},
+			{3006.691f, 1342.3112f, 70.237984f}, {3614.1704f, 1562.0895f, 87.824722f}}},
+		{"endor", {{-3027.45f, 5099.f, 136.999054f}, {3611.25f, 4804.f, 79.556f}}},
+		{"naboo", {{5182.3572f, -1498.6892f, 344.637726f}, {4802.1075f, -1484.8572f, 336.496796f}}},
+		{"tatooine", {{-12.4092f, -5480.0639f, 30.f}, {-909.4934f, -3834.2609f, 19.314688f}}},
+		{"yavin4", {{-2720.8177f, -3772.8141f, 67.253136f}, {-2719.5166f, -3769.5111f, 75.480728f}}}
+	});
+}
+
+// Open ground. The expected heights are the client's. Endor and Naboo have terraces below 0 m; on Dathomir and Yavin 4
+// the noise's rounding decides on which side of a sharp edge the point lies.
+TEST_F(BasicTerrainTest, OpenGroundMatchesTheClient) {
+	expectHeights({
+		{"dathomir", {{-511.5f, 2048.5f, 82.099869f}, {4352.5f, 5376.5f, 57.296734f}}},
+		{"endor", {{5632.5f, 5376.5f, 129.846298f}, {512.5f, 3072.5f, 138.135223f}}},
+		{"naboo", {{1536.5f, -7423.5f, -293.457397f}}},
+		{"yavin4", {{3584.5f, -5631.5f, 86.456444f}, {2560.5f, -511.5f, 168.21077f}}}
+	});
 }
 
 TEST_F(BasicTerrainTest, MustafarHeightsMatchTheClientFile) {

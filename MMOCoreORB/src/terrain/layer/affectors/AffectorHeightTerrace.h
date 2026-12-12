@@ -58,7 +58,8 @@ public:
 		//float var1 = height + height;
 		float var1 = fmod(baseValue, height);
 
-		if (baseValue == 0) {
+		// fmod keeps the sign, so below 0 m this reaches the step underneath, as in the game.
+		if (baseValue < 0) {
 			var1 += height;
 		}
 

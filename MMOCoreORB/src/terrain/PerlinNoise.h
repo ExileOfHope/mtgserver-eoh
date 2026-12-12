@@ -37,8 +37,9 @@ class PerlinNoise {
 
 #define lerp(t, a, b) ( a + t * (b - a) )
 
+// The game adds N in single precision. The rounding is part of its terrain: layers with sharp edges turn it into metres.
 #define setup(i,b0,b1,r0,r1, n)\
-                t = (double)vec[i] + (double)N;\
+                t = (float)((double)(float)vec[i] + (double)N);\
                 n = t < 0.0 && t != (double)(int32_t)t;\
                 b0 = ((int)t - n) & BM;\
                 b1 = (b0+1) & BM;\
