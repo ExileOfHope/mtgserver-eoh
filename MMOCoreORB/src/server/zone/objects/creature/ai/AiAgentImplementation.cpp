@@ -58,6 +58,7 @@
 #include "templates/mobile/MobileOutfit.h"
 #include "templates/mobile/MobileOutfitGroup.h"
 #include "templates/SharedObjectTemplate.h"
+#include "templates/creature/SharedCreatureObjectTemplate.h"
 #include "server/zone/objects/player/FactionStatus.h"
 #include "templates/params/ObserverEventType.h"
 #include "server/zone/managers/gcw/observers/ImperialChatObserver.h"
@@ -147,6 +148,14 @@ void AiAgentImplementation::initializeTransientMembers() {
 
 void AiAgentImplementation::notifyLoadFromDatabase() {
 	CreatureObjectImplementation::notifyLoadFromDatabase();
+
+	// Speeds are saved with the creature, so a pet would keep those its template had when it was made
+	auto creatureTemplate = dynamic_cast<SharedCreatureObjectTemplate*>(getObjectTemplate());
+
+	if (creatureTemplate != nullptr && creatureTemplate->getSpeed().size() > 1) {
+		runSpeed = creatureTemplate->getSpeed().get(0);
+		walkSpeed = creatureTemplate->getSpeed().get(1);
+	}
 
 	if (isPet()) {
 		auto strongControlDevice = controlDevice.get().castTo<PetControlDevice*>();

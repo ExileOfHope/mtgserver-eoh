@@ -24,6 +24,8 @@
 #include "server/zone/objects/creature/commands/CreatureSnareAttackCommand.h"
 #include "server/zone/objects/creature/commands/CreatureKnockdownAttackCommand.h"
 #include "templates/creature/SharedCreatureObjectTemplate.h"
+#include "templates/manager/DataArchiveStore.h"
+#include "templates/manager/TemplateManager.h"
 #include "server/zone/objects/player/components/EquipHamBonus.h"
 #include "server/zone/objects/tangible/components/JediRobeAttributeListComponent.h"
 
@@ -448,6 +450,48 @@ TEST(ObiwanCrystalBuffTest, DamageFactorSurvivesForceRunAndFeignActivationExpiry
 	}
 	EXPECT_TRUE(target->hasBuff(unrelatedCRC));
 	EXPECT_EQ(target->getSkillMod("private_attack_accuracy"), 25);
+}
+
+// A pet's speeds are saved with it, and loading puts them over the ones from its template.
+TEST(PetSpeedTest, LoadingASavedPetTakesTheSpeedsFromItsTemplate) {
+	ASSERT_TRUE(ConfigManager::instance()->loadConfigData());
+	DataArchiveStore::instance()->loadTres(ConfigManager::instance()->getTrePath(), ConfigManager::instance()->getTreFiles());
+	auto templateManager = TemplateManager::instance();
+
+	if (templateManager->loadedTemplatesCount == 0)
+		templateManager->loadLuaTemplates();
+
+	// A listed mount, a mount missing from pet_manager.lua, a droid and two faction pets
+	for (const char* name : {"object/mobile/bantha.iff", "object/mobile/blurrg.iff", "object/mobile/r2_crafted.iff",
+			"object/mobile/atst.iff", "object/mobile/dressed_stormtrooper_m.iff"}) {
+		SCOPED_TRACE(name);
+		const uint32 crc = String(name).hashCode();
+		auto petTemplate = dynamic_cast<SharedCreatureObjectTemplate*>(templateManager->getTemplate(crc));
+		ASSERT_NE(petTemplate, nullptr);
+		ASSERT_GT(petTemplate->getSpeed().size(), 1);
+		const float run = petTemplate->getSpeed().get(0), walk = petTemplate->getSpeed().get(1);
+
+		Reference<AiAgent*> pet = new AiAgent();
+		Locker locker(pet);
+		pet->setServerObjectCRC(crc);
+		pet->initializeContainerObjectsMap();
+		pet->loadTemplateData(petTemplate);
+
+		// As read from the database: the speeds its template had then, half grown, trained as a mount, slowed by a buff
+		pet->setRunSpeed(run - 1.f, false);
+		pet->setWalkSpeed(walk + 1.f, false);
+		pet->setHeight(0.7f, false);
+		pet->setOptionBit(0x1000, false);
+		pet->setSpeedMultiplierMod(0.5f, false);
+
+		pet->notifyLoadFromDatabase();
+
+		EXPECT_FLOAT_EQ(pet->getRunSpeed(), run);
+		EXPECT_FLOAT_EQ(pet->getWalkSpeed(), walk);
+		EXPECT_FLOAT_EQ(pet->getHeight(), 0.7f);
+		EXPECT_TRUE(pet->getOptionsBitmask() & 0x1000);
+		EXPECT_FLOAT_EQ(pet->getSpeedMultiplierMod(), 0.5f);
+	}
 }
 
 TEST(MustafarDecrepitDebuffTest, MapsNgeDebuffsToPreCuStats) {
