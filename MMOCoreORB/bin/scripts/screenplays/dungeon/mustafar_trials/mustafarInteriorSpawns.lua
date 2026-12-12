@@ -207,6 +207,9 @@ function MustafarInteriorSpawns:moveToCurrentPoint(pMobile)
 		return
 	end
 
+	-- Creatures walk straight home after noticing a player or a fight, so home is always the point this one is walking to
+	AiAgent(pMobile):setHomeLocation(point[2], point[3], point[4], getSceneObject(cellID))
+
 	AiAgent(pMobile):clearPatrolPoints()
 	AiAgent(pMobile):setNextPosition(point[2], point[3], point[4], cellID)
 end
