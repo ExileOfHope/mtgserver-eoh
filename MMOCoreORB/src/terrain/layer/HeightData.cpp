@@ -26,46 +26,21 @@ void HeightData::parseFromIffStream(engine::util::IffStream* iffStream, Version<
 
 	for (int i = 0; i < number; i++) {
 		Segment* sgmt = new Segment();
-
-#ifdef DEBUG_AFFECTOR_ROAD
-		Logger::console.info(true) << "HeightData - Adding segment #" << i;
-#endif
-
 		sgmt->readObject(iffStream);
 
 		segments.add(sgmt);
 	}
-
-#ifdef DEBUG_AFFECTOR_ROAD
-	Logger::console.info(true) << "HeightData finished loading segments - Total Segments: " << segments.size();
-#endif
 }
 
-void HeightData::findNearestHeight(float& baseValue, Vector3 worldPosition, Vector3 roadStart, Vector3 roadCenter, float direction) {
-	float zCoord = 0.f;
+bool HeightData::getHeight(const RoadLinePoint& point, float& height) const {
+	if (!point.onSegment)
+		return getControlPointHeight(point.index, height);
 
-#ifdef DEBUG_AFFECTOR_ROAD
-	Logger::console.info(true) << "HeightData::findNearestHeight called - roadX: " << roadStart.getX() << " roadY: " << roadStart.getY() << " Total Segments to check: " << segments.size();
-#endif
-
-	for (int i = 0; i < segments.size(); ++i) {
-		Segment* segment = segments.get(i);
-
-		if (segment == nullptr || !segment->hasInitialCoordinate(roadStart.getX(), roadStart.getY()))
-			continue;
-
-		segment->findNearestHeight(baseValue, worldPosition, roadCenter, direction);
-
-		break;
-	}
-}
-
-bool HeightData::getProfileHeight(int segment, float x, float y, float& height) const {
-	return segment >= 0 && segment < segments.size() && segments.get(segment)->getProfileHeight(x, y, height);
+	return point.index < segments.size() && segments.get(point.index)->getProfileHeight(point.x, point.y, height);
 }
 
 bool HeightData::getControlPointHeight(int point, float& height) const {
-	if (point < 0 || point > segments.size() || segments.size() == 0)
+	if (point > segments.size() || segments.size() == 0)
 		return false;
 
 	return point < segments.size() ? segments.get(point)->getFirstHeight(height) : segments.get(point - 1)->getLastHeight(height);

@@ -1,4 +1,4 @@
-// Terrain records: water types on lake boundaries, NGE's fixed-height roads, the other roads, filters, and the ribbon surface.
+// Terrain records: water types on lake boundaries, NGE's fixed-height roads, the other roads, rivers, filters, and the ribbon surface.
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
@@ -12,6 +12,7 @@
 #include "terrain/manager/TerrainManager.h" // before PerlinNoise.h, whose macros break gmock
 #include "terrain/ProceduralTerrainAppearance.h"
 #include "terrain/RadialGroup.h"
+#include "terrain/layer/affectors/AffectorRiver.h"
 #include "terrain/layer/affectors/AffectorRoad.h"
 #include "terrain/layer/boundaries/BoundaryPolygon.h"
 #include "terrain/layer/boundaries/BoundaryRectangle.h"
@@ -124,6 +125,18 @@ std::string straightRoadRecord(const char* version = "0006") {
 	return profileRoadRecord({{0, 0}, {100, 0}}, {{{{0, 10, 0}, {25, 14, 0}, {50, 12, 0}, {75, 20, 0}, {100, 20, 0}}}}, version);
 }
 
+// ARIV 0005: a river from (0, 0) to (200, 0), 40 m wide and 5 m deep, along a profile that climbs from 10 to 30. The
+// edge band is half the width left by the river's own narrowing.
+std::string riverRecord(bool withProfile = true) {
+	std::vector<RoadProfile> profile;
+	if (withProfile)
+		profile.push_back({{{0, 10, 0}, {100, 20, 0}, {200, 30, 0}}});
+	std::string data = littleEndian(2) + floatBytes(0) + floatBytes(0) + floatBytes(200) + floatBytes(0);
+	data += floatBytes(40) + littleEndian(1) + littleEndian(2) + littleEndian(3) + floatBytes(0.5f) + floatBytes(5) + floatBytes(1);
+	data += littleEndian(0) + floatBytes(2) + floatBytes(30) + floatBytes(2) + std::string("water\0", 6);
+	return form("ARIV", form("0005", header("river") + form("DATA", profileChunks(profile) + chunk("DATA", data))));
+}
+
 // FBIT: bitmap 0, linear feathering, range 0.2 to 0.8; 0001 adds the gain.
 std::string bitmapFilterRecord(const char* version, float gain) {
 	std::string parm = littleEndian(0) + littleEndian(0) + floatBytes(0) + floatBytes(0.2f) + floatBytes(0.8f);
@@ -140,7 +153,7 @@ void readRecord(const std::string& record, T& object) {
 	object.readObject(&stream);
 }
 
-float roadHeight(AffectorRoad& road, float x, float y, float amount, float base) {
+float roadHeight(AffectorProceduralRule& road, float x, float y, float amount, float base) {
 	road.process(x, y, amount, base, nullptr);
 	return base;
 }
@@ -565,23 +578,77 @@ TEST(ProfileRoadTest, ProfileEndsHaveAHeight) {
 	for (int segment = 0; segment < 2; ++segment) {
 		for (const auto& end : ends) {
 			float height = NAN;
-			EXPECT_TRUE(profile.getProfileHeight(segment, end[0], 0, height));
+			EXPECT_TRUE(profile.getHeight({end[0], 0, 0, segment, true}, height));
 			EXPECT_FLOAT_EQ(end[1], height) << "segment " << segment << ", x " << end[0];
 		}
 	}
 
 	float height = 5;
-	EXPECT_FALSE(profile.getProfileHeight(2, 0, 0, height));
+	EXPECT_FALSE(profile.getHeight({0, 0, 0, 2, true}, height));
 	EXPECT_FLOAT_EQ(5, height);
 }
 
-// Every other planet's roads are AROA 0005 and keep Core3's earlier rule for now: no edge band, a hard edge at 0.35
-// of the width, and one height for a segment that ends level.
-TEST(ProfileRoadTest, OtherPlanetsKeepTheEarlierRule) {
-	AffectorRoad road;
+// Every other planet's roads are AROA 0005, which has no place for fixed heights. The rule is the same.
+TEST(ProfileRoadTest, OtherPlanetsFollowTheSameRule) {
+	AffectorRoad road, mustafar;
 	readRecord(straightRoadRecord("0005"), road);
-	EXPECT_FLOAT_EQ(10, roadHeight(road, 60, 3.4f, 1, 0));
-	EXPECT_FLOAT_EQ(7, roadHeight(road, 60, 3.75f, 1, 7));
+	readRecord(straightRoadRecord("0006"), mustafar);
+	EXPECT_FLOAT_EQ(15.2f, roadHeight(road, 60, -2.5f, 1, 0));
+	EXPECT_NEAR(3, roadHeight(road, 50, 3.75f, 1, 0), 1e-4);
+
+	for (float x = -6; x <= 106; x += 0.7f) {
+		for (float y = -6; y <= 6; y += 0.3f)
+			EXPECT_EQ(roadHeight(mustafar, x, y, 1, 7), roadHeight(road, x, y, 1, 7)) << x << ", " << y;
+	}
+}
+
+// The game narrows a river with noise along its length. At every whole 100 m the noise is exactly half, so here the
+// river reaches 10 m from its centre line and its bed 5 m.
+TEST(RiverTest, BedIsTheTrenchDepthBelowTheProfile) {
+	AffectorRiver river;
+	readRecord(riverRecord(), river);
+	EXPECT_NEAR(15, roadHeight(river, 100, 0, 1, 30), 1e-4);
+	EXPECT_NEAR(15, roadHeight(river, 100, -4.9f, 1, 30), 1e-4);
+	EXPECT_NEAR(5, roadHeight(river, 0, 4.9f, 1, 30), 1e-4);
+	EXPECT_NEAR(25, roadHeight(river, 200, 4.9f, 1, 30), 1e-4);
+}
+
+TEST(RiverTest, BankBlendsWithTheSquareOfTheDistance) {
+	AffectorRiver river;
+	readRecord(riverRecord(), river);
+	EXPECT_NEAR(15 + 15 * 0.64f, roadHeight(river, 100, 8, 1, 30), 1e-3);
+	EXPECT_NEAR(15 + 15 * 0.36f, roadHeight(river, 100, -6, 1, 30), 1e-3);
+}
+
+TEST(RiverTest, OutsideTheNarrowedWidthIsUntouched) {
+	AffectorRiver river;
+	readRecord(riverRecord(), river);
+	EXPECT_FLOAT_EQ(30, roadHeight(river, 100, 10.1f, 1, 30));
+	EXPECT_FLOAT_EQ(30, roadHeight(river, 100, -21, 1, 30));
+	EXPECT_FLOAT_EQ(30, roadHeight(river, 221, 0, 1, 30));
+}
+
+TEST(RiverTest, LayerAmountIsNotAFactor) {
+	AffectorRiver river;
+	readRecord(riverRecord(), river);
+	EXPECT_NEAR(15, roadHeight(river, 100, 0, 0.5f, 30), 1e-4);
+	EXPECT_FLOAT_EQ(30, roadHeight(river, 100, 0, 0, 30));
+}
+
+TEST(RiverTest, WithoutAProfileTheGroundStays) {
+	AffectorRiver river;
+	readRecord(riverRecord(false), river);
+	EXPECT_FLOAT_EQ(30, roadHeight(river, 100, 0, 1, 30));
+}
+
+// The terrain only runs affectors that say they change heights and are switched on.
+TEST(RiverTest, TheTerrainRunsIt) {
+	AffectorRiver river;
+	readRecord(riverRecord(), river);
+	AffectorProceduralRule& affector = river;
+	EXPECT_TRUE(affector.isHeightTypeAffector());
+	EXPECT_FALSE(affector.isEnvoronmentTypeAffector());
+	EXPECT_TRUE(affector.isEnabled());
 }
 
 // FBIT 0001 adds a gain after the maximum. How NGE applies it is not decoded, and every one on Mustafar is 0, so
