@@ -121,10 +121,14 @@ function PatrolSpawner:moveToCurrentPoint(pMobile)
 	end
 
 	local x, y = self:getCurrentPoint(pMobile)
+	local z = getWorldFloor(x, y, self.zoneName)
+
+	-- Creatures walk straight home after noticing a player or a fight, so home is always the point this one is walking to
+	AiAgent(pMobile):setHomeLocation(x, z, y, nil)
 
 	-- Drop any idle-tree random wander points so the scripted route owns movement
 	AiAgent(pMobile):clearPatrolPoints()
-	AiAgent(pMobile):setNextPosition(x, getWorldFloor(x, y, self.zoneName), y, 0)
+	AiAgent(pMobile):setNextPosition(x, z, y, 0)
 end
 
 function PatrolSpawner:advancePatrol(pMobile)
