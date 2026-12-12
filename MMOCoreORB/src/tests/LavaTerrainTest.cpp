@@ -1,4 +1,5 @@
 // Terrain records: water types on lake boundaries, NGE's fixed-height roads and filters, and the ribbon surface.
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -6,6 +7,7 @@
 #include <string>
 
 #include "gtest/gtest.h"
+#include "terrain/manager/TerrainManager.h" // before PerlinNoise.h, whose macros break gmock
 #include "terrain/ProceduralTerrainAppearance.h"
 #include "terrain/RadialGroup.h"
 #include "terrain/layer/affectors/AffectorRoad.h"
@@ -145,6 +147,53 @@ std::string readFile(const std::string& path) {
 	std::ifstream in(path, std::ios::binary);
 	return std::string(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
 }
+// A terrain with nothing but its global water table, of type 0.
+class GlobalTableTerrain : public ProceduralTerrainAppearance {
+public:
+	GlobalTableTerrain(float height) {
+		useGlobalWaterTable = 1;
+		globalWaterTableHeight = height;
+	}
+};
+
+// Flat ground at 3 m, with a lake of type 0 from (0, 0) to (100, 100) unless lakeHeight is NAN.
+class FlatTerrain : public TerrainAppearance {
+	float lakeHeight;
+
+public:
+	FlatTerrain(float lakeHeight) : lakeHeight(lakeHeight) {
+	}
+
+	bool load(IffStream*) override {
+		return true;
+	}
+
+	float getSize() const override {
+		return 1024;
+	}
+
+	float getHeight(float, float) const override {
+		return 3;
+	}
+
+	bool getWater(float x, float y, float& waterHeight) const override {
+		if (std::isnan(lakeHeight) || x < 0 || y < 0 || x > 100 || y > 100)
+			return false;
+
+		waterHeight = lakeHeight;
+		return true;
+	}
+};
+
+// FlatTerrain with ribbonFile's quad.
+class RibbonTerrainManager : public TerrainManager {
+public:
+	RibbonTerrainManager(float lakeHeight = NAN) {
+		std::string data = ribbonFile("terrain/mustafar.trn");
+		terrainData = new FlatTerrain(lakeHeight);
+		EXPECT_TRUE(loadRibbonSurface(reinterpret_cast<const uint8*>(data.data()), data.size(), "terrain/mustafar.trn", ribbonSurface));
+	}
+};
 }  // namespace
 
 TEST(BoundaryPolygonTest, Reads0006WaterType) {
@@ -160,33 +209,136 @@ TEST(BoundaryPolygonTest, Reads0005AsType0) {
 	EXPECT_FLOAT_EQ(5, height);
 }
 
-// Mustafar's lava sea (height 0) contains 40 higher lava lakes, listed after it. Lava contact needs the highest
-// surface of that type at the point, not the first boundary found.
-TEST(WaterSurfaceTest, HighestSurfaceOfTypeWins) {
-	BoundaryPolygon sea, lake, water;
+// The water at a point is the highest surface there: Mustafar's lava sea (0 m) is listed before the higher lakes
+// inside it, and four lakes at Naboo's Keren lie inside a lower one.
+TEST(WaterSurfaceTest, HighestSurfaceWinsInEitherOrder) {
+	BoundaryPolygon sea, lake;
 	readLake(lakeRecord(true, 1, 0, 100), sea);
-	readLake(lakeRecord(true, 1, 5, 10), lake);
-	readLake(lakeRecord(true, 0, 8, 10), water);
-	ProceduralTerrainAppearance terrain;
-	terrain.insertWaterBoundary(&sea);
-	terrain.insertWaterBoundary(&lake);
-	terrain.insertWaterBoundary(&water);
+	readLake(lakeRecord(true, 0, 5, 10), lake);
+
+	for (bool seaFirst : {true, false}) {
+		ProceduralTerrainAppearance terrain;
+		terrain.insertWaterBoundary(seaFirst ? &sea : &lake);
+		terrain.insertWaterBoundary(seaFirst ? &lake : &sea);
+
+		float height = -1;
+		int type = -1;
+		ASSERT_TRUE(terrain.getWater(5, 5, height, type));
+		EXPECT_FLOAT_EQ(5, height);
+		EXPECT_EQ(0, type);
+		ASSERT_TRUE(terrain.getWater(50, 50, height, type));
+		EXPECT_FLOAT_EQ(0, height);
+		EXPECT_EQ(1, type);
+		EXPECT_FALSE(terrain.getWater(150, 150, height, type));
+		ASSERT_TRUE(terrain.getWater(5, 5, height));
+		EXPECT_FLOAT_EQ(5, height);
+	}
+}
+
+TEST(WaterSurfaceTest, FirstInTheFileWinsAtEqualHeights) {
+	BoundaryPolygon lava, water;
+	readLake(lakeRecord(true, 1, 5), lava);
+	readLake(lakeRecord(true, 0, 5), water);
+	ProceduralTerrainAppearance lavaFirst, waterFirst;
+	lavaFirst.insertWaterBoundary(&lava);
+	lavaFirst.insertWaterBoundary(&water);
+	waterFirst.insertWaterBoundary(&water);
+	waterFirst.insertWaterBoundary(&lava);
 
 	float height = -1;
-	ASSERT_TRUE(terrain.getWaterSurface(5, 5, 1, height));
-	EXPECT_FLOAT_EQ(5, height);
-	ASSERT_TRUE(terrain.getWaterSurface(50, 50, 1, height));
-	EXPECT_FLOAT_EQ(0, height);
-	ASSERT_TRUE(terrain.getWaterSurface(5, 5, 0, height));
-	EXPECT_FLOAT_EQ(8, height);
-	EXPECT_FALSE(terrain.getWaterSurface(150, 150, 1, height));
-	EXPECT_FALSE(terrain.getWaterSurface(50, 50, 0, height));
+	int type = -1;
+	ASSERT_TRUE(lavaFirst.getWater(5, 5, height, type));
+	EXPECT_EQ(1, type);
+	ASSERT_TRUE(waterFirst.getWater(5, 5, height, type));
+	EXPECT_EQ(0, type);
+}
 
-	// getWater is unchanged: the first boundary found.
+// The global water table is one more surface, of type 0.
+TEST(WaterSurfaceTest, GlobalTableIsOneMoreSurface) {
+	BoundaryPolygon lava;
+	readLake(lakeRecord(true, 1, 5), lava);
+	GlobalTableTerrain above(8), below(2);
+	above.insertWaterBoundary(&lava);
+	below.insertWaterBoundary(&lava);
+
+	float height = -1;
+	int type = -1;
+	ASSERT_TRUE(above.getWater(5, 5, height, type));
+	EXPECT_FLOAT_EQ(8, height);
+	EXPECT_EQ(0, type);
+	ASSERT_TRUE(below.getWater(5, 5, height, type));
+	EXPECT_FLOAT_EQ(5, height);
+	EXPECT_EQ(1, type);
+	ASSERT_TRUE(below.getWater(50, 50, height, type));
+	EXPECT_FLOAT_EQ(2, height);
+	EXPECT_EQ(0, type);
+}
+
+// At equal heights the global table comes before the boundaries, and both before the ribbons, as in the client.
+TEST(WaterSurfaceTest, GlobalTableWinsAtEqualHeights) {
+	BoundaryPolygon lava;
+	readLake(lakeRecord(true, 1, 5), lava);
+	GlobalTableTerrain terrain(5);
+	terrain.insertWaterBoundary(&lava);
+
+	float height = -1;
 	int type = -1;
 	ASSERT_TRUE(terrain.getWater(5, 5, height, type));
-	EXPECT_FLOAT_EQ(0, height);
+	EXPECT_FLOAT_EQ(5, height);
+	EXPECT_EQ(0, type);
+}
+
+TEST(WaterSurfaceTest, LakeWinsOverARibbonAtEqualHeights) {
+	RibbonTerrainManager terrain(7);
+	float height = -1;
+	int type = -1;
+	ASSERT_TRUE(terrain.getWaterHeightAndType(5, 5, height, type));
+	EXPECT_FLOAT_EQ(7, height);
+	EXPECT_EQ(0, type);
+}
+
+// The ribbon quad of ribbonFile lies at 7 m over (0, 0) to (10, 10); the lake reaches to (100, 100).
+TEST(WaterSurfaceTest, RibbonsCountAsLava) {
+	for (float lakeHeight : {5.f, 9.f}) {
+		RibbonTerrainManager terrain(lakeHeight);
+		float height = -1;
+		int type = -1;
+		ASSERT_TRUE(terrain.getWaterHeightAndType(5, 5, height, type));
+		EXPECT_FLOAT_EQ(lakeHeight < 7 ? 7 : 9, height);
+		EXPECT_EQ(lakeHeight < 7 ? 1 : 0, type);
+		ASSERT_TRUE(terrain.getWaterHeight(5, 5, height));
+		EXPECT_FLOAT_EQ(lakeHeight < 7 ? 7 : 9, height);
+		ASSERT_TRUE(terrain.getWaterHeightAndType(50, 50, height, type));
+		EXPECT_FLOAT_EQ(lakeHeight, height);
+		EXPECT_EQ(0, type);
+		EXPECT_FALSE(terrain.getWaterHeight(150, 150, height));
+	}
+}
+
+TEST(WaterSurfaceTest, RibbonWithoutALake) {
+	RibbonTerrainManager terrain;
+	float height = -1;
+	int type = -1;
+	ASSERT_TRUE(terrain.getWaterHeightAndType(5, 5, height, type));
+	EXPECT_FLOAT_EQ(7, height);
 	EXPECT_EQ(1, type);
+	EXPECT_FALSE(terrain.getWaterHeight(20, 5, height));
+	EXPECT_TRUE(terrain.hasLava());
+}
+
+// The ground is the terrain's own under a river: FlatTerrain's 3 m, with the surface at 7.
+TEST(WaterSurfaceTest, GroundUnderARiverIsTheTerrain) {
+	RibbonTerrainManager terrain;
+	EXPECT_FLOAT_EQ(3, terrain.getUnCachedHeight(5, 5));
+	EXPECT_FLOAT_EQ(3, terrain.getUnCachedHeight(20, 5));
+}
+
+TEST(WaterSurfaceTest, LavaRaisesAFloorAndWaterDoesNot) {
+	RibbonTerrainManager river, lake(9);
+	EXPECT_FLOAT_EQ(6.8f, river.getLavaHeldHeight(5, 5, 3, 1));
+	EXPECT_FLOAT_EQ(7.5f, river.getLavaHeldHeight(5, 5, 7.5f, 1));
+	EXPECT_FLOAT_EQ(3, river.getLavaHeldHeight(20, 5, 3, 1));
+	EXPECT_FLOAT_EQ(3, lake.getLavaHeldHeight(5, 5, 3, 1));
 }
 
 TEST(RibbonLoadTest, LoadsShippedFormat) {
@@ -215,21 +367,20 @@ TEST(RibbonLoadTest, OtherTerrainIsEmpty) {
 	EXPECT_TRUE(surface.empty());
 }
 
-TEST(RibbonLoadTest, CopiesMatchDll) {
-	// The client ribbon DLL's src folder; the test skips when it is unset.
-	const char* dllDir = std::getenv("LAVA_RIBBON_DLL_SRC");
-	if (dllDir == nullptr || *dllDir == '\0')
-		GTEST_SKIP() << "set LAVA_RIBBON_DLL_SRC to the ribbon DLL's src folder";
-	std::string dll = dllDir;
-	if (dll.back() != '/')
-		dll += "/";
+// The client keeps its own copies of the shared lava files; the test skips when its folder is not given.
+TEST(RibbonLoadTest, CopiesMatchClient) {
+	const char* clientDir = std::getenv("LAVA_CLIENT_SRC");
+	if (clientDir == nullptr || *clientDir == '\0')
+		GTEST_SKIP() << "set LAVA_CLIENT_SRC to the client folder with the shared lava files";
+	std::string client = clientDir;
+	if (client.back() != '/')
+		client += "/";
 	const std::string core3 = __FILE__;
 	const std::string here = core3.substr(0, core3.rfind("/tests/")) + "/terrain/ribbon/";
-	ASSERT_FALSE(readFile(dll + "ribbon_surface.h").empty()) << "no ribbon_surface.h in LAVA_RIBBON_DLL_SRC";
-	for (const char* name : {"ribbon_file.h", "ribbon_file.cpp", "ribbon_surface.h", "ribbon_surface.cpp"}) {
-		std::string theirs = readFile(dll + name);
-		EXPECT_FALSE(theirs.empty()) << name;
-		EXPECT_EQ(theirs, readFile(here + name)) << name;
+	for (const char* name : {"lava_rule.h", "ribbon_surface.h", "ribbon_surface.cpp", "ribbon_file.h"}) {
+		std::string ours = readFile(here + name);
+		EXPECT_FALSE(ours.empty()) << name;
+		EXPECT_EQ(ours, readFile(client + name)) << name;
 	}
 }
 
@@ -265,9 +416,10 @@ TEST(WaterSurfaceTest, LavaRectangleIsALavaSurface) {
 	terrain.insertWaterBoundary(&lava);
 
 	float height = -1;
-	ASSERT_TRUE(terrain.getWaterSurface(5, 5, 1, height));
+	int type = -1;
+	ASSERT_TRUE(terrain.getWater(5, 5, height, type));
 	EXPECT_FLOAT_EQ(7, height);
-	EXPECT_FALSE(terrain.getWaterSurface(5, 5, 0, height));
+	EXPECT_EQ(1, type);
 	EXPECT_TRUE(terrain.hasWaterType(1));
 }
 

@@ -13,24 +13,26 @@
 #include "gmock/gmock.h"
 #endif
 #include "TerrainCache.h"
+#include "terrain/ribbon/lava_rule.h"
 #include "terrain/ribbon/ribbon_surface.h"
 
 class ProceduralTerrainAppearance;
 
 class TerrainManager : public Logger, public Object {
-	Reference<TerrainAppearance*> terrainData;
-
 	TerrainCache* heightCache;
 
 	float min, max;
 
-	// Mustafar lava (LAVA_DAMAGE_DESIGN.md 6.2): the ribbon and pool surface, and whether any lake is lava.
-	RibbonSurface ribbonSurface;
 	bool lavaLakes = false;
 
 	void loadRibbons(const String& terrainFile);
 
 protected:
+	Reference<TerrainAppearance*> terrainData;
+
+	// The lava surface of Mustafar's ribbons and their pools; empty on other planets.
+	RibbonSurface ribbonSurface;
+
 	void clearCache(TerrainGenerator* generator);
 
 public:
@@ -39,24 +41,20 @@ public:
 
 	bool initialize(const String& terrainFile);
 
+	// The highest water surface at (x, y), ribbons and pools included. False, leaving waterHeight alone, where there
+	// is none.
 	inline bool getWaterHeight(float x, float y, float& waterHeight) const {
-		return terrainData->getWater(x, y, waterHeight);
+		int waterType = 0;
+
+		return getWaterHeightAndType(x, y, waterHeight, waterType);
 	}
 
-	// The water height and NGE's water type (0 water, 1 lava). Ribbons are not water.
-	inline bool getWaterHeightAndType(float x, float y, float& waterHeight, int& waterType) const {
-		return terrainData->getWater(x, y, waterHeight, waterType);
-	}
+	// getWaterHeight with that surface's NGE water type: 0 water, kLavaWaterType lava.
+	bool getWaterHeightAndType(float x, float y, float& waterHeight, int& waterType) const;
 
-	// The highest lava lake surface at (x, y) (NGE water type 1). Mustafar's lava sea contains most other lakes.
-	inline bool getLavaLakeHeight(float x, float y, float& height) const {
-		return terrainData->getWaterSurface(x, y, 1, height);
-	}
-
-	// The lava surface of a ribbon or pool at (x, y); false off the ribbons or with no ribbon data.
-	inline bool getRibbonSurface(float x, float y, float& height) const {
-		return ribbonSurface.surfaceAt(x, y, height);
-	}
+	// A floor at (x, y) raised to where a creature of this swim height is held in lava; the floor itself where the
+	// highest surface is not lava.
+	float getLavaHeldHeight(float x, float y, float floor, float swimHeight) const;
 
 	// Ribbons loaded, or a lava lake: the zone needs lava checks.
 	inline bool hasLava() const {

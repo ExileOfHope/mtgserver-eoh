@@ -93,7 +93,3 @@ bool RibbonSurface::surfaceAt(float x, float z, float& height) const {
     }
     return found;
 }
-
-float ribbonFloor(float ground, bool onRibbon, float surface) {
-    return onRibbon ? std::max(ground, surface - kRibbonWadeDepth) : ground;
-}

@@ -12,6 +12,22 @@
 #include "server/zone/objects/area/ForageAreaCollection.h"
 #include "templates/params/creature/CreatureAttribute.h"
 #include "server/zone/Zone.h"
+#include "server/zone/managers/planet/PlanetManager.h"
+#include "terrain/manager/TerrainManager.h"
+
+namespace {
+// Whether the water where the player is, if any, is lava.
+bool isLavaHere(CreatureObject* player) {
+	Zone* zone = player->getZoneUnsafe();
+	PlanetManager* planetManager = zone != nullptr ? zone->getPlanetManager() : nullptr;
+	TerrainManager* terrainManager = planetManager != nullptr ? planetManager->getTerrainManager() : nullptr;
+
+	float waterHeight = 0;
+	int waterType = 0;
+
+	return terrainManager != nullptr && terrainManager->getWaterHeightAndType(player->getPositionX(), player->getPositionY(), waterHeight, waterType) && waterType == kLavaWaterType;
+}
+}
 
 void ForageManagerImplementation::startForaging(CreatureObject* player, int forageType) {
 	if (player == nullptr)
@@ -56,7 +72,7 @@ void ForageManagerImplementation::startForaging(CreatureObject* player, int fora
 	}
 
 	//Check if player is in water for shellfish harvesting
-	if (forageType == ForageManager::SHELLFISH && !player->isInWater()){
+	if (forageType == ForageManager::SHELLFISH && (!player->isInWater() || isLavaHere(player))){
 		player->sendSystemMessage("@harvesting:in_water");
 		return;
 	}

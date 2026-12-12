@@ -271,13 +271,15 @@ int FishingManagerImplementation::checkLocation(CreatureObject* player, int qual
 	location.setX(x);
 	location.setY(y);
 
-	if (!terrainManager->getWaterHeight(x, y, z)) {
+	int waterType = 0;
+
+	if (!terrainManager->getWaterHeightAndType(x, y, z, waterType)) {
 		return BADCAST;
 	}
 
 	location.setZ(z);
 
-	if (z < zone->getHeight(x, y)) {
+	if (waterType == kLavaWaterType || z < zone->getHeight(x, y)) {
 		return NOWATER;
 	}
 
@@ -1258,7 +1260,9 @@ bool FishingManagerImplementation::checkUpdateMarker(CreatureObject* player, Vec
 
 	float newZ = location.getZ();
 
-	if (!player->getZone()->getPlanetManager()->getTerrainManager()->getWaterHeight(location.getX(), location.getY(), newZ)) {
+	int waterType = 0;
+
+	if (!player->getZone()->getPlanetManager()->getTerrainManager()->getWaterHeightAndType(location.getX(), location.getY(), newZ, waterType) || waterType == kLavaWaterType) {
 		beached = true;
 	}
 

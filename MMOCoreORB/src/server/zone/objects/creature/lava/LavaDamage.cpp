@@ -3,7 +3,6 @@
  */
 
 #include "LavaDamage.h"
-#include "terrain/ribbon/ribbon_surface.h"
 
 #include <algorithm>
 #include <cmath>
@@ -56,8 +55,4 @@ LavaStep lavaStep(bool zoneHasLava, bool isPlayer, bool dead, bool inZone, bool 
 		return LavaStep::Stop;
 
 	return LavaStep::Burn;
-}
-
-bool lavaBlocksSpawn(bool onRibbon, bool lavaLake, float lakeHeight, float ground) {
-	return onRibbon || (lavaLake && lakeHeight >= ground);
 }

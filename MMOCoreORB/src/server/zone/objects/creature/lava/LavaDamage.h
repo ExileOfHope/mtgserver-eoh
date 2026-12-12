@@ -1,7 +1,7 @@
 /*
  * LavaDamage.h
  *
- * Mustafar lava: the pure decisions behind the burn (NGE Visual Conversion/LAVA_DAMAGE_DESIGN.md 6.2).
+ * Mustafar lava: the pure decisions behind the burn.
  */
 
 #ifndef LAVADAMAGE_H_
@@ -10,6 +10,9 @@
 #include <vector>
 
 enum class LavaStep { Skip, Burn, Stop };
+
+// A creature up to this far above a lava surface is in the lava.
+constexpr float kLavaContactTolerance = 0.1f;
 
 // NGE's lava test. lavaHere: a lava lake, ribbon or pool here, whose
 // highest surface is surface. In lava when that surface lies above the ground, and the creature is in it (no more
@@ -32,8 +35,5 @@ float lavaTickDamage(float maxPool, float percent, float resistance);
 // Skip: nothing to do (the zone has no lava, or the creature is not a player: NGE burns players only). Stop: not
 // burning (dead, out of the zone, in a cell, out of the lava, or immune). Burn: in the lava and not immune.
 LavaStep lavaStep(bool zoneHasLava, bool isPlayer, bool dead, bool inZone, bool inCell, bool inLava, float resistance);
-
-// No spawning on a ribbon or pool, or where the ground is at or under the highest lava lake surface.
-bool lavaBlocksSpawn(bool onRibbon, bool lavaLake, float lakeHeight, float ground);
 
 #endif /* LAVADAMAGE_H_ */

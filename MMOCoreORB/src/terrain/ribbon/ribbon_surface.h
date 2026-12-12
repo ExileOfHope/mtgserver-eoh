@@ -1,16 +1,11 @@
-// The lava surface of the ribbon strips and pools at a ground point. Portable (std only): the DLL and Core3
-// (MMOCoreORB/src/terrain/ribbon/, a byte-identical copy) share it, so client and server agree.
-// Design: LAVA_DAMAGE_DESIGN.md 6.2 and 6.3. Strip vertices are (x, height, z); Core3's ground plane (x, y) has y = z.
+// The lava surface of the ribbon strips and pools at a ground point. Portable (std only): the client and Core3
+// (MMOCoreORB/src/terrain/ribbon/) keep byte-identical copies, so they agree. See lava_rule.h for where that puts a
+// creature. Strip vertices are (x, height, z); Core3's ground plane (x, y) has y = z.
 #pragma once
 #include <cstdint>
 #include <vector>
 
 #include "ribbon_file.h"
-
-// Characters wade this far under the lava surface on a ribbon or pool.
-constexpr float kRibbonWadeDepth = 0.5f;
-// A creature up to this far above a lava surface is in the lava.
-constexpr float kLavaContactTolerance = 0.1f;
 
 class RibbonSurface {
 public:
@@ -31,6 +26,3 @@ private:
     float minX_ = 0.0f, minZ_ = 0.0f, cellSize_ = 32.0f;
     int columns_ = 0, rows_ = 0;
 };
-
-// The ground height with the wading floor: max(ground, surface - kRibbonWadeDepth) on a ribbon, else ground.
-float ribbonFloor(float ground, bool onRibbon, float surface);

@@ -334,9 +334,10 @@ TEST_F(BasicTerrainTest, MustafarLavaBoundariesKeepTheWaterType) {
 
 	for (const auto& polygon : lavaPolygons) {
 		float x = 0, y = 0, onCandidate = NAN, onLive = NAN;
+		int candidateType = -1, liveType = -1;
 		ASSERT_TRUE(pointInside(*polygon, x, y));
-		bool foundCandidate = candidate.getWaterSurface(x, y, 1, onCandidate);
-		bool foundLive = live.getWaterSurface(x, y, 1, onLive);
+		bool foundCandidate = candidate.getWater(x, y, onCandidate, candidateType) && candidateType == 1;
+		bool foundLive = live.getWater(x, y, onLive, liveType) && liveType == 1;
 		EXPECT_EQ(foundLive, foundCandidate) << x << ", " << y;
 		if (foundLive && foundCandidate) {
 			EXPECT_EQ(onLive, onCandidate) << x << ", " << y;

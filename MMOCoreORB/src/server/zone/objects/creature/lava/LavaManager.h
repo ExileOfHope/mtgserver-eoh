@@ -1,7 +1,7 @@
 /*
  * LavaManager.h
  *
- * Mustafar lava burning (NGE Visual Conversion/LAVA_DAMAGE_DESIGN.md 6.2): one repeating task per creature in lava.
+ * Mustafar lava burning: one repeating task per creature in lava.
  * update() runs on every position update; the task deals NGE's damage each interval and plays the burning effect.
  */
 
@@ -38,6 +38,10 @@ public:
 
 	// Whether this task is still the creature's current one (a stopped task must not reschedule).
 	bool isCurrent(uint64 objectID, Task* task);
+
+	// Whether the creature, or its mount, is in lava: lava over the ground, and not on a solid floor above the lava
+	// (a bridge, say). False in a cell and out of a zone.
+	static bool isInLava(CreatureObject* creature);
 
 	// Where the creature stands now. resistance: the immunity that applies (a rider's mount's).
 	static LavaStep evaluate(CreatureObject* creature, float& resistance);

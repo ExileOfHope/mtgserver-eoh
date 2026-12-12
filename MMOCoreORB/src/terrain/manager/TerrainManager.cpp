@@ -57,7 +57,7 @@ bool TerrainManager::initialize(const String& terrainFile) {
 
 void TerrainManager::loadRibbons(const String& terrainFile) {
 	auto procedural = dynamic_cast<ProceduralTerrainAppearance*>(terrainData.get());
-	lavaLakes = procedural != nullptr && procedural->hasWaterType(1);
+	lavaLakes = procedural != nullptr && procedural->hasWaterType(kLavaWaterType);
 
 	String path = ribbonTreePath(terrainFile.toCharArray()).c_str();
 
@@ -188,11 +188,30 @@ float TerrainManager::getUnCachedHeight(float x, float y) const {
 		return 0.f;
 	}
 
-	float height = terrainData->getHeight(x, y);
-	float surface = 0;
-	bool onRibbon = ribbonSurface.surfaceAt(x, y, surface);
+	return terrainData->getHeight(x, y);
+}
 
-	return ribbonFloor(height, onRibbon, surface);
+bool TerrainManager::getWaterHeightAndType(float x, float y, float& waterHeight, int& waterType) const {
+	bool found = terrainData->getWater(x, y, waterHeight, waterType);
+	float ribbonHeight = 0;
+
+	if (ribbonSurface.surfaceAt(x, y, ribbonHeight) && (!found || ribbonHeight > waterHeight)) {
+		waterHeight = ribbonHeight;
+		waterType = kLavaWaterType;
+		found = true;
+	}
+
+	return found;
+}
+
+float TerrainManager::getLavaHeldHeight(float x, float y, float floor, float swimHeight) const {
+	float surface = 0;
+	int waterType = 0;
+
+	if (!hasLava() || !getWaterHeightAndType(x, y, surface, waterType) || waterType != kLavaWaterType)
+		return floor;
+
+	return lavaHeldHeight(floor, surface, swimHeight);
 }
 
 float TerrainManager::getCachedHeight(float x, float y) {

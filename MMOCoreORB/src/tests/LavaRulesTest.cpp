@@ -1,4 +1,4 @@
-// Mustafar lava rules, damage and decisions (LAVA_DAMAGE_PLAN.md Task 5).
+// Mustafar lava rules, damage and decisions.
 #include "gtest/gtest.h"
 #include "server/zone/objects/creature/lava/LavaDamage.h"
 #include "server/zone/objects/creature/lava/LavaRules.h"
@@ -101,15 +101,6 @@ TEST(LavaDecisionTest, NonPlayersNeverBurn) {
 	EXPECT_EQ(LavaStep::Skip, lavaStep(true, false, false, true, false, true, 0));
 	EXPECT_EQ(LavaStep::Burn, lavaStep(true, true, false, true, false, true, 0));
 	EXPECT_EQ(LavaStep::Stop, lavaStep(true, true, false, true, false, true, 100));
-}
-
-// No spawning on a ribbon or pool, or under any lava lake surface (user, 2026-12-08).
-TEST(LavaSpawnTest, RibbonsAndLavaLakesBlockSpawns) {
-	EXPECT_TRUE(lavaBlocksSpawn(true, false, 0, 120));
-	EXPECT_TRUE(lavaBlocksSpawn(false, true, 100, 99.8f));
-	EXPECT_TRUE(lavaBlocksSpawn(false, true, 100, 100));
-	EXPECT_FALSE(lavaBlocksSpawn(false, true, 100, 100.5f));
-	EXPECT_FALSE(lavaBlocksSpawn(false, false, 0, -5));
 }
 
 TEST(LavaDecisionTest, NoLavaPlanetSkips) {

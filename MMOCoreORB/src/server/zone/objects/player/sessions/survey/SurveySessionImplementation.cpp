@@ -10,6 +10,7 @@
 #include "server/zone/managers/resource/ResourceManager.h"
 #include "server/zone/objects/creature/CreatureObject.h"
 #include "server/zone/objects/creature/HamCost.h"
+#include "server/zone/objects/creature/lava/LavaManager.h"
 #include "server/zone/objects/player/PlayerObject.h"
 #include "server/zone/objects/tangible/tool/SurveyTool.h"
 #include "server/zone/packets/scene/PlayClientEffectLocMessage.h"
@@ -88,6 +89,11 @@ void SurveySessionImplementation::startSurvey(const String& resname) {
 
 	if (surveyer->isSwimming()) {
 		surveyer->sendSystemMessage("@error_message:survey_swimming");
+		return;
+	}
+
+	if (LavaManager::isInLava(surveyer)) {
+		surveyer->sendSystemMessage("@error_message:survey_cant");
 		return;
 	}
 
@@ -173,6 +179,11 @@ void SurveySessionImplementation::startSample(const String& resname) {
 
 	if (surveyer->getParent() != nullptr && surveyer->getParent().get()->isCellObject()) {
 		surveyer->sendSystemMessage("@error_message:survey_in_structure"); //You cannot perform survey-related actions inside a structure.
+		return;
+	}
+
+	if (LavaManager::isInLava(surveyer)) {
+		surveyer->sendSystemMessage("@error_message:survey_cant");
 		return;
 	}
 

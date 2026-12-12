@@ -32,8 +32,6 @@ class ProceduralTerrainAppearance : public TemplateVariable<'PTAT'>, public Logg
 	float chunkSize;
 	uint32 tilesPerChunk;
 
-	uint32 useGlobalWaterTable;
-	float globalWaterTableHeight;
 	float globalWaterTableShaderSize;
 	String globalWaterTableShader;
 
@@ -70,6 +68,9 @@ class ProceduralTerrainAppearance : public TemplateVariable<'PTAT'>, public Logg
 	Vector<TerrainGenerator*> customTerrain;
 
 protected:
+	uint32 useGlobalWaterTable;
+	float globalWaterTableHeight;
+
 	float processTerrain(const Layer* layer, float x, float y, float& baseValue, float affectorTransformValue, int affectorType) const;
 	Layer* getLayerRecursive(float x, float y, Layer* rootParent) const;
 	Layer* getLayer(float x, float y) const;
@@ -107,7 +108,6 @@ public:
 
 	bool getWater(float x, float y, float& waterHeight) const override;
 	bool getWater(float x, float y, float& waterHeight, int& waterType) const override;
-	bool getWaterSurface(float x, float y, int waterType, float& height) const override;
 	float getHeight(float x, float y) const override;
 	int getEnvironmentID(float x, float y) const;
 

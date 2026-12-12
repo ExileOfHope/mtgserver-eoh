@@ -3961,9 +3961,11 @@ void PlayerManagerImplementation::updateSwimmingState(CreatureObject* player, fl
 
 	float landHeight = zone->getHeight(player->getPositionX(), player->getPositionY());
 	float waterHeight = landHeight;
-	bool waterIsDefined = terrainManager->getWaterHeight(player->getPositionX(), player->getPositionY(), waterHeight);
+	int waterType = 0;
+	bool waterIsDefined = terrainManager->getWaterHeightAndType(player->getPositionX(), player->getPositionY(), waterHeight, waterType);
 
-	if (waterIsDefined && (waterHeight > landHeight) && (landHeight + player->getSwimHeight() - waterHeight < 0.2)) {
+	// Nobody swims in lava.
+	if (waterIsDefined && waterType != kLavaWaterType && (waterHeight > landHeight) && (landHeight + player->getSwimHeight() - waterHeight < 0.2)) {
 		//Water level is higher than the terrain level and is deep enough for the player to be swimming.
 		//Check if the player is on a bridge or other terrain above the water level.
 		//SortedVector<IntersectionResult> intersections;
@@ -3995,7 +3997,7 @@ void PlayerManagerImplementation::updateSwimmingState(CreatureObject* player, fl
 		return;
 	}
 
-	// Terrain is above water level.
+	// Terrain is above water level, or the water is lava.
 	player->clearState(CreatureState::SWIMMING);
 
 	if (mount != nullptr) {

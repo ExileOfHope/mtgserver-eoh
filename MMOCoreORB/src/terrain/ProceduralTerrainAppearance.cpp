@@ -208,40 +208,22 @@ bool ProceduralTerrainAppearance::getWater(float x, float y, float& waterHeight,
 
 	waterType = 0;
 
-	for (int i = 0; i < waterBoundaries.size(); ++i) {
-		const Boundary* boundary = waterBoundaries.get(i);
+	// The highest surface, not the first found: lakes lie inside lower ones. At equal heights the global table comes
+	// before the boundaries, and those in file order.
+	bool found = useGlobalWaterTable != 0;
 
-		if (boundary->containsPoint(x, y)) {
-			waterHeight = boundary->getLocalWaterTableHeight();
-			waterType = boundary->getWaterType();
-			return true;
-		}
-	}
-
-	if (useGlobalWaterTable != 0) {
+	if (found)
 		waterHeight = globalWaterTableHeight;
-		return true;
-	}
-
-	return false;
-}
-
-bool ProceduralTerrainAppearance::getWaterSurface(float x, float y, int waterType, float& height) const {
-	ReadLocker locker(&guard);
-
-	bool found = false;
 
 	for (int i = 0; i < waterBoundaries.size(); ++i) {
 		const Boundary* boundary = waterBoundaries.get(i);
-
-		if (boundary->getWaterType() != waterType || !boundary->containsPoint(x, y))
-			continue;
-
 		float surface = boundary->getLocalWaterTableHeight();
 
-		if (!found || surface > height)
-			height = surface;
+		if ((found && surface <= waterHeight) || !boundary->containsPoint(x, y))
+			continue;
 
+		waterHeight = surface;
+		waterType = boundary->getWaterType();
 		found = true;
 	}
 

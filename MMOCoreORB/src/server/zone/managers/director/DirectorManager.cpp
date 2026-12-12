@@ -4990,6 +4990,13 @@ int DirectorManager::getWorldFloor(lua_State* L) {
 	else
 		z = CollisionManager::getWorldFloorCollision(x, y, zone, false);
 
+	// Creatures start where lava holds them, not on the bed below. Their swim height is not known here; 1 m is usual.
+	PlanetManager* planetManager = zone->getPlanetManager();
+	TerrainManager* terrainManager = planetManager != nullptr ? planetManager->getTerrainManager() : nullptr;
+
+	if (terrainManager != nullptr)
+		z = terrainManager->getLavaHeldHeight(x, y, z, 1.f);
+
 	lua_pushnumber(L, z);
 
 	return 1;

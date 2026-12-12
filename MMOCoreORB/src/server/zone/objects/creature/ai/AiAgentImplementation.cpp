@@ -87,14 +87,14 @@
 #include "server/zone/objects/transaction/TransactionLog.h"
 #include "server/chat/ChatManager.h"
 #include "server/zone/objects/intangible/tasks/PetControlDeviceStoreTask.h"
-#include "server/zone/objects/creature/ai/LavaLakeFloat.h"
 #include "terrain/manager/TerrainManager.h"
 
 // #define DEBUG
 // #define DEBUG_AI_WEAPONS
 
 namespace {
-// An outdoor height at (x, y), raised to float on a Mustafar lava lake (LavaLakeFloat.h)
+// An outdoor height at (x, y), raised to where Mustafar's lava holds a creature of this swim height: lakes, rivers and
+// their pools. NPCs never burn, so this only keeps them off the bed below.
 float floatOnLavaLake(Zone* zone, float x, float y, float floorHeight, float swimHeight) {
 	if (zone == nullptr)
 		return floorHeight;
@@ -102,13 +102,10 @@ float floatOnLavaLake(Zone* zone, float x, float y, float floorHeight, float swi
 	PlanetManager* planetManager = zone->getPlanetManager();
 	TerrainManager* terrainManager = planetManager != nullptr ? planetManager->getTerrainManager() : nullptr;
 
-	if (terrainManager == nullptr || !terrainManager->hasLava())
+	if (terrainManager == nullptr)
 		return floorHeight;
 
-	float lakeHeight = 0.f;
-	bool lavaLake = terrainManager->getLavaLakeHeight(x, y, lakeHeight);
-
-	return lavaLakeFloatHeight(lavaLake, lakeHeight, floorHeight, swimHeight);
+	return terrainManager->getLavaHeldHeight(x, y, floorHeight, swimHeight);
 }
 } // namespace
 // #define DEBUG_AI_HEAL
@@ -2550,7 +2547,8 @@ void AiAgentImplementation::updatePetSwimmingState() {
 	}
 
 	float waterHeight;
-	bool waterIsDefined = terrainManager->getWaterHeight(getPositionX(), getPositionY(), waterHeight);
+	int waterType = 0;
+	bool waterIsDefined = terrainManager->getWaterHeightAndType(getPositionX(), getPositionY(), waterHeight, waterType);
 	float petHeight = getPositionZ();
 	float swimVar = waterHeight - swimHeight;
 
@@ -2560,11 +2558,12 @@ void AiAgentImplementation::updatePetSwimmingState() {
 	info(true) << "Pet Height = " << petHeight << "   Water Height =  " << waterHeight << "   Swim Height = " << swimHeight << " Swim Var = " << swimVar;
 #endif
 
-	if (waterIsDefined && ((petHeight <= swimVar + 0.2f) || (petHeight <= swimVar - 0.2f))) {
+	// Nobody swims in lava.
+	if (waterIsDefined && waterType != kLavaWaterType && ((petHeight <= swimVar + 0.2f) || (petHeight <= swimVar - 0.2f))) {
 		// Pet is in the water.
 		setState(CreatureState::SWIMMING, true);
 	} else {
-		// Terrain is above water level.
+		// Terrain is above water level, or the water is lava.
 		clearState(CreatureState::SWIMMING, true);
 	}
 }

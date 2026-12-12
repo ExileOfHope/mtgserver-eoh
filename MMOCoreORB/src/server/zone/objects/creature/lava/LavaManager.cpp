@@ -14,7 +14,6 @@
 #include "server/zone/managers/collision/CollisionManager.h"
 #include "server/zone/managers/collision/IntersectionResults.h"
 
-#include <algorithm>
 #include <vector>
 
 namespace {
@@ -34,11 +33,51 @@ float closestSolidFloor(Zone* zone, SceneObject* body, float x, float y, float z
 
 	return lavaClosestFloor(ground, z, floors);
 }
+
+bool zoneHasLava(Zone* zone) {
+	PlanetManager* planetManager = zone->getPlanetManager();
+	TerrainManager* terrain = planetManager != nullptr ? planetManager->getTerrainManager() : nullptr;
+
+	return terrain != nullptr && terrain->hasLava();
+}
 }
 
 LavaManager::LavaManager() : Logger("LavaManager") {
 	tasks.setNoDuplicateInsertPlan();
 	tasks.setNullValue(nullptr);
+}
+
+bool LavaManager::isInLava(CreatureObject* creature) {
+	Zone* zone = creature->getZoneUnsafe();
+
+	if (zone == nullptr || !zoneHasLava(zone))
+		return false;
+
+	// A rider stands where the mount does. Any other parent is a cell.
+	ManagedReference<SceneObject*> parent = creature->getParent().get();
+
+	if (parent != nullptr && !parent->isCreatureObject())
+		return false;
+
+	SceneObject* body = parent != nullptr ? parent.get() : creature;
+
+	float x = body->getPositionX();
+	float y = body->getPositionY();
+	float z = body->getPositionZ();
+
+	float surface = 0;
+	int waterType = 0;
+	bool lavaHere = zone->getPlanetManager()->getTerrainManager()->getWaterHeightAndType(x, y, surface, waterType) && waterType == kLavaWaterType;
+
+	// NGE's test: the lava must lie above the ground. Above the surface the creature is in the lava unless a solid
+	// floor holds it there; only then is the collision query run.
+	float ground = zone->getHeight(x, y);
+	float floorHeight = ground;
+
+	if (lavaNeedsFloorCheck(lavaHere, surface, ground, z))
+		floorHeight = closestSolidFloor(zone, body, x, y, z, ground);
+
+	return lavaContact(lavaHere, surface, ground, z, floorHeight);
 }
 
 LavaStep LavaManager::evaluate(CreatureObject* creature, float& resistance) {
@@ -47,7 +86,7 @@ LavaStep LavaManager::evaluate(CreatureObject* creature, float& resistance) {
 	if (!LavaRules::instance()->getLava().causesDamage)
 		return LavaStep::Skip;
 
-	// NGE burns players only (LAVA_DAMAGE_DESIGN.md 9): leave before any terrain lookup for NPCs, pets and vehicles.
+	// NGE burns players only: leave before any terrain lookup for NPCs, pets and vehicles.
 	if (!creature->isPlayerCreature())
 		return lavaStep(true, false, creature->isDead(), true, false, false, 0);
 
@@ -56,44 +95,19 @@ LavaStep LavaManager::evaluate(CreatureObject* creature, float& resistance) {
 	if (zone == nullptr)
 		return LavaStep::Stop;
 
-	PlanetManager* planetManager = zone->getPlanetManager();
-	TerrainManager* terrain = planetManager != nullptr ? planetManager->getTerrainManager() : nullptr;
-
-	if (terrain == nullptr || !terrain->hasLava())
+	if (!zoneHasLava(zone))
 		return LavaStep::Skip;
 
-	// A rider stands where the mount does and is protected by the mount's immunity. Any other parent is a cell.
+	// A rider is protected by the mount's immunity. Any other parent is a cell.
 	ManagedReference<SceneObject*> parent = creature->getParent().get();
 	bool inCell = parent != nullptr && !parent->isCreatureObject();
 	SceneObject* body = (parent != nullptr && parent->isCreatureObject()) ? parent.get() : creature;
-
-	float x = body->getPositionX();
-	float y = body->getPositionY();
-	float z = body->getPositionZ();
-
-	// The highest lava lake here: the lava sea (0 m) contains most other lakes, so the first water found is not enough.
-	float lakeHeight = 0;
-	bool lavaLake = terrain->getLavaLakeHeight(x, y, lakeHeight);
-
-	float ribbonHeight = 0;
-	bool onRibbon = terrain->getRibbonSurface(x, y, ribbonHeight);
-
 	SharedObjectTemplate* objectTemplate = body->getObjectTemplate();
 
 	if (objectTemplate != nullptr)
 		resistance = LavaRules::instance()->getResistance(objectTemplate->getFullTemplateString());
 
-	// NGE's test: the highest lava surface here must lie above the ground. Above the
-	// surface the creature is in the lava unless a solid floor holds it there; only then is the collision query run.
-	bool lavaHere = lavaLake || onRibbon;
-	float surface = lavaLake && onRibbon ? std::max(lakeHeight, ribbonHeight) : (lavaLake ? lakeHeight : ribbonHeight);
-	float ground = zone->getHeight(x, y);
-	float floorHeight = ground;
-
-	if (lavaNeedsFloorCheck(lavaHere, surface, ground, z))
-		floorHeight = closestSolidFloor(zone, body, x, y, z, ground);
-
-	bool inLava = lavaContact(lavaHere, surface, ground, z, floorHeight);
+	bool inLava = isInLava(creature);
 
 	return lavaStep(true, true, creature->isDead(), true, inCell, inLava, resistance);
 }
