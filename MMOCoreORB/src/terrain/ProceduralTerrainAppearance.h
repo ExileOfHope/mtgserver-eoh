@@ -71,6 +71,8 @@ protected:
 	uint32 useGlobalWaterTable;
 	float globalWaterTableHeight;
 
+	// getFormulaHeight for a caller that holds guard.
+	float formulaHeight(float x, float y) const;
 	float processTerrain(const Layer* layer, float x, float y, float& baseValue, float affectorTransformValue, int affectorType) const;
 	Layer* getLayerRecursive(float x, float y, Layer* rootParent) const;
 	Layer* getLayer(float x, float y) const;
@@ -109,6 +111,7 @@ public:
 	bool getWater(float x, float y, float& waterHeight) const override;
 	bool getWater(float x, float y, float& waterHeight, int& waterType) const override;
 	float getHeight(float x, float y) const override;
+	float getFormulaHeight(float x, float y) const override;
 	int getEnvironmentID(float x, float y) const;
 
 	float getGlobalWaterTableHeight() const {
@@ -127,8 +130,8 @@ public:
 		return &guard;
 	}
 
-	float getDistanceBetweenPoles() const {
-		return chunkSize / (tilesPerChunk * 2.0f);
+	float getDistanceBetweenPoles() const override {
+		return tilesPerChunk > 0 ? chunkSize / (tilesPerChunk * 2.0f) : 0;
 	}
 
 	TerrainGenerator* addTerrainModification(engine::util::IffStream* terrainGeneratorIffStream, float x, float y, uint64 objectid);

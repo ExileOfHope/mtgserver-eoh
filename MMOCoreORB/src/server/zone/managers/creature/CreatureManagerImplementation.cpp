@@ -28,6 +28,7 @@
 #include "server/zone/objects/creature/ai/AiAgent.h"
 #include "server/zone/objects/creature/events/DespawnCreatureTask.h"
 #include "server/zone/objects/region/SpawnArea.h"
+#include "server/zone/managers/planet/PlanetManager.h"
 #include "server/zone/managers/resource/ResourceManager.h"
 #include "server/zone/packets/chat/ChatSystemMessage.h"
 #include "server/zone/objects/tangible/threat/ThreatMap.h"
@@ -38,6 +39,7 @@
 #include "server/zone/objects/building/PoiBuilding.h"
 #include "server/zone/objects/intangible/TheaterObject.h"
 #include "server/zone/objects/transaction/TransactionLog.h"
+#include "terrain/manager/TerrainManager.h"
 
 Mutex CreatureManagerImplementation::loadMutex;
 
@@ -201,7 +203,7 @@ SceneObject* CreatureManagerImplementation::spawnTheater(unsigned int lairTempla
 
  	Locker blocker(building);
 
- 	building->initializePosition(x, z, y);
+ 	building->initializePosition(x, zone->getPlanetManager()->getTerrainManager()->getPlacementHeight(building->getObjectTemplate(), x, y, z), y);
  	building->setDespawnOnNoPlayersInRange(true);
 
  	ManagedReference<DynamicSpawnObserver*> theaterObserver = new DynamicSpawnObserver();

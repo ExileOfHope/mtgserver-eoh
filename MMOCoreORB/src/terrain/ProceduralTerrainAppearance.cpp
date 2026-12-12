@@ -6,6 +6,7 @@
  */
 
 #include "ProceduralTerrainAppearance.h"
+#include "DrawnGround.h"
 #include "TerrainGenerator.h"
 #include "TerrainMaps.h"
 #include "layer/boundaries/Boundary.h"
@@ -455,6 +456,18 @@ int ProceduralTerrainAppearance::getEnvironmentID(float x, float y) const {
 float ProceduralTerrainAppearance::getHeight(float x, float y) const {
 	ReadLocker locker(&guard);
 
+	return DrawnGround::height(x, y, getDistanceBetweenPoles(), [this](float poleX, float poleY) {
+		return formulaHeight(poleX, poleY);
+	});
+}
+
+float ProceduralTerrainAppearance::getFormulaHeight(float x, float y) const {
+	ReadLocker locker(&guard);
+
+	return formulaHeight(x, y);
+}
+
+float ProceduralTerrainAppearance::formulaHeight(float x, float y) const {
 	float affectorTransform = 1.0;
 
 	float transformValue = 0;
@@ -539,7 +552,8 @@ TerrainGenerator* ProceduralTerrainAppearance::addTerrainModification(engine::ut
 
 	Vector<Layer*>* layers = terrain->getLayersGroup()->getLayers();
 
-	float currentHeight = getHeight(x, y);
+	// The client flattens to the formula's height here, not to the ground it draws.
+	float currentHeight = getFormulaHeight(x, y);
 
 	for (int i = 0; i < layers->size(); ++i) {
 		Layer* layer = layers->get(i);

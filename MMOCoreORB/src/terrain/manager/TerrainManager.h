@@ -17,8 +17,10 @@
 #include "terrain/ribbon/ribbon_surface.h"
 
 class ProceduralTerrainAppearance;
+class SharedObjectTemplate;
 
 class TerrainManager : public Logger, public Object {
+	// The height formula at the ground's poles.
 	TerrainCache* heightCache;
 
 	float min, max;
@@ -26,6 +28,8 @@ class TerrainManager : public Logger, public Object {
 	bool lavaLakes = false;
 
 	void loadRibbons(const String& terrainFile);
+
+	float getPoleHeight(float x, float y);
 
 protected:
 	Reference<TerrainAppearance*> terrainData;
@@ -77,8 +81,13 @@ public:
 
 	ProceduralTerrainAppearance* getProceduralTerrainAppearance();
 
-	float getCachedHeight(float x, float y);
 	float getUnCachedHeight(float x, float y) const;
+
+	// The level the game gives the ground it flattens under an object at (x, y): the height formula, not the drawn ground.
+	float getFormulaHeight(float x, float y) const;
+
+	// z, unless an object of this template flattens the ground under it: then that ground's level.
+	float getPlacementHeight(SharedObjectTemplate* templateData, float x, float y, float z) const;
 
 	virtual float getHeight(float x, float y);
 

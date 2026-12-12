@@ -33,8 +33,10 @@ namespace {
 const char* const kNgeTerrain = "MUSTAFAR_NGE_TRN";
 const char* const kCandidateTerrain = "MUSTAFAR_CANDIDATE_TRN";
 const char* const kRoadHeights = "MUSTAFAR_ROAD_HEIGHTS_CSV";
-// The client's ground heights on the installed terrain/mustafar.trn, one "x y height" per line.
+// The client's formula heights on the installed terrain/mustafar.trn, one "x y height" per line.
 const char* const kClientHeights = "MUSTAFAR_CLIENT_HEIGHTS";
+// A folder with the heights of the ground the client draws, one walked_<planet>.txt of "x y height flags" lines each.
+const char* const kDrawnHeights = "CLIENT_DRAWN_HEIGHTS";
 
 std::string envPath(const char* name) {
 	const char* value = std::getenv(name);
@@ -201,6 +203,10 @@ TEST_F(BasicTerrainTest, LoadTestSpaceTerrain) {
 	terrain.readObject(stream);
 }
 
+// The tests from here to OpenGroundMatchesTheClient, MustafarHeightsMatchTheClientFile and
+// MustafarRoadHeightsThroughTheTerrain check the client's height formula, between its poles too. The ground creatures
+// stand on is checked by TheGroundIsTheOneTheClientDraws and DrawnHeightsMatchTheClientFiles.
+
 // PTAT 0015 (NGE's Mustafar, re-centred): the fixed-height roads at four control points and the Mensix plain away
 // from the roads. Reads MUSTAFAR_CANDIDATE_TRN if set, else the installed terrain/mustafar.trn; skips until that is
 // NGE's file.
@@ -219,9 +225,9 @@ TEST_F(BasicTerrainTest, LoadMustafarPostCUTerrain) {
 	};
 
 	for (const auto& point : fixedRoadPoints)
-		EXPECT_NEAR(terrain.getHeight(point[0], point[1]), point[2], 0.01) << point[0] << ", " << point[1];
+		EXPECT_NEAR(terrain.getFormulaHeight(point[0], point[1]), point[2], 0.01) << point[0] << ", " << point[1];
 
-	EXPECT_NEAR(terrain.getHeight(409.5f, -1353.92f), 101.24, 0.1);
+	EXPECT_NEAR(terrain.getFormulaHeight(409.5f, -1353.92f), 101.24, 0.1);
 }
 
 // Roads 01 to 04 and 10 have no fixed heights. The expected heights are the client's: road 02's shoulder by the lava,
@@ -240,7 +246,7 @@ TEST_F(BasicTerrainTest, MustafarProfileRoadsMatchTheClient) {
 	};
 
 	for (const auto& point : clientHeights)
-		EXPECT_NEAR(terrain.getHeight(point[0], point[1]), point[2], 0.02) << point[0] << ", " << point[1];
+		EXPECT_NEAR(terrain.getFormulaHeight(point[0], point[1]), point[2], 0.02) << point[0] << ", " << point[1];
 }
 
 namespace {
@@ -249,7 +255,8 @@ struct PlanetHeights {
 	std::vector<Vector3> points;  // x, y, height
 };
 
-void expectHeights(const std::vector<PlanetHeights>& planets) {
+// Checks getFormulaHeight, or getHeight for the ground the client draws.
+void expectHeights(float (ProceduralTerrainAppearance::*getHeight)(float, float) const, const std::vector<PlanetHeights>& planets) {
 	for (const PlanetHeights& planet : planets) {
 		const std::string path = std::string("terrain/") + planet.name + ".trn";
 		std::string bytes = archiveFile(path.c_str());
@@ -261,7 +268,7 @@ void expectHeights(const std::vector<PlanetHeights>& planets) {
 		ASSERT_TRUE(loadTerrain(bytes, path.c_str(), terrain)) << path;
 
 		for (const Vector3& point : planet.points)
-			EXPECT_NEAR(terrain.getHeight(point.getX(), point.getY()), point.getZ(), 0.02) << planet.name << " " << point.getX() << ", " << point.getY();
+			EXPECT_NEAR((terrain.*getHeight)(point.getX(), point.getY()), point.getZ(), 0.02) << planet.name << " " << point.getX() << ", " << point.getY();
 	}
 }
 }  // namespace
@@ -269,7 +276,7 @@ void expectHeights(const std::vector<PlanetHeights>& planets) {
 // The other planets' roads and Dathomir's two rivers. The expected heights are the client's, at road cores, road edge
 // bands, river beds and river banks; the last Dathomir point is just outside a river.
 TEST_F(BasicTerrainTest, RoadsAndRiversMatchTheClient) {
-	expectHeights({
+	expectHeights(&ProceduralTerrainAppearance::getFormulaHeight, {
 		{"corellia", {{-3280.6201f, 2870.9677f, 58.445564f}, {-3442.487f, 3341.7532f, 78.f}}},
 		{"dantooine", {{-602.4573f, 2511.5043f, 3.f}, {-681.1817f, 2323.7348f, 2.551754f}}},
 		{"dathomir", {{263.4211f, 4732.3667f, 347.101562f}, {3132.4549f, 1623.9871f, 86.87072f},
@@ -285,12 +292,60 @@ TEST_F(BasicTerrainTest, RoadsAndRiversMatchTheClient) {
 // Open ground. The expected heights are the client's. Endor and Naboo have terraces below 0 m; on Dathomir and Yavin 4
 // the noise's rounding decides on which side of a sharp edge the point lies.
 TEST_F(BasicTerrainTest, OpenGroundMatchesTheClient) {
-	expectHeights({
+	expectHeights(&ProceduralTerrainAppearance::getFormulaHeight, {
 		{"dathomir", {{-511.5f, 2048.5f, 82.099869f}, {4352.5f, 5376.5f, 57.296734f}}},
 		{"endor", {{5632.5f, 5376.5f, 129.846298f}, {512.5f, 3072.5f, 138.135223f}}},
 		{"naboo", {{1536.5f, -7423.5f, -293.457397f}}},
 		{"yavin4", {{3584.5f, -5631.5f, 86.456444f}, {2560.5f, -511.5f, 168.21077f}}}
 	});
+}
+
+// The ground the client draws, and stands creatures on, between the 2 m points where its formula is worked out. The
+// formula is 0.15 to 2.4 m away at these points. The second one is at a road or river on the planets that have them, the
+// third where the terraces below 0 m or the noise's rounding matter.
+TEST_F(BasicTerrainTest, TheGroundIsTheOneTheClientDraws) {
+	expectHeights(&ProceduralTerrainAppearance::getHeight, {
+		{"corellia", {{2539.0913f, 4544.7262f, 17.033485f}, {-3271.3044f, 2836.7123f, 51.579178f}}},
+		{"dantooine", {{408.222f, 4334.7327f, -1.36131f}, {-662.7845f, 2376.6688f, 3.78749f}}},
+		{"dathomir", {{555.25f, 3422.25f, 126.959694f}, {608.919f, 4590.1215f, 240.973236f}, {-4889.8477f, 678.1214f, 77.096786f}}},
+		{"endor", {{-4018.0919f, 5338.5254f, 92.396019f}, {3607.45f, 5093.f, 203.225449f}, {-741.049f, -5080.3398f, -5.963016f}}},
+		{"lok", {{-754.077f, 4118.8059f, 47.21088f}, {643.25f, 5234.25f, 4.60809f}}},
+		{"mustafar", {{-2472.695f, 1716.6328f, 399.354462f}, {-2454.264f, 858.9885f, 145.772171f}}},
+		{"naboo", {{6035.5264f, -6824.0357f, 1.081857f}, {4544.3095f, -1289.5067f, 315.840729f}, {-1200.9164f, -7996.8487f, -338.001343f}}},
+		{"rori", {{-5458.9389f, -4393.8688f, 102.993248f}, {4240.5813f, 1101.4775f, 102.536316f}}},
+		{"talus", {{5566.8614f, 6576.5288f, 158.317429f}, {3896.2623f, -5126.5342f, 89.444237f}}},
+		{"tatooine", {{423.1745f, -1081.6011f, 175.759338f}, {-4069.f, 6290.4069f, 32.558525f}}},
+		{"yavin4", {{-1475.8715f, -2892.1142f, 79.737831f}, {-2720.3948f, -3788.1246f, 66.806526f}, {-5434.75f, 4769.25f, 91.321701f}}}
+	});
+}
+
+TEST_F(BasicTerrainTest, DrawnHeightsMatchTheClientFiles) {
+	const std::string folder = envPath(kDrawnHeights);
+
+	if (folder.empty())
+		GTEST_SKIP() << "set " << kDrawnHeights;
+
+	for (const char* planet : {"corellia", "dantooine", "dathomir", "endor", "lok", "mustafar", "naboo", "rori", "talus", "tatooine", "yavin4"}) {
+		const std::string path = std::string("terrain/") + planet + ".trn";
+		ProceduralTerrainAppearance terrain;
+		ASSERT_TRUE(loadTerrain(archiveFile(path.c_str()), path.c_str(), terrain)) << path;
+
+		std::ifstream in(folder + "/walked_" + planet + ".txt");
+		float x, y, expected, largest = 0;
+		std::string flags;
+		int points = 0, over = 0;
+		while (in >> x >> y >> expected >> flags) {
+			float difference = std::fabs(terrain.getHeight(x, y) - expected);
+			++points;
+			largest = std::max(largest, difference);
+			if (!(difference <= 0.02f))
+				++over;
+		}
+		EXPECT_TRUE(in.eof()) << planet << ": unreadable line after " << points << " points";
+		EXPECT_GT(points, 0) << planet;
+		EXPECT_EQ(0, over) << planet << ": of " << points << "; largest difference " << largest;
+		std::cout << planet << ": " << points << " points, largest difference " << largest << std::endl;
+	}
 }
 
 TEST_F(BasicTerrainTest, MustafarHeightsMatchTheClientFile) {
@@ -306,7 +361,7 @@ TEST_F(BasicTerrainTest, MustafarHeightsMatchTheClientFile) {
 	float x, y, expected, largest = 0;
 	int points = 0, over = 0;
 	while (in >> x >> y >> expected) {
-		float difference = std::fabs(terrain.getHeight(x, y) - expected);
+		float difference = std::fabs(terrain.getFormulaHeight(x, y) - expected);
 		++points;
 		largest = std::max(largest, difference);
 		if (!(difference <= 0.02f) && over++ < 5)
@@ -346,7 +401,7 @@ TEST_F(BasicTerrainTest, MustafarRoadHeightsThroughTheTerrain) {
 		for (const RoadRow& row : rows) {
 			if (rowKind(row) != 'A')
 				continue;
-			float difference = std::fabs(terrain.getHeight(row.x[frame], row.z[frame]) - row.terrainHeight);
+			float difference = std::fabs(terrain.getFormulaHeight(row.x[frame], row.z[frame]) - row.terrainHeight);
 			largest = std::max(largest, difference);
 			if (difference > 0.01f && over++ < 5)
 				ADD_FAILURE() << files[frame] << ": road " << row.road << " " << row.kind << " off by " << difference;

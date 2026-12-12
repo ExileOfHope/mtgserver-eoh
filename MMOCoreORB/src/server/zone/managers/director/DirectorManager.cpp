@@ -4820,10 +4820,12 @@ int DirectorManager::spawnTheaterObject(lua_State* L) {
 
 		Locker locker(theater);
 
-		theater->initializePosition(x, z, y);
-
-		if (flatten)
+		if (flatten) {
 			theater->setShouldFlatten(true);
+			z = zone->getPlanetManager()->getTerrainManager()->getFormulaHeight(x, y);
+		}
+
+		theater->initializePosition(x, z, y);
 
 		Locker zoneLocker(zone);
 

@@ -78,7 +78,7 @@ public:
 	}
 
 	TerrainCache::lru_value_t run(const float& k, const float& k2) override {
-		float height = terrainData->getUnCachedHeight(k , k2);
+		float height = terrainData->getFormulaHeight(k, k2);
 
 		return make_pair(new HeightQuadTreeEntry(k, k2), height);
 	}

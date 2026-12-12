@@ -633,37 +633,24 @@ void RecastNavMeshBuilder::dumpOBJ(const String& filename, Vector <Reference<Mes
 Reference<MeshData*>
 RecastNavMeshBuilder::getTerrainMesh(Vector3& position, float terrainSize, TerrainManager* terrainManager,
 									 float chunkSize, float distanceBetweenHeights) {
-
-
-	float centerX = position.getX();
-	float centerY = position.getZ();
-
-	float originX = centerX + (-terrainSize / 2);
-	float originY = centerY + (-terrainSize / 2);
-
-	unsigned int numRows = static_cast<unsigned int>( terrainSize / chunkSize );
-	unsigned int numColumns = numRows;
-
-	float oneChunkRows = chunkSize / distanceBetweenHeights + 1;
-	float oneChunkColumns = chunkSize / distanceBetweenHeights + 1;
-
-	int chunkNumRows = terrainSize / chunkSize;
-	int chunkNumColumns = chunkNumRows;
+	// On the ground's own poles, counted from 0, and past the area on every side.
+	const int firstX = floor((position.getX() - terrainSize / 2) / distanceBetweenHeights);
+	const int firstY = floor((position.getZ() - terrainSize / 2) / distanceBetweenHeights);
+	const int numCells = ceil(terrainSize / distanceBetweenHeights) + 2;
 
 	Reference < MeshData * > mesh = new MeshData();
 
 	Vector <Vector3>* verts = mesh->getVerts();
 	Vector <MeshTriangle>* tris = mesh->getTriangles();
-	int numCells = terrainSize / distanceBetweenHeights;
+
 	for (int x = 0; x < numCells; x++) {
 		for (int y = 0; y < numCells; y++) {
-			float xPos = originX + x * distanceBetweenHeights;
-			float yPos = originY + y * distanceBetweenHeights;
-			verts->add(Vector3(xPos, terrainManager->getProceduralTerrainAppearance()->getHeight(xPos, yPos), -yPos));
+			float xPos = (firstX + x) * distanceBetweenHeights;
+			float yPos = (firstY + y) * distanceBetweenHeights;
+			verts->add(Vector3(xPos, terrainManager->getUnCachedHeight(xPos, yPos), -yPos));
 		}
 		//info("Building terrain verts Row #" + String::valueOf(x*numCells));
 	}
-
 
 	for (int x = 0; x < numCells - 1; x++) {
 		for (int y = 0; y < numCells - 1; y++) {

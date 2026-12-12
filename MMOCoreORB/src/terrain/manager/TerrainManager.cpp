@@ -6,7 +6,9 @@
  */
 
 #include "TerrainManager.h"
+#include "templates/building/SharedBuildingObjectTemplate.h"
 #include "templates/manager/TemplateManager.h"
+#include "terrain/DrawnGround.h"
 #include "terrain/ProceduralTerrainAppearance.h"
 #include "terrain/TerrainGenerator.h"
 #include "terrain/SpaceTerrainAppearance.h"
@@ -191,6 +193,23 @@ float TerrainManager::getUnCachedHeight(float x, float y) const {
 	return terrainData->getHeight(x, y);
 }
 
+float TerrainManager::getFormulaHeight(float x, float y) const {
+	if (terrainData == nullptr) {
+		return 0.f;
+	}
+
+	return terrainData->getFormulaHeight(x, y);
+}
+
+float TerrainManager::getPlacementHeight(SharedObjectTemplate* templateData, float x, float y, float z) const {
+	auto building = dynamic_cast<SharedBuildingObjectTemplate*>(templateData);
+
+	if (building == nullptr || building->getTerrainModificationFile().isEmpty())
+		return z;
+
+	return getFormulaHeight(x, y);
+}
+
 bool TerrainManager::getWaterHeightAndType(float x, float y, float& waterHeight, int& waterType) const {
 	bool found = terrainData->getWater(x, y, waterHeight, waterType);
 	float ribbonHeight = 0;
@@ -214,10 +233,10 @@ float TerrainManager::getLavaHeldHeight(float x, float y, float floor, float swi
 	return lavaHeldHeight(floor, surface, swimHeight);
 }
 
-float TerrainManager::getCachedHeight(float x, float y) {
-	if (heightCache == nullptr) {
-		return 0.f;
-	}
+float TerrainManager::getPoleHeight(float x, float y) {
+	// The cache could not clear a pole on the planet's edge again when the ground there changes.
+	if (heightCache == nullptr || x <= min || x >= max || y <= min || y >= max)
+		return getFormulaHeight(x, y);
 
 	return heightCache->getHeight(x, y);
 }
@@ -233,10 +252,14 @@ float TerrainManager::getHeight(float x, float y) {
 	}
 
 #ifdef USE_CACHED_HEIGHT
-	x = floor(x * 10) / 10.f;
-	y = floor(y * 10) / 10.f;
+	const float spacing = terrainData->getDistanceBetweenPoles();
 
-	return getCachedHeight(x, y);
+	if (!(spacing > 0))
+		return getUnCachedHeight(x, y);
+
+	return DrawnGround::height(x, y, spacing, [this](float poleX, float poleY) {
+		return getPoleHeight(poleX, poleY);
+	});
 #else
 	return getUnCachedHeight(x, y);
 #endif

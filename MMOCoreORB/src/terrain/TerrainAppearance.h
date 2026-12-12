@@ -16,7 +16,18 @@ public:
 	virtual bool load(engine::util::IffStream* iffStream) = 0;
 	virtual float getSize() const = 0;
 
+	// The ground creatures stand on.
 	virtual float getHeight(float x, float y) const {
+		return 0;
+	}
+
+	// The height formula itself, which the ground only meets at its poles.
+	virtual float getFormulaHeight(float x, float y) const {
+		return getHeight(x, y);
+	}
+
+	// Metres between the ground's poles; 0 where the ground is the formula.
+	virtual float getDistanceBetweenPoles() const {
 		return 0;
 	}
 

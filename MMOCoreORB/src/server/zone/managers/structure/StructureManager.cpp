@@ -488,7 +488,7 @@ StructureObject* StructureManager::placeStructure(CreatureObject* creature, cons
 		info("server template is null");
 		return nullptr;
 	}
-	float z = zone->getHeight(x, y);
+	float z = terrainManager->getPlacementHeight(serverTemplate, x, y, zone->getHeight(x, y));
 
 	float floraRadius = serverTemplate->getClearFloraRadius();
 	bool snapToTerrain = serverTemplate->getSnapToTerrain();
