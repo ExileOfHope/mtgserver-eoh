@@ -59,3 +59,14 @@ void HeightData::findNearestHeight(float& baseValue, Vector3 worldPosition, Vect
 		break;
 	}
 }
+
+bool HeightData::getProfileHeight(int segment, float x, float y, float& height) const {
+	return segment >= 0 && segment < segments.size() && segments.get(segment)->getProfileHeight(x, y, height);
+}
+
+bool HeightData::getControlPointHeight(int point, float& height) const {
+	if (point < 0 || point > segments.size() || segments.size() == 0)
+		return false;
+
+	return point < segments.size() ? segments.get(point)->getFirstHeight(height) : segments.get(point - 1)->getLastHeight(height);
+}

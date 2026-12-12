@@ -1,10 +1,12 @@
-// Terrain records: water types on lake boundaries, NGE's fixed-height roads and filters, and the ribbon surface.
+// Terrain records: water types on lake boundaries, NGE's fixed-height roads, the other roads, filters, and the ribbon surface.
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "gtest/gtest.h"
 #include "terrain/manager/TerrainManager.h" // before PerlinNoise.h, whose macros break gmock
@@ -85,6 +87,41 @@ std::string roadRecord(int flag, int heightCount = 2) {
 	data += littleEndian(flag);
 	std::string heights = form("HDTA", form("0001", ""));
 	return form("AROA", form("0006", header("road") + form("DATA", heights + chunk("DATA", data))));
+}
+
+struct RoadProfile {
+	std::vector<Vector3> points;  // x, height, y, as the file stores them
+};
+
+std::string profileChunks(const std::vector<RoadProfile>& segments) {
+	std::string result;
+	for (const RoadProfile& segment : segments) {
+		std::string data;
+		for (const Vector3& point : segment.points)
+			data += floatBytes(point.getX()) + floatBytes(point.getY()) + floatBytes(point.getZ());
+		result += chunk("SGMT", data);
+	}
+	return form("HDTA", form("0001", result));
+}
+
+// AROA without fixed heights, 10 m wide, with a stored height profile for each segment. 0006 adds an empty height
+// list and the flag, off. The edge band is half the half-width: core to 2.5 m, band to 5 m.
+std::string profileRoadRecord(const std::vector<std::pair<float, float>>& points, const std::vector<RoadProfile>& segments, const char* version = "0006") {
+	const bool withList = std::string(version) == "0006";
+	std::string data = littleEndian(points.size());
+	for (const auto& point : points)
+		data += floatBytes(point.first) + floatBytes(point.second);
+	if (withList)
+		data += littleEndian(0);
+	data += floatBytes(10) + littleEndian(0) + littleEndian(3) + floatBytes(0.5f) + littleEndian(0) + floatBytes(0.5f);
+	if (withList)
+		data += littleEndian(0);
+	return form("AROA", form(version, header("road") + form("DATA", profileChunks(segments) + chunk("DATA", data))));
+}
+
+// A straight road from (0, 0) to (100, 0) that climbs, dips and ends level.
+std::string straightRoadRecord(const char* version = "0006") {
+	return profileRoadRecord({{0, 0}, {100, 0}}, {{{{0, 10, 0}, {25, 14, 0}, {50, 12, 0}, {75, 20, 0}, {100, 20, 0}}}}, version);
 }
 
 // FBIT: bitmap 0, linear feathering, range 0.2 to 0.8; 0001 adds the gain.
@@ -453,6 +490,98 @@ TEST(FixedHeightRoadTest, OutsideHalfTheWidthIsUntouched) {
 	readRecord(roadRecord(1), road);
 	EXPECT_FLOAT_EQ(7, roadHeight(road, 50, 5.5f, 1, 7));
 	EXPECT_FLOAT_EQ(7, roadHeight(road, 106, 0, 1, 7));
+}
+
+// A road without fixed heights (AROA 0006, flag off) follows the game's rule: the stored profile at the nearest point
+// of the centre line in the core, and a straight blend to the ground over the edge band.
+TEST(ProfileRoadTest, CoreFollowsTheStoredProfile) {
+	AffectorRoad road;
+	readRecord(straightRoadRecord(), road);
+	EXPECT_FLOAT_EQ(10, roadHeight(road, 0, 1, 1, 0));
+	EXPECT_FLOAT_EQ(12, roadHeight(road, 12.5f, 0, 1, 0));
+	EXPECT_FLOAT_EQ(12, roadHeight(road, 50, 2, 1, 100));
+	EXPECT_FLOAT_EQ(15.2f, roadHeight(road, 60, -2.5f, 1, 0));
+	EXPECT_FLOAT_EQ(20, roadHeight(road, 90, 0, 1, 0));
+}
+
+TEST(ProfileRoadTest, EdgeBandBlendsToTheGround) {
+	AffectorRoad road;
+	readRecord(straightRoadRecord(), road);
+	// The ground's share is distance / half the width, whatever the record's feather function says.
+	EXPECT_NEAR(3, roadHeight(road, 50, 3.75f, 1, 0), 1e-4);
+	EXPECT_NEAR(12 + 8 * 0.9f, roadHeight(road, 50, -4.5f, 1, 20), 1e-4);
+}
+
+// The blend starts at the core's share of the ground, not at 0, so the height steps at the core's edge. That step is
+// the game's own: the client draws it, so it must stay.
+TEST(ProfileRoadTest, StepAtTheCoreEdgeIsTheGames) {
+	AffectorRoad road;
+	readRecord(straightRoadRecord(), road);
+	EXPECT_FLOAT_EQ(12, roadHeight(road, 50, 2.5f, 1, 0));
+	EXPECT_NEAR(5.976f, roadHeight(road, 50, 2.51f, 1, 0), 1e-3);
+}
+
+TEST(ProfileRoadTest, OutsideTheWidthIsUntouched) {
+	AffectorRoad road;
+	readRecord(straightRoadRecord(), road);
+	EXPECT_FLOAT_EQ(7, roadHeight(road, 50, 5, 1, 7));
+	EXPECT_FLOAT_EQ(7, roadHeight(road, 50, -5.01f, 1, 7));
+	EXPECT_FLOAT_EQ(7, roadHeight(road, 106, 0, 1, 7));
+	// Past the end, within the width of the last control point.
+	EXPECT_NEAR(8, roadHeight(road, 103, 0, 1, 0), 1e-4);
+}
+
+TEST(ProfileRoadTest, LayerAmountIsNotAFactor) {
+	AffectorRoad road;
+	readRecord(straightRoadRecord(), road);
+	EXPECT_FLOAT_EQ(12, roadHeight(road, 50, 0, 0.5f, 0));
+	EXPECT_FLOAT_EQ(7, roadHeight(road, 50, 0, 0, 7));
+}
+
+TEST(ProfileRoadTest, WholeRoadBeyond500Metres) {
+	AffectorRoad road;
+	readRecord(profileRoadRecord({{0, 0}, {1000, 0}}, {{{{0, 0, 0}, {500, 5, 0}, {1000, 30, 0}}}}), road);
+	EXPECT_FLOAT_EQ(15, roadHeight(road, 700, 0, 1, 99));
+}
+
+// The second segment runs along y, towards smaller y. Each point takes the segment nearest to it, and outside the
+// bend the control point, whose height is the next segment's first.
+TEST(ProfileRoadTest, BendTakesTheNearestSegment) {
+	AffectorRoad road;
+	readRecord(profileRoadRecord({{0, 0}, {100, 0}, {100, -100}},
+		{{{{0, 10, 0}, {50, 10, 0}, {100, 20, 0}}}, {{{100, 22, 0}, {100, 30, -50}, {100, 60, -100}}}}), road);
+	EXPECT_FLOAT_EQ(19, roadHeight(road, 95, 1, 1, 0));
+	EXPECT_FLOAT_EQ(22.8f, roadHeight(road, 101, -5, 1, 0));
+	EXPECT_FLOAT_EQ(45, roadHeight(road, 98, -75, 1, 0));
+	EXPECT_FLOAT_EQ(22, roadHeight(road, 101, 1, 1, 0));
+}
+
+// The game divides 0 by 0 where the point looked up is the profile's end with the smaller coordinate. Core3 and our
+// client return that end's height instead.
+TEST(ProfileRoadTest, ProfileEndsHaveAHeight) {
+	HeightData profile;
+	readRecord(profileChunks({{{{0, 10, 0}, {50, 14, 0}, {100, 20, 0}}}, {{{100, 20, 0}, {50, 14, 0}, {0, 10, 0}}}}), profile);
+	const float ends[][3] = {{-1, 10}, {0, 10}, {100, 20}, {101, 20}};
+	for (int segment = 0; segment < 2; ++segment) {
+		for (const auto& end : ends) {
+			float height = NAN;
+			EXPECT_TRUE(profile.getProfileHeight(segment, end[0], 0, height));
+			EXPECT_FLOAT_EQ(end[1], height) << "segment " << segment << ", x " << end[0];
+		}
+	}
+
+	float height = 5;
+	EXPECT_FALSE(profile.getProfileHeight(2, 0, 0, height));
+	EXPECT_FLOAT_EQ(5, height);
+}
+
+// Every other planet's roads are AROA 0005 and keep Core3's earlier rule for now: no edge band, a hard edge at 0.35
+// of the width, and one height for a segment that ends level.
+TEST(ProfileRoadTest, OtherPlanetsKeepTheEarlierRule) {
+	AffectorRoad road;
+	readRecord(straightRoadRecord("0005"), road);
+	EXPECT_FLOAT_EQ(10, roadHeight(road, 60, 3.4f, 1, 0));
+	EXPECT_FLOAT_EQ(7, roadHeight(road, 60, 3.75f, 1, 7));
 }
 
 // FBIT 0001 adds a gain after the maximum. How NGE applies it is not decoded, and every one on Mustafar is 0, so

@@ -57,6 +57,9 @@ class Segment : public TemplateVariable<'SGMT'> {
 	Vector<Point3D*> positions;
 	bool flatRoad;
 
+	// The heights (z) as the file stores them; positions holds averaged ones.
+	Vector<Vector3> profile;
+
 public:
 	Segment() {
 		flatRoad = false;
@@ -73,6 +76,10 @@ public:
 	void readObject(engine::util::IffStream* iffStream);
 	bool hasInitialCoordinate(float x, float y);
 	void findNearestHeight(float& baseValue, Vector3 worldPosition, Vector3 roadCenter, float direction);
+
+	bool getProfileHeight(float x, float y, float& height) const;
+	bool getFirstHeight(float& height) const;
+	bool getLastHeight(float& height) const;
 
 	void setFlatRoad(bool val) {
 		flatRoad = val;

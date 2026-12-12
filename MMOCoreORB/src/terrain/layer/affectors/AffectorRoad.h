@@ -123,6 +123,10 @@ class AffectorRoad : public ProceduralRule<'AROA'>, public AffectorProceduralRul
 	int featheringShader;
 	float featheringShaderDistance;
 
+	// The road height comes from the stored profile by the game's rule. Off for 0005 (every planet but Mustafar),
+	// which keeps the rectangles above.
+	bool usesStoredProfile;
+
 	// 0006 roads may store one height per control point and ramp between them.
 	bool hasFixedHeights;
 	Vector<float> pointsX;
@@ -135,10 +139,11 @@ class AffectorRoad : public ProceduralRule<'AROA'>, public AffectorProceduralRul
 
 	void parseRoadData(engine::util::IffStream* iffStream, bool hasHeightList);
 	void processFixedHeights(float x, float y, float transformValue, float& baseValue) const;
+	void processStoredProfile(float x, float y, float transformValue, float& baseValue) const;
 
 public:
 	AffectorRoad() : coordinateCount(0), width(0.f), familyID(0), featheringType(0), featheringAmount(0), featheringShader(0), featheringShaderDistance(0.5f),
-		hasFixedHeights(false), fixedHalfWidth(0.f), minX(0.f), minY(0.f), maxX(0.f), maxY(0.f) {
+		usesStoredProfile(false), hasFixedHeights(false), fixedHalfWidth(0.f), minX(0.f), minY(0.f), maxX(0.f), maxY(0.f) {
 		affectorType = HEIGHTROAD;
 	}
 

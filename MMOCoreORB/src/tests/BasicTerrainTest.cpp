@@ -33,6 +33,8 @@ namespace {
 const char* const kNgeTerrain = "MUSTAFAR_NGE_TRN";
 const char* const kCandidateTerrain = "MUSTAFAR_CANDIDATE_TRN";
 const char* const kRoadHeights = "MUSTAFAR_ROAD_HEIGHTS_CSV";
+// The client's ground heights on the installed terrain/mustafar.trn, one "x y height" per line.
+const char* const kClientHeights = "MUSTAFAR_CLIENT_HEIGHTS";
 
 std::string envPath(const char* name) {
 	const char* value = std::getenv(name);
@@ -220,6 +222,49 @@ TEST_F(BasicTerrainTest, LoadMustafarPostCUTerrain) {
 		EXPECT_NEAR(terrain.getHeight(point[0], point[1]), point[2], 0.01) << point[0] << ", " << point[1];
 
 	EXPECT_NEAR(terrain.getHeight(409.5f, -1353.92f), 101.24, 0.1);
+}
+
+// Roads 01 to 04 and 10 have no fixed heights. The expected heights are the client's: road 02's shoulder by the lava,
+// and road 01's first control point.
+TEST_F(BasicTerrainTest, MustafarProfileRoadsMatchTheClient) {
+	std::string bytes = archiveFile("terrain/mustafar.trn");
+
+	if (!isNgeTerrain(bytes))
+		GTEST_SKIP() << "terrain/mustafar.trn is not PTAT 0015 yet";
+
+	ProceduralTerrainAppearance terrain;
+	ASSERT_TRUE(loadTerrain(bytes, "terrain/mustafar.trn", terrain));
+
+	const float clientHeights[][3] = {
+		{-1480.f, -834.f, 72.4763f}, {-1094.949f, -746.265f, 61.178982f}, {-1084.42f, -749.191f, 45.679024f}, {-1091.716f, -739.277f, 53.426369f}
+	};
+
+	for (const auto& point : clientHeights)
+		EXPECT_NEAR(terrain.getHeight(point[0], point[1]), point[2], 0.02) << point[0] << ", " << point[1];
+}
+
+TEST_F(BasicTerrainTest, MustafarHeightsMatchTheClientFile) {
+	const std::string path = envPath(kClientHeights);
+
+	if (path.empty())
+		GTEST_SKIP() << "set " << kClientHeights;
+
+	ProceduralTerrainAppearance terrain;
+	ASSERT_TRUE(loadTerrain(archiveFile("terrain/mustafar.trn"), "terrain/mustafar.trn", terrain));
+
+	std::ifstream in(path);
+	float x, y, expected, largest = 0;
+	int points = 0, over = 0;
+	while (in >> x >> y >> expected) {
+		float difference = std::fabs(terrain.getHeight(x, y) - expected);
+		++points;
+		largest = std::max(largest, difference);
+		if (!(difference <= 0.02f) && over++ < 5)
+			ADD_FAILURE() << x << ", " << y << " is off by " << difference;
+	}
+	EXPECT_TRUE(in.eof()) << "unreadable line after " << points << " points";
+	EXPECT_GT(points, 0);
+	EXPECT_EQ(0, over) << "of " << points << "; largest difference " << largest;
 }
 
 // The CSV's 1,344 kind A rows, through the whole terrain, within 0.01 m: on NGE's file in NGE's frame and on the

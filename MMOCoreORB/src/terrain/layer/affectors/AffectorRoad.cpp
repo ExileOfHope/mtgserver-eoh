@@ -13,6 +13,7 @@
 #include "AffectorProceduralRule.h"
 #include "../Road.h"
 #include "../HeightData.h"
+#include "../RoadLine.h"
 
 void AffectorRoad::process(float x, float y, float transformValue, float& baseValue, TerrainGenerator* terrainGenerator) {
 #ifdef DEBUG_AFFECTOR_ROAD
@@ -22,6 +23,11 @@ void AffectorRoad::process(float x, float y, float transformValue, float& baseVa
 
 	if (hasFixedHeights) {
 		processFixedHeights(x, y, transformValue, baseValue);
+		return;
+	}
+
+	if (usesStoredProfile) {
+		processStoredProfile(x, y, transformValue, baseValue);
 		return;
 	}
 
@@ -188,8 +194,10 @@ void AffectorRoad::parseRoadData(engine::util::IffStream* iffStream, bool hasHei
 	featheringShader = iffStream->getInt();
 	featheringShaderDistance = Math::clamp(0.f, iffStream->getFloat(), 1.f);
 
-	if (hasHeightList)
+	if (hasHeightList) {
 		hasFixedHeights = iffStream->getInt() != 0 && fixedHeights.size() == coordinateCount && coordinateCount > 1;
+		usesStoredProfile = !hasFixedHeights && coordinateCount > 1;
+	}
 
 #ifdef DEBUG_AFFECTOR_ROAD
 	sendDebugMessage(msg.toString());
@@ -199,7 +207,7 @@ void AffectorRoad::parseRoadData(engine::util::IffStream* iffStream, bool hasHei
 
 	iffStream->closeForm('DATA');
 
-	if (hasFixedHeights) {
+	if (hasFixedHeights || usesStoredProfile) {
 		pointsX.add(startPoint.x);
 		pointsY.add(startPoint.y);
 
@@ -269,6 +277,30 @@ void AffectorRoad::processFixedHeights(float x, float y, float transformValue, f
 		weight = ProceduralTerrainAppearance::calculateFeathering((fixedHalfWidth - distance) / (fixedHalfWidth - innerHalfWidth), featheringType);
 
 	baseValue += (roadHeight - baseValue) * weight;
+}
+
+// The game's rule for a road without fixed heights. In the edge band the ground's share is the distance from the centre
+// line over half the width, so it does not start at 0: the height steps at the core's edge, in the game too.
+void AffectorRoad::processStoredProfile(float x, float y, float transformValue, float& baseValue) const {
+	if (transformValue <= 0)
+		return;
+
+	if (x < minX - fixedHalfWidth || x > maxX + fixedHalfWidth || y < minY - fixedHalfWidth || y > maxY + fixedHalfWidth)
+		return;
+
+	RoadLinePoint nearest;
+	float roadHeight = 0;
+
+	if (!findNearestOnLine(pointsX, pointsY, x, y, fixedHalfWidth, nearest))
+		return;
+
+	if (!(nearest.onSegment ? hdta.getProfileHeight(nearest.index, nearest.x, nearest.y, roadHeight) : hdta.getControlPointHeight(nearest.index, roadHeight)))
+		return;
+
+	if (nearest.distance > (1.f - featheringAmount) * fixedHalfWidth)
+		baseValue = roadHeight + (baseValue - roadHeight) * (nearest.distance / fixedHalfWidth);
+	else
+		baseValue = roadHeight;
 }
 
 void AffectorRoad::generateRectangles() {
