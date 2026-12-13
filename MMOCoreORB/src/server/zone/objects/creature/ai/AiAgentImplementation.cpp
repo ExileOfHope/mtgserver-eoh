@@ -2735,7 +2735,12 @@ bool AiAgentImplementation::findNextPosition(float maxDistance, bool walk) {
 
 			path = currentFoundPath = static_cast<CurrentFoundPath*>(pathFinder->findPath(currentPoint.getCoordinates(), endMovementPosition.getCoordinates(), getZoneUnsafe()));
 		} else {
-			currentFoundPath->set(0, WorldCoordinates(currentPosition, currentParent.castTo<CellObject*>()));
+			const WorldCoordinates& lastPoint = currentFoundPath->get(0);
+
+			// The last step outdoors in a navmesh left its place and the path's own height here: keep those while the agent is still there
+			if (currentParent != nullptr || lastPoint.getX() != currentPosition.getX() || lastPoint.getY() != currentPosition.getY())
+				currentFoundPath->set(0, WorldCoordinates(currentPosition, currentParent.castTo<CellObject*>()));
+
 			path = currentFoundPath;
 		}
 	}
@@ -2871,9 +2876,20 @@ bool AiAgentImplementation::findNextPosition(float maxDistance, bool walk) {
 	}
 
 	// Handle next Z coordinate
-	if (!isInNavMesh() && currentParent == nullptr) {
+	if (currentParent == nullptr && (nextMovementCell == nullptr || !isInNavMesh())) {
 		// Pick the floor nearest the agent's current height, not z = 0, so agents on raised structures stay on them
-		newPosition.setZ(getPositionZ());
+		float nearHeight = getPositionZ();
+
+		// A navmesh path has a point at each edge it crosses, so the line to the next one climbs stairs and ramps with the mesh.
+		// The line itself is not the floor: the mesh leaves out ground that bulges between two points, which can be 20 m apart.
+		// Follow it from its own height, not the agent's, or a slow agent never gets nearer to the first stair than to the ground below.
+		if (isInNavMesh()) {
+			nearHeight = path->get(0).getZ();
+			nearHeight += (nextMovementPosition.getZ() - nearHeight) * Math::min(1.f, maxDist / Math::max(nextMovementDistance, 0.01f));
+			path->set(0, WorldCoordinates(Vector3(newPosition.getX(), newPosition.getY(), nearHeight), nullptr));
+		}
+
+		newPosition.setZ(nearHeight);
 		newPosition.setZ(getWorldZ(newPosition));
 	} else {
 		newPosition.setZ(nextMovementPosition.getZ());
