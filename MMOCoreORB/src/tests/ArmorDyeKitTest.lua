@@ -197,25 +197,25 @@ local function crusader(one, two) return { [1] = one, [2] = two } end
 local expected = {
 	["mandalorian_imperial/armor_mandalorian_imperial_boots"] = { cadk_color_original = crusader(86, 3), cadk_color_white = crusader(31, 0), cadk_color_black = crusader(31, 2), cadk_color_red = crusader(31, 6), cadk_color_blue = crusader(31, 4), cadk_color_green = crusader(31, 5) },
 	["mandalorian_rebel/armor_mandalorian_rebel_belt"] = { cadk_color_original = crusader(34, 79), cadk_color_white = crusader(0, 31), cadk_color_black = crusader(55, 31), cadk_color_red = crusader(119, 31), cadk_color_blue = crusader(127, 31), cadk_color_green = crusader(143, 31) },
-	["stormtrooper/armor_stormtrooper_chest_plate"] = { imppvp_color_white = { [2] = 0 }, imppvp_color_black = { [2] = 1 } },
-	["stormtrooper/armor_stormtrooper_leggings_quest"] = { imppvp_color_white = { [2] = 0 }, imppvp_color_black = { [2] = 1 } },
-	["stormtrooper/armor_stormtrooper_utility_belt_gcw"] = { imppvp_color_white = { [2] = 0 }, imppvp_color_black = { [2] = 1 } },
-	["stormtrooper/armor_stormtrooper_gloves_camo"] = { imppvp_color_white = { [2] = 0, [3] = 0 }, imppvp_color_black = { [2] = 1, [3] = 2 } },
+	["stormtrooper/armor_stormtrooper_chest_plate"] = { cadk_color_original = { [2] = 0 }, imppvp_color_white = { [2] = 0 }, imppvp_color_black = { [2] = 1 } },
+	["stormtrooper/armor_stormtrooper_leggings_quest"] = { cadk_color_original = { [2] = 0 }, imppvp_color_white = { [2] = 0 }, imppvp_color_black = { [2] = 1 } },
+	["stormtrooper/armor_stormtrooper_utility_belt_gcw"] = { cadk_color_original = { [2] = 0 }, imppvp_color_white = { [2] = 0 }, imppvp_color_black = { [2] = 1 } },
+	["stormtrooper/armor_stormtrooper_gloves_camo"] = { cadk_color_original = { [2] = 0, [3] = 0 }, imppvp_color_white = { [2] = 0, [3] = 0 }, imppvp_color_black = { [2] = 1, [3] = 2 } },
 	["stormtrooper/armor_stormtrooper_helmet"] = { cadk_color_original = { [2] = 0, [3] = 0 }, imppvp_color_white = { [2] = 0, [3] = 2 }, imppvp_color_black = { [2] = 1, [3] = 2 } },
 	["stormtrooper/armor_stormtrooper_bicep_camo_l"] = { cadk_color_original = { [2] = 0, [3] = 0 }, imppvp_color_white = { [2] = 0, [3] = 2 }, imppvp_color_black = { [2] = 1, [3] = 2 } },
-	["rebel_assault/armor_rebel_spec_ops_bicep_l"] = { rebpvp_color_grey = { [1] = 5, [2] = 0 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
-	["rebel_assault/armor_rebel_spec_ops_bicep_r"] = { rebpvp_color_grey = { [1] = 5, [2] = 0 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
-	["rebel_assault/armor_rebel_spec_ops_helmet"] = { rebpvp_color_grey = { [1] = 5, [2] = 0 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
-	["rebel_assault/armor_rebel_spec_ops_boots"] = { rebpvp_color_grey = { [1] = 0, [2] = 5 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
-	["rebel_assault/armor_rebel_spec_ops_leggings"] = { rebpvp_color_grey = { [1] = 0, [2] = 5 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
-	["rebel_assault/armor_rebel_spec_ops_bracer_l"] = { rebpvp_color_grey = { [1] = 0, [2] = 5 }, rebpvp_color_green = { [1] = 4, [2] = 5 } },
-	["rebel_assault/armor_rebel_spec_ops_bracer_r"] = { rebpvp_color_grey = { [1] = 5, [2] = 0 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
-	["rebel_assault/armor_rebel_spec_ops_belt"] = { rebpvp_color_grey = { [1] = 5, [2] = 0 }, rebpvp_color_green = { [1] = 4, [2] = 5 } },
-	["rebel_assault/armor_rebel_spec_ops_gloves"] = { rebpvp_color_grey = { [1] = 5 }, rebpvp_color_green = { [1] = 4 } },
-	["rebel_assault/armor_rebel_spec_ops_chest_plate"] = { rebpvp_color_black_grey = { [1] = 0, [2] = 5 }, rebpvp_color_black_green = { [1] = 4, [2] = 5 }, rebpvp_color_black_black = { [1] = 5, [2] = 5 } },
+	["rebel_assault/armor_rebel_spec_ops_bicep_l"] = { cadk_color_original = { [1] = 3, [2] = 4 }, rebpvp_color_grey = { [1] = 5, [2] = 0 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
+	["rebel_assault/armor_rebel_spec_ops_bicep_r"] = { cadk_color_original = { [1] = 3, [2] = 4 }, rebpvp_color_grey = { [1] = 5, [2] = 0 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
+	["rebel_assault/armor_rebel_spec_ops_helmet"] = { cadk_color_original = { [1] = 3, [2] = 4 }, rebpvp_color_grey = { [1] = 5, [2] = 0 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
+	["rebel_assault/armor_rebel_spec_ops_boots"] = { cadk_color_original = { [1] = 3, [2] = 4 }, rebpvp_color_grey = { [1] = 0, [2] = 5 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
+	["rebel_assault/armor_rebel_spec_ops_leggings"] = { cadk_color_original = { [1] = 3, [2] = 4 }, rebpvp_color_grey = { [1] = 0, [2] = 5 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
+	["rebel_assault/armor_rebel_spec_ops_bracer_l"] = { cadk_color_original = { [1] = 3, [2] = 4 }, rebpvp_color_grey = { [1] = 0, [2] = 5 }, rebpvp_color_green = { [1] = 4, [2] = 5 } },
+	["rebel_assault/armor_rebel_spec_ops_bracer_r"] = { cadk_color_original = { [1] = 3, [2] = 4 }, rebpvp_color_grey = { [1] = 5, [2] = 0 }, rebpvp_color_green = { [1] = 5, [2] = 4 } },
+	["rebel_assault/armor_rebel_spec_ops_belt"] = { cadk_color_original = { [1] = 3, [2] = 4 }, rebpvp_color_grey = { [1] = 5, [2] = 0 }, rebpvp_color_green = { [1] = 4, [2] = 5 } },
+	["rebel_assault/armor_rebel_spec_ops_gloves"] = { cadk_color_original = { [1] = 3 }, rebpvp_color_grey = { [1] = 5 }, rebpvp_color_green = { [1] = 4 } },
+	["rebel_assault/armor_rebel_spec_ops_chest_plate"] = { cadk_color_original = { [1] = 3, [2] = 4 }, rebpvp_color_black_grey = { [1] = 0, [2] = 5 }, rebpvp_color_black_green = { [1] = 4, [2] = 5 }, rebpvp_color_black_black = { [1] = 5, [2] = 5 } },
 }
 for _, chest in ipairs({ "armor_stormtrooper_pvp_officer_chest_plate", "armor_stormtrooper_chest_plate_groupleader_gcw" }) do
-	local colors = {}
+	local colors = { cadk_color_original = { [2] = 0, [1] = 0 } }
 	for pad, value in pairs({ orange = 0, white = 6, black = 8, red = 1, blue = 4, yellow = 2 }) do
 		colors["imppvp_color_white_" .. pad] = { [2] = 0, [1] = value }
 		colors["imppvp_color_black_" .. pad] = { [2] = 1, [1] = value }
@@ -238,6 +238,14 @@ test("the colors are the numbers of the design", function()
 	end
 end)
 
+test("every piece offers Standard Issue first, so a dyed piece can go back", function()
+	for _, data in pairs(ArmorDyeKitData.kits) do
+		for piece, choices in pairs(data.pieces) do
+			equal(choices[1].name, "@tool/customizer:cadk_color_original", piece)
+		end
+	end
+end)
+
 test("every choice of every piece sets exactly its numbers, and one use goes", function()
 	local total = 0
 	for kitTemplate, data in pairs(ArmorDyeKitData.kits) do
@@ -256,7 +264,7 @@ test("every choice of every piece sets exactly its numbers, and one use goes", f
 			end
 		end
 	end
-	equal(total, 20 * 6 + 11 * 2 + 3 * 2 + 19 * 3 + 2 * 12 + 9 * 2 + 3, "choices tried")
+	equal(total, 20 * 6 + 33 * 3 + 2 * 13 + 9 * 3 + 4, "choices tried")
 end)
 
 test("the windows use the kit's own text", function()
