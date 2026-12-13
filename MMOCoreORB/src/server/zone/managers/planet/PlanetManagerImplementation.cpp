@@ -38,7 +38,6 @@
 
 #include "conf/ConfigManager.h"
 #include "PlanetTravelPoint.h"
-#include "UnlistedNavAreas.h"
 #include "server/zone/managers/structure/StructureManager.h"
 #include "server/zone/managers/collision/NavMeshManager.h"
 
@@ -376,7 +375,6 @@ void PlanetManagerImplementation::buildRegionNavAreas() {
 
 	ObjectDatabaseManager* dbManager = ObjectDatabaseManager::instance();
 	ObjectDatabase* navAreasDatabase = dbManager->loadObjectDatabase("navareas", true, 0xFFFF, false);
-	std::vector<UnlistedNavAreas::StoredArea> storedAreas;
 
 	if (navAreasDatabase != nullptr) {
 		int i = 0;
@@ -408,8 +406,6 @@ void PlanetManagerImplementation::buildRegionNavAreas() {
 					if (navArea != nullptr) {
 						++i;
 						navMeshAreas.put(navArea->getMeshName(), navArea);
-						storedAreas.push_back({navArea->getMeshName(), navArea->getPositionX(), navArea->getPositionY(),
-								navArea->getRadius(), navArea->isNavMeshLoaded()});
 					}
 				} else {
 					error("Failed to deserialize nav area with objectID: " + String::valueOf(objectID));
@@ -428,12 +424,6 @@ void PlanetManagerImplementation::buildRegionNavAreas() {
 	} else {
 		error("Could not load the navareas database.");
 	}
-
-	// Stored areas that no list names are rebuilt and finished along with the listed ones
-	int unlistedAreas = UnlistedNavAreas::addTo(navAreas, storedAreas, zoneName);
-
-	if (server->getZoneServer()->shouldDeleteNavAreas())
-		info(true) << "Rebuilding " << unlistedAreas << " nav areas that are in no region list on " << zoneName << ".";
 
 	uint32 hashCode = STRING_HASHCODE("object/region_navmesh.iff");
 
