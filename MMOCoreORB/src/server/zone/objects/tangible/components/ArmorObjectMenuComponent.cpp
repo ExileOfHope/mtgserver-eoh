@@ -15,6 +15,29 @@
 #include "server/zone/objects/player/sui/callbacks/ColorArmorSuiCallback.h"
 #include "server/zone/ZoneServer.h"
 #include "templates/customization/AssetCustomizationManagerTemplate.h"
+#include "templates/params/PaletteColorCustomizationVariable.h"
+
+String ArmorObjectMenuComponent::getColorVariable(const VectorMap<String, Reference<CustomizationVariable*> >& variables) {
+	String color;
+
+	for (int i = 0, found = 0; i < variables.size() && found < 2; ++i) {
+		if (dynamic_cast<PaletteColorCustomizationVariable*>(variables.elementAt(i).getValue().get()) == nullptr)
+			continue;
+
+		color = variables.elementAt(i).getKey();
+		++found;
+	}
+
+	return color;
+}
+
+String ArmorObjectMenuComponent::getColorVariable(SceneObject* sceneObject) {
+	String appearanceFilename = sceneObject->getObjectTemplate()->getAppearanceFilename();
+	VectorMap<String, Reference<CustomizationVariable*> > variables;
+	AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(appearanceFilename.hashCode(), variables, false);
+
+	return getColorVariable(variables);
+}
 
 void ArmorObjectMenuComponent::fillObjectMenuResponse(SceneObject* sceneObject, ObjectMenuResponse* menuResponse, CreatureObject* player) const {
 	if (!sceneObject->isWearableObject())
@@ -36,8 +59,10 @@ void ArmorObjectMenuComponent::fillObjectMenuResponse(SceneObject* sceneObject, 
 			return;
 	}
 
-	String text = "Color Change";
-	menuResponse->addRadialMenuItem(81, 3, text);
+	if (!getColorVariable(sceneObject).isEmpty()) {
+		String text = "Color Change";
+		menuResponse->addRadialMenuItem(81, 3, text);
+	}
 
 	WearableObjectMenuComponent::fillObjectMenuResponse(sceneObject, menuResponse, player);
 }
@@ -70,17 +95,13 @@ int ArmorObjectMenuComponent::handleObjectMenuSelect(SceneObject* sceneObject, C
 		}
 
 		ZoneServer* server = player->getZoneServer();
+		String colorVariable = getColorVariable(sceneObject);
 
-		if (server != nullptr) {
-			// The color index.
-			String appearanceFilename = sceneObject->getObjectTemplate()->getAppearanceFilename();
-			VectorMap<String, Reference<CustomizationVariable*> > variables;
-			AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(appearanceFilename.hashCode(), variables, false);
-
+		if (server != nullptr && !colorVariable.isEmpty()) {
 			// The Sui Box.
 			ManagedReference<SuiColorBox*> cbox = new SuiColorBox(player, SuiWindowType::COLOR_ARMOR);
 			cbox->setCallback(new ColorArmorSuiCallback(server));
-			cbox->setColorPalette(variables.elementAt(1).getKey()); // First one seems to be the frame of it? Skip to 2nd.
+			cbox->setColorPalette(colorVariable);
 			cbox->setUsingObject(sceneObject);
 
 			int skillMod = 255; //player->getSkillMod("armor_customization");

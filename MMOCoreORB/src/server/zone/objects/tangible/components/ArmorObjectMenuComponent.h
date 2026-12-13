@@ -10,6 +10,7 @@
 #define ARMOROBJECTMENUCOMPONENT_H_
  
 #include "WearableObjectMenuComponent.h"
+#include "templates/customization/CustomizationVariable.h"
 
 class ArmorObjectMenuComponent : public WearableObjectMenuComponent {
 public:
@@ -31,6 +32,15 @@ public:
 	 * @returns 0 if successfull
 	 */
 	virtual int handleObjectMenuSelect(SceneObject* sceneObject, CreatureObject* player, byte selectedID) const;
+
+	/**
+	 * The variable the color picker changes: the second palette color (the first is usually the frame), or the only one.
+	 * @returns empty if the item has no palette color
+	 */
+	static String getColorVariable(const VectorMap<String, Reference<CustomizationVariable*> >& variables);
+
+private:
+	static String getColorVariable(SceneObject* sceneObject);
 
 };
 

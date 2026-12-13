@@ -68,6 +68,8 @@ namespace tangible {
 		int hasDefender(lua_State* L);
 		int getConditionDamage(lua_State* L);
 		int isActivated(lua_State* L);
+		int getUseCount(lua_State* L);
+		int decreaseUseCount(lua_State* L);
 
 	protected:
 		TangibleObject* realObject;

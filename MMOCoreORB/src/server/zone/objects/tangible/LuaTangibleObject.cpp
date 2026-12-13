@@ -58,6 +58,8 @@ Luna<LuaTangibleObject>::RegType LuaTangibleObject::Register[] = {
 		{ "hasDefender", &LuaTangibleObject::hasDefender},
 		{ "getConditionDamage", &LuaTangibleObject::getConditionDamage},
 		{ "isActivated", &LuaTangibleObject::isActivated},
+		{ "getUseCount", &LuaTangibleObject::getUseCount},
+		{ "decreaseUseCount", &LuaTangibleObject::decreaseUseCount},
 		{ 0, 0 }
 };
 
@@ -464,4 +466,19 @@ int LuaTangibleObject::isActivated(lua_State* L){
 	lua_pushboolean(L, isActivated);
 
 	return 1;
+}
+
+int LuaTangibleObject::getUseCount(lua_State* L) {
+	lua_pushinteger(L, realObject->getUseCount());
+
+	return 1;
+}
+
+// Takes one use. The last one destroys the object, so scripts must not use it afterwards.
+int LuaTangibleObject::decreaseUseCount(lua_State* L) {
+	Locker locker(realObject);
+
+	realObject->decreaseUseCount();
+
+	return 0;
 }
