@@ -332,9 +332,10 @@ void ServerCore::registerConsoleCommmands() {
 		}
 
 		if (zoneServer != nullptr) {
-			zoneServer->timedShutdown(minutes, flags);
-
+			// Locked first, or "shutdown 0" can signal before this thread waits, and the server never stops
 			shutdownBlockMutex.lock();
+
+			zoneServer->timedShutdown(minutes, flags);
 
 			waitCondition.wait(&shutdownBlockMutex);
 
