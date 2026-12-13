@@ -62,18 +62,67 @@ function ArmorDyeKitMenuComponent:isWorn(pItem, pPlayer)
 	return SceneObject(pItem):getParentID() == SceneObject(pPlayer):getObjectID()
 end
 
-function ArmorDyeKitMenuComponent:addCarriedPieces(pContainer, pPlayer, pieces, found)
+function ArmorDyeKitMenuComponent:addCarriedPieces(pContainer, pPlayer, isPiece, found)
 	for i = 0, SceneObject(pContainer):getContainerObjectsSize() - 1 do
 		local pItem = SceneObject(pContainer):getContainerObject(i)
 
 		if (pItem ~= nil) then
-			if (pieces[SceneObject(pItem):getTemplateObjectPath()] == nil) then
-				self:addCarriedPieces(pItem, pPlayer, pieces, found)
+			if (not isPiece(pItem)) then
+				self:addCarriedPieces(pItem, pPlayer, isPiece, found)
 			elseif (self:isCarried(pItem, pPlayer)) then
 				table.insert(found, pItem)
 			end
 		end
 	end
+end
+
+-- The player's items for which isPiece(pItem) is true, the worn ones last
+function ArmorDyeKitMenuComponent:findPieces(pPlayer, isPiece)
+	local found = {}
+
+	for _, slot in ipairs(CARRY_SLOTS) do
+		local pContainer = SceneObject(pPlayer):getSlottedObject(slot)
+
+		if (pContainer ~= nil) then
+			self:addCarriedPieces(pContainer, pPlayer, isPiece, found)
+		end
+	end
+
+	for _, slot in ipairs(WORN_SLOTS) do
+		local pItem = SceneObject(pPlayer):getSlottedObject(slot)
+
+		if (pItem ~= nil and isPiece(pItem)) then
+			table.insert(found, pItem)
+		end
+	end
+
+	return found
+end
+
+-- One row per piece, with its object ID as stored data
+function ArmorDyeKitMenuComponent:addRows(sui, found, pPlayer)
+	for _, pItem in ipairs(found) do
+		local name = SceneObject(pItem):getDisplayedName()
+
+		if (self:isWorn(pItem, pPlayer)) then
+			name = name .. " (Worn)" -- Not getStringId: the server's saved texts do not know the kits' lines
+		end
+
+		sui.add(name, tostring(SceneObject(pItem):getObjectID()))
+	end
+end
+
+-- True if the piece is worn; the player is told to take it off first
+function ArmorDyeKitMenuComponent:refuseWorn(pPiece, pPlayer)
+	if (not self:isWorn(pPiece, pPlayer)) then
+		return false
+	end
+
+	local message = LuaStringIdChatParameter("@tool/customizer:unequip_first") -- You must unequip %TT first.
+	message:setTT(SceneObject(pPiece):getDisplayedName())
+	CreatureObject(pPlayer):sendSystemMessage(message:_getObject())
+
+	return true
 end
 
 function ArmorDyeKitMenuComponent:sendPieceList(pKit, pPlayer)
@@ -84,23 +133,9 @@ function ArmorDyeKitMenuComponent:sendPieceList(pKit, pPlayer)
 	end
 
 	local text = "@tool/customizer:" .. kitData.prefix
-	local found = {}
-
-	for _, slot in ipairs(CARRY_SLOTS) do
-		local pContainer = SceneObject(pPlayer):getSlottedObject(slot)
-
-		if (pContainer ~= nil) then
-			self:addCarriedPieces(pContainer, pPlayer, kitData.pieces, found)
-		end
-	end
-
-	for _, slot in ipairs(WORN_SLOTS) do
-		local pItem = SceneObject(pPlayer):getSlottedObject(slot)
-
-		if (pItem ~= nil and kitData.pieces[SceneObject(pItem):getTemplateObjectPath()] ~= nil) then
-			table.insert(found, pItem)
-		end
-	end
+	local found = self:findPieces(pPlayer, function(pItem)
+		return kitData.pieces[SceneObject(pItem):getTemplateObjectPath()] ~= nil
+	end)
 
 	if (#found == 0) then
 		CreatureObject(pPlayer):sendSystemMessage(text .. "_no_crusader_armor") -- All three kits have a line of this name
@@ -111,17 +146,7 @@ function ArmorDyeKitMenuComponent:sendPieceList(pKit, pPlayer)
 	sui.setTitle(text .. "_sui_title")
 	sui.setPrompt(text .. "_prompt1")
 	sui.setStoredData("kit", tostring(SceneObject(pKit):getObjectID()))
-
-	for _, pItem in ipairs(found) do
-		local name = SceneObject(pItem):getDisplayedName()
-
-		if (self:isWorn(pItem, pPlayer)) then
-			name = name .. " (Worn)" -- Not getStringId: the server's saved texts do not know the kits' lines
-		end
-
-		sui.add(name, tostring(SceneObject(pItem):getObjectID()))
-	end
-
+	self:addRows(sui, found, pPlayer)
 	sui.sendTo(pPlayer)
 end
 
@@ -132,10 +157,7 @@ function ArmorDyeKitMenuComponent:pieceChosen(pPlayer, pSui, eventIndex, args)
 		return
 	end
 
-	if (self:isWorn(pPiece, pPlayer)) then
-		local message = LuaStringIdChatParameter("@tool/customizer:unequip_first") -- You must unequip %TT first.
-		message:setTT(SceneObject(pPiece):getDisplayedName())
-		CreatureObject(pPlayer):sendSystemMessage(message:_getObject())
+	if (self:refuseWorn(pPiece, pPlayer)) then
 		return
 	end
 

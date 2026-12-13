@@ -513,7 +513,7 @@ test("each schematic: 20 metal, 20 gemstone, complexity 12, xp 26, makes its own
 	end
 end)
 
-test("the three schematics are loaded once, the Color Kit's not yet", function()
+test("the three schematics are loaded once", function()
 	local file = assert(io.open("scripts/managers/crafting/schematics.lua"))
 	local body = file:read("a")
 	file:close()
@@ -521,7 +521,6 @@ test("the three schematics are loaded once, the Color Kit's not yet", function()
 		local _, times = body:gsub('"object/draft_schematic/armor/' .. name .. '%.iff"', "")
 		equal(times, 1, name)
 	end
-	equal(body:find("crafted_armor_recolor_kit", 1, true), nil, "Color Kit")
 end)
 
 -- Templates under a folder whose file sets this menu

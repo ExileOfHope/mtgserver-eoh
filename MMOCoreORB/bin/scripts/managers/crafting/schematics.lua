@@ -1451,6 +1451,7 @@ schematics = {
 	{path="object/draft_schematic/armor/crusader_armor_dye_kit.iff"},
 	{path="object/draft_schematic/armor/pvp_spec_ops_imperial_armor_dye_kit.iff"},
 	{path="object/draft_schematic/armor/pvp_spec_ops_rebel_armor_dye_kit.iff"},
+	{path="object/draft_schematic/armor/crafted_armor_recolor_kit.iff"},
 
 
 	{path="object/draft_schematic/space/armor/light_durasteel_plating.iff"},
