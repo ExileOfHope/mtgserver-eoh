@@ -101,11 +101,14 @@ rebelRewardData = {
 		rebel_specforce_guerrilla = { type=factionRewardType.hireling, display="@mob/creature_names:rebel_specforce_guerrilla", item="object/intangible/pet/pet_control.iff", controlledObjectTemplate="rebel_specforce_urban_guerrilla", cost=375},
 	},
 
+	-- dead_eye_prototype stays last: the recruiter can hide it, and buys by position in this list
 	schematicList = {
-		"dead_eye_prototype"
+		"crusader_armor_dye_kit", "pvp_spec_ops_rebel_armor_dye_kit", "dead_eye_prototype"
 	},
 
 	schematic = {
+		crusader_armor_dye_kit = {type = factionRewardType.schematic, display = "@item_n:crusader_armor_dye_kit_n", item = "object/draft_schematic/armor/crusader_armor_dye_kit.iff", cost = 750, useCount = -1},
+		pvp_spec_ops_rebel_armor_dye_kit = {type = factionRewardType.schematic, display = "@item_n:pvp_spec_ops_rebel_dye_kit_n", item = "object/draft_schematic/armor/pvp_spec_ops_rebel_armor_dye_kit.iff", cost = 750, useCount = -1},
 		dead_eye_prototype = {type = factionRewardType.schematic, display = "@item_n:dead_eye_prototype", item = "object/draft_schematic/item/theme_park/alderaan/act3/dead_eye_prototype.iff", cost = 750, useCount = 10},
 	},
 }
@@ -224,11 +227,14 @@ imperialRewardData = {
 		at_st = { type=factionRewardType.hireling, display="@mob/creature_names:at_st", item="object/intangible/pet/pet_control.iff", controlledObjectTemplate="at_st", cost=9450},
 	},
 
+	-- dead_eye_prototype stays last: the recruiter can hide it, and buys by position in this list
 	schematicList = {
-		"dead_eye_prototype"
+		"crusader_armor_dye_kit", "pvp_spec_ops_imperial_armor_dye_kit", "dead_eye_prototype"
 	},
 
 	schematic = {
+		crusader_armor_dye_kit = {type = factionRewardType.schematic, display = "@item_n:crusader_armor_dye_kit_n", item = "object/draft_schematic/armor/crusader_armor_dye_kit.iff", cost = 750, useCount = -1},
+		pvp_spec_ops_imperial_armor_dye_kit = {type = factionRewardType.schematic, display = "@item_n:pvp_spec_ops_imperial_dye_kit_n", item = "object/draft_schematic/armor/pvp_spec_ops_imperial_armor_dye_kit.iff", cost = 750, useCount = -1},
 		dead_eye_prototype = {type = factionRewardType.schematic, display = "@item_n:dead_eye_prototype", item = "object/draft_schematic/item/theme_park/alderaan/act3/dead_eye_prototype.iff", cost = 750, useCount = 10},
 	},
 }

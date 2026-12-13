@@ -3,7 +3,7 @@ object_tangible_wearables_armor_stormtrooper_armor_stormtrooper_chest_plate_gcw 
 	templateType = ARMOROBJECT,
 
 	faction = "Imperial",
-	objectMenuComponent = "ArmorObjectMenuComponent",
+	objectMenuComponent = "WearableObjectMenuComponent",
 	----noTrade = 1,
 	playerRaces = { 	"object/creature/player/smc_female.iff",
 				"object/creature/player/smc_male.iff",

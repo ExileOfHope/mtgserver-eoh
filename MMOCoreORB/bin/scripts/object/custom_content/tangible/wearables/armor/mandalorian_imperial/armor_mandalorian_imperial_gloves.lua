@@ -2,7 +2,7 @@
 object_tangible_wearables_armor_mandalorian_imperial_armor_mandalorian_imperial_gloves = object_tangible_wearables_armor_mandalorian_imperial_shared_armor_mandalorian_imperial_gloves:new {
 
 	templateType = ARMOROBJECT,
-	objectMenuComponent = "ArmorObjectMenuComponent",
+	objectMenuComponent = "WearableObjectMenuComponent",
 
 	faction = "imperial",
 	--noTrade = 1,

@@ -44,7 +44,7 @@
 object_tangible_wearables_armor_clone_trooper_armor_clone_trooper_neutral_s01_leggings = object_tangible_wearables_armor_clone_trooper_shared_armor_clone_trooper_neutral_s01_leggings:new {
 	templateType = ARMOROBJECT,
 
-	objectMenuComponent = "ArmorObjectMenuComponent",
+	objectMenuComponent = "WearableObjectMenuComponent",
 
 
 	playerRaces = { "object/creature/player/bothan_male.iff",

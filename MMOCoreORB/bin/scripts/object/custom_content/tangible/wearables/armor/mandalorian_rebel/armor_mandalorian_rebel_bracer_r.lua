@@ -2,7 +2,7 @@
 object_tangible_wearables_armor_mandalorian_rebel_armor_mandalorian_rebel_bracer_r = object_tangible_wearables_armor_mandalorian_rebel_shared_armor_mandalorian_rebel_bracer_r:new {
 
 	templateType = ARMOROBJECT,
-	objectMenuComponent = "ArmorObjectMenuComponent",
+	objectMenuComponent = "WearableObjectMenuComponent",
 	faction = "Rebel",
 	--noTrade = 1,
 	playerRaces = { 	"object/creature/player/smc_female.iff",

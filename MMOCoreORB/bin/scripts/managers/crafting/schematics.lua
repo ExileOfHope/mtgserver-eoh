@@ -1448,6 +1448,9 @@ schematics = {
 	{path="object/draft_schematic/vehicle/civilian/speeder_bike_swoop.iff"},
 	{path="object/draft_schematic/vehicle/civilian/speeder_bike.iff"},
 	{path="object/draft_schematic/vehicle/vehicle_customization_kit.iff"},
+	{path="object/draft_schematic/armor/crusader_armor_dye_kit.iff"},
+	{path="object/draft_schematic/armor/pvp_spec_ops_imperial_armor_dye_kit.iff"},
+	{path="object/draft_schematic/armor/pvp_spec_ops_rebel_armor_dye_kit.iff"},
 
 
 	{path="object/draft_schematic/space/armor/light_durasteel_plating.iff"},

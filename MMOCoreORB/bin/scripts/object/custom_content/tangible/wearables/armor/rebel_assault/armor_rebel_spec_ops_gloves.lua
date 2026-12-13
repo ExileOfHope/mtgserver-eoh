@@ -1,6 +1,7 @@
 
 object_tangible_wearables_armor_rebel_assault_armor_rebel_spec_ops_gloves = object_tangible_wearables_armor_rebel_assault_shared_armor_rebel_spec_ops_gloves:new {
 	templateType = ARMOROBJECT,
+	customName = "Rebel Spec Ops Armor Gloves",
 
 	faction = "Rebel",
 	--noTrade = 1,

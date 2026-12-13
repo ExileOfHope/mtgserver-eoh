@@ -1,6 +1,7 @@
 
 object_tangible_wearables_armor_rebel_assault_armor_rebel_spec_ops_bicep_l = object_tangible_wearables_armor_rebel_assault_shared_armor_rebel_spec_ops_bicep_l:new {
 	templateType = ARMOROBJECT,
+	customName = "Rebel Spec Ops Armor Left Bicep",
 
 	faction = "Rebel",
 	--noTrade = 1,
