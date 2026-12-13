@@ -50,7 +50,7 @@ MustafarInteriorSpawnData = {
 			{ "decrepit_super_battle_droid", "smallroom20", 6.6904, -24, -8.3833, 44.5929 },
 			{ "decrepit_cww8_combat_droid", "mainroom27", 31.6079, -36, 25.8964, 178.408, patrol = { { "mainroom27", 32.0361, -36, -22.9252 }, { "mainroom27", 31.739, -36, 36.05 } } },
 			{ "decrepit_cww8_combat_droid", "mediumroom18", -11.0435, -28, 7.2755, -179.47, patrol = { { "mediumroom18", -12.0958, -28, 15.2144 }, { "mediumroom18", -10.0067, -28, -5.3673 }, { "mediumroom18", -31.2332, -28, -2.9505 }, { "mediumroom18", -31.0833, -28, 14.5192 } } },
-			{ "decrepit_blastromech", "mainroom27", 32.0532, -24, 15.171, 85.9483, patrol = { { "mainroom27", 27.3934, -24, 15.0194 }, { "mainroom27", 70, -24, 13.8 }, { "mainroom27", 73.0992, -24, 6.0921 }, { "mainroom27", 69.1, -24, 0.1 }, { "mainroom27", 24.943, -24, -1.2205 } } },
+			{ "decrepit_blastromech", "mainroom27", 32.0532, -24, 15.171, 85.9483, patrol = { { "mainroom27", 27.3934, -24, 15.0194 }, { "mainroom27", 70, -24, 13.8 }, { "mainroom27", 73.0992, -24, 6.0921 }, { "mainroom27", 69.1, -24, 0.1 }, { "mainroom27", 24.943, -24, -1.2205 }, { "mainroom27", 69.1, -24, 0.1 }, { "mainroom27", 73.0992, -24, 6.0921 }, { "mainroom27", 70, -24, 13.8 } } },
 		},
 	},
 	working_droid_factory = {
