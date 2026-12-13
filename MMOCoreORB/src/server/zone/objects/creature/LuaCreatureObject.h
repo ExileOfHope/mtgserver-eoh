@@ -47,6 +47,7 @@ namespace creature {
 		int getInCellNumber(lua_State* L);
 		int getBuildingParentID(lua_State* L);
 		int sendOpenHolocronToPageMessage(lua_State* L);
+		int sendCustomizationWindow(lua_State* L);
 		int getTargetID(lua_State* L);
 		int clearCombatState(lua_State* L);
 		int clearDots(lua_State* L);

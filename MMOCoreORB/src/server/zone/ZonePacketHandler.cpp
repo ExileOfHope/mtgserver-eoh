@@ -48,6 +48,7 @@
 #include "packets/object/ImageDesignRejectMessageCallback.h"
 #include "packets/object/ImageDesignChangeMessageCallback.h"
 #include "packets/object/LotteryWindowCallback.h"
+#include "packets/object/CustomizationWindowCallback.h"
 
 #include "packets/ship/ShipUpdateTransformCallback.h"
 #include "packets/object/JtlShipListRequestCallback.h"
@@ -211,6 +212,7 @@ void ZonePacketHandler::registerObjectControllerMessages() {
 	objectMessageControllerFactory->registerObject<ImageDesignChangeMessageCallback>(0x238);
 	objectMessageControllerFactory->registerObject<ImageDesignRejectMessageCallback>(0x239);
 	objectMessageControllerFactory->registerObject<LotteryWindowCallback>(0x43f);
+	objectMessageControllerFactory->registerObject<CustomizationWindowCallback>(0x4C9);
 
 	// Space Callbacks
 	objectMessageControllerFactory->registerObject<UpdateShipTargetSlotCallback>(0x3FA);

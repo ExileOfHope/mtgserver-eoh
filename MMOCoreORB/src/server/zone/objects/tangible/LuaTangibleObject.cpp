@@ -9,6 +9,7 @@
 #include "server/zone/objects/tangible/TangibleObject.h"
 #include "templates/params/PaletteColorCustomizationVariable.h"
 #include "templates/customization/AssetCustomizationManagerTemplate.h"
+#include "templates/customization/CustomizationIdManager.h"
 #include "templates/appearance/PaletteTemplate.h"
 #include "server/zone/objects/player/FactionStatus.h"
 
@@ -32,6 +33,7 @@ Luna<LuaTangibleObject>::RegType LuaTangibleObject::Register[] = {
 		{ "isCovert", &LuaTangibleObject::isCovert },
 		{ "setCustomizationVariable", &LuaTangibleObject::setCustomizationVariable },
 		{ "getPaletteColorCount", &LuaTangibleObject::getPaletteColorCount },
+		{ "getCustomizationVariable", &LuaTangibleObject::getCustomizationVariable },
 		{ "setConditionDamage", &LuaTangibleObject::setConditionDamage },
 		{ "setMaxCondition", &LuaTangibleObject::setMaxCondition },
 		{ "setFaction", &LuaTangibleObject::setFaction },
@@ -142,6 +144,34 @@ int LuaTangibleObject::getPaletteColorCount(lua_State* L) {
 	}
 
 	lua_pushinteger(L, colors);
+
+	return 1;
+}
+
+// The value the item shows: its own, else the default of its model. Nil if it has no such variable.
+int LuaTangibleObject::getCustomizationVariable(lua_State* L) {
+	String name = lua_tostring(L, -1);
+
+	Locker locker(realObject);
+
+	const CustomizationVariables* stored = realObject->getCustomizationVariables();
+	uint8 id = CustomizationIdManager::instance()->getCustomizationId(name);
+
+	if (stored->contains(id)) {
+		lua_pushinteger(L, stored->get(id));
+
+		return 1;
+	}
+
+	VectorMap<String, Reference<CustomizationVariable*> > variables;
+	AssetCustomizationManagerTemplate::instance()->getCustomizationVariables(realObject->getObjectTemplate()->getAppearanceFilename().hashCode(), variables, false);
+
+	const RangedIntCustomizationVariable* variable = variables.contains(name) ? dynamic_cast<RangedIntCustomizationVariable*>(variables.get(name).get()) : nullptr;
+
+	if (variable == nullptr)
+		lua_pushnil(L);
+	else
+		lua_pushinteger(L, variable->getDefaultValue());
 
 	return 1;
 }

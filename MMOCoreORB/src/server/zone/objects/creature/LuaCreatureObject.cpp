@@ -27,6 +27,7 @@
 #include "server/zone/objects/player/events/StoreSpawnedChildrenTask.h"
 #include "server/zone/objects/mission/MissionObject.h"
 #include "server/zone/managers/mission/MissionManager.h"
+#include "server/zone/packets/object/OpenCustomizationWindow.h"
 
 const char LuaCreatureObject::className[] = "LuaCreatureObject";
 
@@ -47,6 +48,7 @@ Luna<LuaCreatureObject>::RegType LuaCreatureObject::Register[] = {
 		{ "getInCellNumber", &LuaCreatureObject::getInCellNumber },
 		{ "getBuildingParentID", &LuaCreatureObject::getBuildingParentID },
 		{ "sendOpenHolocronToPageMessage", &LuaCreatureObject::sendOpenHolocronToPageMessage },
+		{ "sendCustomizationWindow", &LuaCreatureObject::sendCustomizationWindow },
 		{ "inflictDamage", &LuaCreatureObject::inflictDamage },
 		{ "setHAM", &LuaCreatureObject::setHAM },
 		{ "setBaseHAM", &LuaCreatureObject::setBaseHAM },
@@ -366,6 +368,16 @@ int LuaCreatureObject::sendOpenHolocronToPageMessage(lua_State* L) {
 	String value = lua_tostring(L, -1);
 
 	realObject->sendOpenHolocronToPageMessage(value);
+
+	return 0;
+}
+
+// Opens the color window for an item; see OpenCustomizationWindow for the text and for which client understands it.
+int LuaCreatureObject::sendCustomizationWindow(lua_State* L) {
+	uint64 itemID = lua_tointeger(L, -2);
+	String text = lua_tostring(L, -1);
+
+	realObject->sendMessage(new OpenCustomizationWindow(realObject->getObjectID(), itemID, text));
 
 	return 0;
 }
