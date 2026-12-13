@@ -1,7 +1,7 @@
 
 object_tangible_wearables_armor_rebel_assault_armor_rebel_assault_belt = object_tangible_wearables_armor_rebel_assault_shared_armor_rebel_assault_belt:new {
 	templateType = ARMOROBJECT,
-	objectMenuComponent = "ArmorObjectMenuComponent",
+	objectMenuComponent = "WearableObjectMenuComponent",
 	faction = "Rebel",
 	--noTrade = 1,
 	playerRaces = { 	"object/creature/player/smc_female.iff",

@@ -4,9 +4,9 @@
 -- for, takes one answer to it, and checks everything again then.
 
 ArmorColorKitMenuComponent = {
-	-- False: only staff can use the kit. The 2005 client has no color window and ends with an error when told to open
-	-- it, so this may only become true when every player has the newer client.
-	released = false
+	-- False would leave the kit to staff. The 2005 client has no color window and ends with an error when told to open
+	-- it, so every player needs the newer client.
+	released = true
 }
 
 local USE = 20

@@ -44,7 +44,7 @@
 object_tangible_wearables_armor_tantel_armor_tantel_skreej_bracer_r = object_tangible_wearables_armor_tantel_shared_armor_tantel_skreej_bracer_r:new {
 	templateType = ARMOROBJECT,
 
-	objectMenuComponent = "ArmorObjectMenuComponent",
+	objectMenuComponent = "WearableObjectMenuComponent",
 
 	playerRaces = { "object/creature/player/smc_female.iff",
 				"object/creature/player/smc_male.iff",

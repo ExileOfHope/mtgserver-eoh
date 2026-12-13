@@ -556,10 +556,10 @@ test("clone trooper armor cannot be recolored: no kit and no free menu", functio
 	end
 end)
 
-test("composite, rebel_assault and rebel_battle still have the free menu", function()
-	equal(count(withMenu("composite/", "ArmorObjectMenuComponent")), 9)
-	equal(count(withMenu("rebel_assault/", "ArmorObjectMenuComponent")), 10)
-	equal(count(withMenu("rebel_battle/", "ArmorObjectMenuComponent")), 10)
+test("composite, rebel_assault and rebel_battle are left to the Color Kit", function()
+	equal(count(withMenu("composite/", "WearableObjectMenuComponent")), 9)
+	equal(count(withMenu("rebel_assault/", "WearableObjectMenuComponent")), 10)
+	equal(count(withMenu("rebel_battle/", "WearableObjectMenuComponent")), 10)
 end)
 
 -- item_n has no lines for them, here or in NGE, where these pieces were only sold under other item names

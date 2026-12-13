@@ -1,6 +1,6 @@
 object_tangible_wearables_armor_rebel_battle_armor_rebel_battle_gloves = object_tangible_wearables_armor_rebel_battle_shared_armor_rebel_battle_gloves:new {
 	templateType = ARMOROBJECT,
-	objectMenuComponent = "ArmorObjectMenuComponent",
+	objectMenuComponent = "WearableObjectMenuComponent",
 	faction = "Rebel",
 	--noTrade = 1,
 	playerRaces = { 	"object/creature/player/smc_female.iff",

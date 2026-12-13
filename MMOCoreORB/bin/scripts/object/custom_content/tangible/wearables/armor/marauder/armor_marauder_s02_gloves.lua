@@ -44,7 +44,7 @@
 object_tangible_wearables_armor_marauder_armor_marauder_s02_gloves = object_tangible_wearables_armor_marauder_shared_armor_marauder_s02_gloves:new {
 	templateType = ARMOROBJECT,
 		
-	objectMenuComponent = "ArmorObjectMenuComponent",
+	objectMenuComponent = "WearableObjectMenuComponent",
 
 	playerRaces = { "object/creature/player/smc_female.iff",
 				"object/creature/player/smc_male.iff",
