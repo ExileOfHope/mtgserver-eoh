@@ -9,6 +9,7 @@
 #include "engine/lua/Lua.h"
 #include "server/zone/packets/charcreation/ClientCreateCharacterCallback.h"
 
+#include "ClothingSets.h"
 #include "ProfessionDefaultsInfo.h"
 #include "RacialCreationData.h"
 #include "HairStyleInfo.h"
@@ -62,6 +63,7 @@ class PlayerCreationManager : public Singleton<PlayerCreationManager>, public Lo
 	VectorMap<String, Reference<ProfessionDefaultsInfo*> > professionDefaultsInfo;
 	VectorMap<String, SortedVector<String> > defaultCharacterEquipment;
 	VectorMap<String, Reference<HairStyleInfo*> > hairStyleInfo;
+	ClothingSets clothingSets;
 
 	/**
 	 * Vector containing starting items common for all races and professions.
@@ -82,6 +84,7 @@ class PlayerCreationManager : public Singleton<PlayerCreationManager>, public Lo
 	void loadDefaultCharacterItems();
 	void loadProfessionDefaultsInfo();
 	void loadHairStyleInfo();
+	void loadClothingSets();
 
 	/**
 	 * Loads all starting items (profession specific, race specific, common) and
@@ -93,8 +96,16 @@ class PlayerCreationManager : public Singleton<PlayerCreationManager>, public Lo
 	void addCustomization(CreatureObject* creature, const String& customizationString, const String& appearanceFilename) const;
 	void addHair(CreatureObject* creature, const String& hairTemplate, const String& hairCustomization) const;
 	void addRacialMods(CreatureObject* creature, const String& race, const Vector<String>* startingSkills, const Vector<String>* startingItems, bool equipmentOnly) const;
-	void addStartingItems(CreatureObject* creature, const String& clientTemplate, bool equipmentOnly) const;
-	void addProfessionStartingItems(CreatureObject* creature, const String& profession, const String& clientTemplate, bool equipmentOnly) const;
+
+	/**
+	 * Finds the clothes of the set the player chose.
+	 * @return nullptr if the character gets the clothes of its profession and species instead.
+	 */
+	const Vector<ClothingSetItem>* getChosenClothes(const String& clothingSet, const String& clientTemplate) const;
+	void wearClothingSet(CreatureObject* creature, const Vector<ClothingSetItem>& clothes) const;
+
+	void addStartingItems(CreatureObject* creature, const String& clientTemplate, bool equipmentOnly, bool wearDefaultClothes) const;
+	void addProfessionStartingItems(CreatureObject* creature, const String& profession, const String& clientTemplate, bool equipmentOnly, const Vector<ClothingSetItem>* chosenClothes) const;
 	//void generateHologrindProfessions(CreatureObject* creature);
 
 public:

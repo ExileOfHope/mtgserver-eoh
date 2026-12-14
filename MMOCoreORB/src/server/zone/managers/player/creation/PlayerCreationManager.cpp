@@ -45,6 +45,7 @@ PlayerCreationManager::PlayerCreationManager() : Logger("PlayerCreationManager")
 	loadDefaultCharacterItems();
 	loadProfessionDefaultsInfo();
 	loadHairStyleInfo();
+	loadClothingSets();
 	loadLuaConfig();
 }
 
@@ -255,6 +256,37 @@ void PlayerCreationManager::loadHairStyleInfo() {
 	info() << "Loaded " << totalHairStyles << " total creation hair styles.";
 }
 
+void PlayerCreationManager::loadClothingSets() {
+	TemplateManager* templateManager = TemplateManager::instance();
+	UniqueReference<IffStream*> listStream(templateManager->openIffFile("creation/clothing_sets.iff"));
+
+	if (listStream == nullptr) {
+		info() << "No creation clothing sets, new characters get the clothes of their profession.";
+		return;
+	}
+
+	SkillDataForm setFiles;
+
+	try {
+		setFiles.readObject(listStream);
+	} catch (const Exception& e) {
+		error() << "Could not read the list of creation clothing sets: " << e.getMessage();
+		return;
+	}
+
+	for (int i = 0; i < setFiles.getTotalPaths(); ++i) {
+		const String& name = setFiles.getSkillNameAt(i);
+		UniqueReference<IffStream*> setStream(templateManager->openIffFile(setFiles.getPathBySkillName(name)));
+
+		if (setStream == nullptr)
+			error() << "Could not open creation clothing set " << name << ".";
+		else
+			clothingSets.readSet(name, setStream);
+	}
+
+	info() << "Loaded " << clothingSets.size() << " creation clothing sets.";
+}
+
 void PlayerCreationManager::loadLuaConfig() {
 	debug("Loading configuration script.");
 
@@ -417,13 +449,16 @@ bool PlayerCreationManager::createCharacter(ClientCreateCharacterCallback* callb
 	addCustomization(playerCreature, customization, playerTemplate->getAppearanceFilename());
 	addHair(playerCreature, hairTemplate, hairCustomization);
 
+	const Vector<ClothingSetItem>* chosenClothes = getChosenClothes(callback->getClothingSet(), clientTemplate);
+	bool wearDefaultClothes = chosenClothes == nullptr;
+
 	if (!doTutorial) {
-		addProfessionStartingItems(playerCreature, profession, clientTemplate, false);
-		addStartingItems(playerCreature, clientTemplate, false);
+		addProfessionStartingItems(playerCreature, profession, clientTemplate, false, chosenClothes);
+		addStartingItems(playerCreature, clientTemplate, false, wearDefaultClothes);
 		addRacialMods(playerCreature, fileName, &playerTemplate->getStartingSkills(), &playerTemplate->getStartingItems(), false);
 	} else {
-		addProfessionStartingItems(playerCreature, profession, clientTemplate, true);
-		addStartingItems(playerCreature, clientTemplate, true);
+		addProfessionStartingItems(playerCreature, profession, clientTemplate, true, chosenClothes);
+		addStartingItems(playerCreature, clientTemplate, true, wearDefaultClothes);
 		addRacialMods(playerCreature, fileName, &playerTemplate->getStartingSkills(), &playerTemplate->getStartingItems(), true);
 	}
 
@@ -628,8 +663,49 @@ bool PlayerCreationManager::validateCharacterName(const String& characterName) c
 	return true;
 }
 
+const Vector<ClothingSetItem>* PlayerCreationManager::getChosenClothes(const String& clothingSet, const String& clientTemplate) const {
+	if (clothingSet.isEmpty())
+		return nullptr;
+
+	const Vector<ClothingSetItem>* clothes = clothingSets.getItems(clothingSet, clientTemplate);
+
+	// The name comes from the client, so it stays out of the log
+	if (clothes == nullptr)
+		warning() << "no creation clothing set for " << clientTemplate << " with the chosen name (" << clothingSet.length() << " characters)";
+
+	return clothes;
+}
+
+void PlayerCreationManager::wearClothingSet(CreatureObject* creature, const Vector<ClothingSetItem>& clothes) const {
+	for (int i = 0; i < clothes.size(); ++i) {
+		const ClothingSetItem& entry = clothes.get(i);
+		ManagedReference<SceneObject*> item = zoneServer->createObject(entry.objectTemplate.hashCode(), 1);
+
+		if (item == nullptr) {
+			error() << "could not create clothing set item " << entry.objectTemplate;
+			continue;
+		}
+
+		Locker locker(item, creature);
+
+		TangibleObject* clothing = item->asTangibleObject();
+
+		if (clothing != nullptr && entry.color != ClothingSetItem::NO_COLOR)
+			clothing->setCustomizationVariable("/private/index_color_1", entry.color, false);
+
+		String reason;
+
+		if (creature->canAddObject(item, 4, reason) == 0) {
+			creature->transferObject(item, 4, false);
+		} else {
+			error() << "could not wear clothing set item " << entry.objectTemplate;
+			item->destroyObjectFromDatabase(true);
+		}
+	}
+}
+
 void PlayerCreationManager::addStartingItems(CreatureObject* creature,
-		const String& clientTemplate, bool equipmentOnly) const {
+		const String& clientTemplate, bool equipmentOnly, bool wearDefaultClothes) const {
 	const SortedVector < String >* items = nullptr;
 
 	if (!defaultCharacterEquipment.contains(clientTemplate))
@@ -637,7 +713,7 @@ void PlayerCreationManager::addStartingItems(CreatureObject* creature,
 	else
 		items = &defaultCharacterEquipment.get(clientTemplate);
 
-	for (int i = 0; i < items->size(); ++i) {
+	for (int i = 0; wearDefaultClothes && i < items->size(); ++i) {
 		String itemTemplate = items->get(i);
 
 		//instance()->info("Add Starting Items: " + itemTemplate, true);
@@ -679,7 +755,7 @@ void PlayerCreationManager::addStartingItems(CreatureObject* creature,
 
 void PlayerCreationManager::addProfessionStartingItems(CreatureObject* creature,
 		const String& profession, const String& clientTemplate,
-		bool equipmentOnly) const {
+		bool equipmentOnly, const Vector<ClothingSetItem>* chosenClothes) const {
 	const ProfessionDefaultsInfo* professionData = professionDefaultsInfo.get(
 			profession);
 
@@ -704,10 +780,12 @@ void PlayerCreationManager::addProfessionStartingItems(CreatureObject* creature,
 	auto itemTemplates = professionData->getProfessionItems(
 			clientTemplate);
 
-	if (itemTemplates == nullptr)
+	if (chosenClothes != nullptr)
+		wearClothingSet(creature, *chosenClothes);
+	else if (itemTemplates == nullptr)
 		return;
 
-	for (int i = 0; i < itemTemplates->size(); ++i) {
+	for (int i = 0; chosenClothes == nullptr && i < itemTemplates->size(); ++i) {
 		String itemTemplate = itemTemplates->get(i);
 
 		//instance()->info("Add Profession Starting Items: " + itemTemplate, true);

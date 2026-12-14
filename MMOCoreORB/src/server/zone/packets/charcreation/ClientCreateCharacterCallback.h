@@ -26,6 +26,9 @@ class ClientCreateCharacterCallback : public MessageCallback {
 	float height;
 	UnicodeString bio;
 	uint8 tutflag;
+	String clothingSet;
+
+	void parseClothingSet(Message* message);
 
 public:
 	ClientCreateCharacterCallback(ZoneClientSession* client, ZoneProcessServer* server) :
@@ -75,6 +78,13 @@ public:
 			return true;
 		else
 			return false;
+	}
+
+	/**
+	 * The name of the chosen clothing set, empty from a client without that choice. Not checked, so look it up only.
+	 */
+	inline const String& getClothingSet() const {
+		return clothingSet;
 	}
 
 	inline void getCharacterName(UnicodeString& name) const {

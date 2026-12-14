@@ -34,8 +34,22 @@ void ClientCreateCharacterCallback::parse(Message* message) {
 
 	tutflag = message->parseByte(); //tutorial bool.
 
+	parseClothingSet(message);
+
 	int raceID = Races::getRaceID(racefile);
 	species = Races::getSpeciesID(raceID);
+}
+
+// Clients that offer clothing sets add the name of the set at the end. Without a whole text there, the message counts as
+// one without a set.
+void ClientCreateCharacterCallback::parseClothingSet(Message* message) {
+	int offset = message->getOffset();
+	int left = message->size() - offset;
+
+	if (left < 2 || message->parseShort(offset) > left - 2)
+		return;
+
+	message->parseAscii(clothingSet);
 }
 
 void ClientCreateCharacterCallback::run() {
