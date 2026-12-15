@@ -82,10 +82,18 @@ TEST_F(ConfigManagerTest, TreFiles) {
 	auto treFilesToLoad = configManager->getTreFiles();
 	ASSERT_TRUE(treFilesToLoad.size() != 0);
 
-	auto latestTreFile = configManager->getLatestTre();
+	// Make sure it's not sorted: the list keeps the configured load order, highest priority first.
+	// (The server's own archives come before the newest patch, so the first entry is not getLatestTre().)
+	bool inSortedOrder = true;
 
-	// Make sure it's not sorted
-	ASSERT_TRUE(treFilesToLoad.get(0) == latestTreFile);
+	for (int i = 1; i < treFilesToLoad.size(); i++) {
+		if (treFilesToLoad.get(i - 1).compareTo(treFilesToLoad.get(i)) > 0) {
+			inSortedOrder = false;
+			break;
+		}
+	}
+
+	ASSERT_FALSE(inSortedOrder);
 
 	std::cerr << "[>>>>>>>>>>] TreFiles = { '";
 
